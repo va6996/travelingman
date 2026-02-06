@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package travelingman.v2;
+
+option go_package = "github.com/va6996/travelingman/pb/v2";
+
+import "protos/v2/blueprint.proto";
+
+message PlanRequest {
+    string query = 1;
+}
+
+message PlanResponse {
+    Blueprint blueprint = 1;
+    ExecutionContext context = 2;
+}
+
+message ResumeRequest {
+    string execution_id = 1;
+    string block_id = 2; // The block we are resuming (Select block)
+    VariableValue input = 3; // The User Selection
+    // Or map<string, VariableValue> inputs = 3;
+    // For Select block, we usually provide one value. But generic resume takes map.
+    map<string, VariableValue> inputs = 4;
+}
+
+message ResumeResponse {
+    Blueprint blueprint = 1;
+    ExecutionContext context = 2;
+}
+
+service TravelServiceV2 {
+    rpc Plan(PlanRequest) returns (PlanResponse);
+    rpc Resume(ResumeRequest) returns (ResumeResponse);
+}

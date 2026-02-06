@@ -782,114 +782,6 @@ func (x *AncillaryCost) GetCost() *Cost {
 	return nil
 }
 
-type Location struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Area          string                 `protobuf:"bytes,1,opt,name=area,proto3" json:"area,omitempty"`
-	City          string                 `protobuf:"bytes,2,opt,name=city,proto3" json:"city,omitempty"`
-	Country       string                 `protobuf:"bytes,3,opt,name=country,proto3" json:"country,omitempty"`
-	IataCodes     []string               `protobuf:"bytes,4,rep,name=iata_codes,json=iataCodes,proto3" json:"iata_codes,omitempty"`
-	CityCode      string                 `protobuf:"bytes,5,opt,name=city_code,json=cityCode,proto3" json:"city_code,omitempty"`
-	Geocode       string                 `protobuf:"bytes,6,opt,name=geocode,proto3" json:"geocode,omitempty"`
-	Zip           string                 `protobuf:"bytes,7,opt,name=zip,proto3" json:"zip,omitempty"`
-	Name          string                 `protobuf:"bytes,8,opt,name=name,proto3" json:"name,omitempty"`
-	Address       string                 `protobuf:"bytes,9,opt,name=address,proto3" json:"address,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Location) Reset() {
-	*x = Location{}
-	mi := &file_protos_itinerary_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Location) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Location) ProtoMessage() {}
-
-func (x *Location) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_itinerary_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Location.ProtoReflect.Descriptor instead.
-func (*Location) Descriptor() ([]byte, []int) {
-	return file_protos_itinerary_proto_rawDescGZIP(), []int{7}
-}
-
-func (x *Location) GetArea() string {
-	if x != nil {
-		return x.Area
-	}
-	return ""
-}
-
-func (x *Location) GetCity() string {
-	if x != nil {
-		return x.City
-	}
-	return ""
-}
-
-func (x *Location) GetCountry() string {
-	if x != nil {
-		return x.Country
-	}
-	return ""
-}
-
-func (x *Location) GetIataCodes() []string {
-	if x != nil {
-		return x.IataCodes
-	}
-	return nil
-}
-
-func (x *Location) GetCityCode() string {
-	if x != nil {
-		return x.CityCode
-	}
-	return ""
-}
-
-func (x *Location) GetGeocode() string {
-	if x != nil {
-		return x.Geocode
-	}
-	return ""
-}
-
-func (x *Location) GetZip() string {
-	if x != nil {
-		return x.Zip
-	}
-	return ""
-}
-
-func (x *Location) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *Location) GetAddress() string {
-	if x != nil {
-		return x.Address
-	}
-	return ""
-}
-
 type Error struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Message       string                 `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
@@ -901,7 +793,7 @@ type Error struct {
 
 func (x *Error) Reset() {
 	*x = Error{}
-	mi := &file_protos_itinerary_proto_msgTypes[8]
+	mi := &file_protos_itinerary_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -913,7 +805,7 @@ func (x *Error) String() string {
 func (*Error) ProtoMessage() {}
 
 func (x *Error) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_itinerary_proto_msgTypes[8]
+	mi := &file_protos_itinerary_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -926,7 +818,7 @@ func (x *Error) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Error.ProtoReflect.Descriptor instead.
 func (*Error) Descriptor() ([]byte, []int) {
-	return file_protos_itinerary_proto_rawDescGZIP(), []int{8}
+	return file_protos_itinerary_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Error) GetMessage() string {
@@ -972,7 +864,7 @@ type Accommodation struct {
 
 func (x *Accommodation) Reset() {
 	*x = Accommodation{}
-	mi := &file_protos_itinerary_proto_msgTypes[9]
+	mi := &file_protos_itinerary_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -984,7 +876,7 @@ func (x *Accommodation) String() string {
 func (*Accommodation) ProtoMessage() {}
 
 func (x *Accommodation) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_itinerary_proto_msgTypes[9]
+	mi := &file_protos_itinerary_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -997,7 +889,7 @@ func (x *Accommodation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Accommodation.ProtoReflect.Descriptor instead.
 func (*Accommodation) Descriptor() ([]byte, []int) {
-	return file_protos_itinerary_proto_rawDescGZIP(), []int{9}
+	return file_protos_itinerary_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *Accommodation) GetId() int64 {
@@ -1128,7 +1020,7 @@ type Transport struct {
 
 func (x *Transport) Reset() {
 	*x = Transport{}
-	mi := &file_protos_itinerary_proto_msgTypes[10]
+	mi := &file_protos_itinerary_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1140,7 +1032,7 @@ func (x *Transport) String() string {
 func (*Transport) ProtoMessage() {}
 
 func (x *Transport) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_itinerary_proto_msgTypes[10]
+	mi := &file_protos_itinerary_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1153,7 +1045,7 @@ func (x *Transport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Transport.ProtoReflect.Descriptor instead.
 func (*Transport) Descriptor() ([]byte, []int) {
-	return file_protos_itinerary_proto_rawDescGZIP(), []int{10}
+	return file_protos_itinerary_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Transport) GetId() int64 {
@@ -1342,7 +1234,7 @@ type Flight struct {
 
 func (x *Flight) Reset() {
 	*x = Flight{}
-	mi := &file_protos_itinerary_proto_msgTypes[11]
+	mi := &file_protos_itinerary_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1354,7 +1246,7 @@ func (x *Flight) String() string {
 func (*Flight) ProtoMessage() {}
 
 func (x *Flight) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_itinerary_proto_msgTypes[11]
+	mi := &file_protos_itinerary_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1367,7 +1259,7 @@ func (x *Flight) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Flight.ProtoReflect.Descriptor instead.
 func (*Flight) Descriptor() ([]byte, []int) {
-	return file_protos_itinerary_proto_rawDescGZIP(), []int{11}
+	return file_protos_itinerary_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Flight) GetCarrierCode() string {
@@ -1456,7 +1348,7 @@ type FlightSegment struct {
 
 func (x *FlightSegment) Reset() {
 	*x = FlightSegment{}
-	mi := &file_protos_itinerary_proto_msgTypes[12]
+	mi := &file_protos_itinerary_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1468,7 +1360,7 @@ func (x *FlightSegment) String() string {
 func (*FlightSegment) ProtoMessage() {}
 
 func (x *FlightSegment) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_itinerary_proto_msgTypes[12]
+	mi := &file_protos_itinerary_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1481,7 +1373,7 @@ func (x *FlightSegment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FlightSegment.ProtoReflect.Descriptor instead.
 func (*FlightSegment) Descriptor() ([]byte, []int) {
-	return file_protos_itinerary_proto_rawDescGZIP(), []int{12}
+	return file_protos_itinerary_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *FlightSegment) GetCarrierCode() string {
@@ -1551,7 +1443,7 @@ type Train struct {
 
 func (x *Train) Reset() {
 	*x = Train{}
-	mi := &file_protos_itinerary_proto_msgTypes[13]
+	mi := &file_protos_itinerary_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1563,7 +1455,7 @@ func (x *Train) String() string {
 func (*Train) ProtoMessage() {}
 
 func (x *Train) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_itinerary_proto_msgTypes[13]
+	mi := &file_protos_itinerary_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1576,7 +1468,7 @@ func (x *Train) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Train.ProtoReflect.Descriptor instead.
 func (*Train) Descriptor() ([]byte, []int) {
-	return file_protos_itinerary_proto_rawDescGZIP(), []int{13}
+	return file_protos_itinerary_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *Train) GetDepartureTime() *timestamppb.Timestamp {
@@ -1612,7 +1504,7 @@ type CarRental struct {
 
 func (x *CarRental) Reset() {
 	*x = CarRental{}
-	mi := &file_protos_itinerary_proto_msgTypes[14]
+	mi := &file_protos_itinerary_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1624,7 +1516,7 @@ func (x *CarRental) String() string {
 func (*CarRental) ProtoMessage() {}
 
 func (x *CarRental) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_itinerary_proto_msgTypes[14]
+	mi := &file_protos_itinerary_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1637,7 +1529,7 @@ func (x *CarRental) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CarRental.ProtoReflect.Descriptor instead.
 func (*CarRental) Descriptor() ([]byte, []int) {
-	return file_protos_itinerary_proto_rawDescGZIP(), []int{14}
+	return file_protos_itinerary_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *CarRental) GetCompany() string {
@@ -1703,18 +1595,7 @@ const file_protos_itinerary_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04type\x18\x02 \x01(\tR\x04type\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12&\n" +
-	"\x04cost\x18\x04 \x01(\v2\x12.travelingman.CostR\x04cost\"\xe2\x01\n" +
-	"\bLocation\x12\x12\n" +
-	"\x04area\x18\x01 \x01(\tR\x04area\x12\x12\n" +
-	"\x04city\x18\x02 \x01(\tR\x04city\x12\x18\n" +
-	"\acountry\x18\x03 \x01(\tR\acountry\x12\x1d\n" +
-	"\n" +
-	"iata_codes\x18\x04 \x03(\tR\tiataCodes\x12\x1b\n" +
-	"\tcity_code\x18\x05 \x01(\tR\bcityCode\x12\x18\n" +
-	"\ageocode\x18\x06 \x01(\tR\ageocode\x12\x10\n" +
-	"\x03zip\x18\a \x01(\tR\x03zip\x12\x12\n" +
-	"\x04name\x18\b \x01(\tR\x04name\x12\x18\n" +
-	"\aaddress\x18\t \x01(\tR\aaddress\"\x87\x01\n" +
+	"\x04cost\x18\x04 \x01(\v2\x12.travelingman.CostR\x04cost\"\x87\x01\n" +
 	"\x05Error\x12\x18\n" +
 	"\amessage\x18\x01 \x01(\tR\amessage\x12+\n" +
 	"\x04code\x18\x02 \x01(\x0e2\x17.travelingman.ErrorCodeR\x04code\x127\n" +
@@ -1837,7 +1718,7 @@ func file_protos_itinerary_proto_rawDescGZIP() []byte {
 }
 
 var file_protos_itinerary_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_protos_itinerary_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_protos_itinerary_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_protos_itinerary_proto_goTypes = []any{
 	(TransportType)(0),               // 0: travelingman.TransportType
 	(Class)(0),                       // 1: travelingman.Class
@@ -1852,16 +1733,16 @@ var file_protos_itinerary_proto_goTypes = []any{
 	(*BaggagePreferences)(nil),       // 10: travelingman.BaggagePreferences
 	(*BaggagePolicy)(nil),            // 11: travelingman.BaggagePolicy
 	(*AncillaryCost)(nil),            // 12: travelingman.AncillaryCost
-	(*Location)(nil),                 // 13: travelingman.Location
-	(*Error)(nil),                    // 14: travelingman.Error
-	(*Accommodation)(nil),            // 15: travelingman.Accommodation
-	(*Transport)(nil),                // 16: travelingman.Transport
-	(*Flight)(nil),                   // 17: travelingman.Flight
-	(*FlightSegment)(nil),            // 18: travelingman.FlightSegment
-	(*Train)(nil),                    // 19: travelingman.Train
-	(*CarRental)(nil),                // 20: travelingman.CarRental
-	(*Cost)(nil),                     // 21: travelingman.Cost
-	(*timestamppb.Timestamp)(nil),    // 22: google.protobuf.Timestamp
+	(*Error)(nil),                    // 13: travelingman.Error
+	(*Accommodation)(nil),            // 14: travelingman.Accommodation
+	(*Transport)(nil),                // 15: travelingman.Transport
+	(*Flight)(nil),                   // 16: travelingman.Flight
+	(*FlightSegment)(nil),            // 17: travelingman.FlightSegment
+	(*Train)(nil),                    // 18: travelingman.Train
+	(*CarRental)(nil),                // 19: travelingman.CarRental
+	(*Cost)(nil),                     // 20: travelingman.Cost
+	(*timestamppb.Timestamp)(nil),    // 21: google.protobuf.Timestamp
+	(*Location)(nil),                 // 22: travelingman.Location
 }
 var file_protos_itinerary_proto_depIdxs = []int32{
 	1,  // 0: travelingman.FlightPreferences.travel_class:type_name -> travelingman.Class
@@ -1869,38 +1750,38 @@ var file_protos_itinerary_proto_depIdxs = []int32{
 	1,  // 2: travelingman.TrainPreferences.travel_class:type_name -> travelingman.Class
 	3,  // 3: travelingman.CarRentalPreferences.transmission:type_name -> travelingman.Transmission
 	2,  // 4: travelingman.BaggagePolicy.type:type_name -> travelingman.BaggageType
-	21, // 5: travelingman.AncillaryCost.cost:type_name -> travelingman.Cost
+	20, // 5: travelingman.AncillaryCost.cost:type_name -> travelingman.Cost
 	4,  // 6: travelingman.Error.code:type_name -> travelingman.ErrorCode
 	5,  // 7: travelingman.Error.severity:type_name -> travelingman.ErrorSeverity
-	22, // 8: travelingman.Accommodation.check_in:type_name -> google.protobuf.Timestamp
-	22, // 9: travelingman.Accommodation.check_out:type_name -> google.protobuf.Timestamp
-	21, // 10: travelingman.Accommodation.cost:type_name -> travelingman.Cost
+	21, // 8: travelingman.Accommodation.check_in:type_name -> google.protobuf.Timestamp
+	21, // 9: travelingman.Accommodation.check_out:type_name -> google.protobuf.Timestamp
+	20, // 10: travelingman.Accommodation.cost:type_name -> travelingman.Cost
 	6,  // 11: travelingman.Accommodation.preferences:type_name -> travelingman.AccommodationPreferences
-	13, // 12: travelingman.Accommodation.location:type_name -> travelingman.Location
-	14, // 13: travelingman.Accommodation.error:type_name -> travelingman.Error
+	22, // 12: travelingman.Accommodation.location:type_name -> travelingman.Location
+	13, // 13: travelingman.Accommodation.error:type_name -> travelingman.Error
 	0,  // 14: travelingman.Transport.type:type_name -> travelingman.TransportType
-	13, // 15: travelingman.Transport.origin_location:type_name -> travelingman.Location
-	13, // 16: travelingman.Transport.destination_location:type_name -> travelingman.Location
-	21, // 17: travelingman.Transport.cost:type_name -> travelingman.Cost
+	22, // 15: travelingman.Transport.origin_location:type_name -> travelingman.Location
+	22, // 16: travelingman.Transport.destination_location:type_name -> travelingman.Location
+	20, // 17: travelingman.Transport.cost:type_name -> travelingman.Cost
 	7,  // 18: travelingman.Transport.flight_preferences:type_name -> travelingman.FlightPreferences
 	8,  // 19: travelingman.Transport.train_preferences:type_name -> travelingman.TrainPreferences
 	9,  // 20: travelingman.Transport.car_rental_preferences:type_name -> travelingman.CarRentalPreferences
-	14, // 21: travelingman.Transport.error:type_name -> travelingman.Error
-	17, // 22: travelingman.Transport.flight:type_name -> travelingman.Flight
-	19, // 23: travelingman.Transport.train:type_name -> travelingman.Train
-	20, // 24: travelingman.Transport.car_rental:type_name -> travelingman.CarRental
-	22, // 25: travelingman.Flight.departure_time:type_name -> google.protobuf.Timestamp
-	22, // 26: travelingman.Flight.arrival_time:type_name -> google.protobuf.Timestamp
+	13, // 21: travelingman.Transport.error:type_name -> travelingman.Error
+	16, // 22: travelingman.Transport.flight:type_name -> travelingman.Flight
+	18, // 23: travelingman.Transport.train:type_name -> travelingman.Train
+	19, // 24: travelingman.Transport.car_rental:type_name -> travelingman.CarRental
+	21, // 25: travelingman.Flight.departure_time:type_name -> google.protobuf.Timestamp
+	21, // 26: travelingman.Flight.arrival_time:type_name -> google.protobuf.Timestamp
 	11, // 27: travelingman.Flight.baggage_policy:type_name -> travelingman.BaggagePolicy
 	12, // 28: travelingman.Flight.ancillary_costs:type_name -> travelingman.AncillaryCost
-	21, // 29: travelingman.Flight.total_cost_with_ancillaries:type_name -> travelingman.Cost
-	18, // 30: travelingman.Flight.segments:type_name -> travelingman.FlightSegment
-	22, // 31: travelingman.FlightSegment.departure_time:type_name -> google.protobuf.Timestamp
-	22, // 32: travelingman.FlightSegment.arrival_time:type_name -> google.protobuf.Timestamp
-	22, // 33: travelingman.Train.departure_time:type_name -> google.protobuf.Timestamp
-	22, // 34: travelingman.Train.arrival_time:type_name -> google.protobuf.Timestamp
-	22, // 35: travelingman.CarRental.pickup_time:type_name -> google.protobuf.Timestamp
-	22, // 36: travelingman.CarRental.dropoff_time:type_name -> google.protobuf.Timestamp
+	20, // 29: travelingman.Flight.total_cost_with_ancillaries:type_name -> travelingman.Cost
+	17, // 30: travelingman.Flight.segments:type_name -> travelingman.FlightSegment
+	21, // 31: travelingman.FlightSegment.departure_time:type_name -> google.protobuf.Timestamp
+	21, // 32: travelingman.FlightSegment.arrival_time:type_name -> google.protobuf.Timestamp
+	21, // 33: travelingman.Train.departure_time:type_name -> google.protobuf.Timestamp
+	21, // 34: travelingman.Train.arrival_time:type_name -> google.protobuf.Timestamp
+	21, // 35: travelingman.CarRental.pickup_time:type_name -> google.protobuf.Timestamp
+	21, // 36: travelingman.CarRental.dropoff_time:type_name -> google.protobuf.Timestamp
 	37, // [37:37] is the sub-list for method output_type
 	37, // [37:37] is the sub-list for method input_type
 	37, // [37:37] is the sub-list for extension type_name
@@ -1914,7 +1795,7 @@ func file_protos_itinerary_proto_init() {
 		return
 	}
 	file_protos_common_proto_init()
-	file_protos_itinerary_proto_msgTypes[10].OneofWrappers = []any{
+	file_protos_itinerary_proto_msgTypes[9].OneofWrappers = []any{
 		(*Transport_Flight)(nil),
 		(*Transport_Train)(nil),
 		(*Transport_CarRental)(nil),
@@ -1925,7 +1806,7 @@ func file_protos_itinerary_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_protos_itinerary_proto_rawDesc), len(file_protos_itinerary_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   15,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

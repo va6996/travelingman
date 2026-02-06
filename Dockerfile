@@ -31,7 +31,8 @@ WORKDIR /app
 
 # Copy go mod files
 COPY go.mod go.sum ./
-RUN go mod download
+RUN --mount=type=cache,target=/go/pkg/mod \
+    go mod download
 
 # Copy UI package files and install dependencies
 COPY ui/package*.json ./ui/
@@ -57,7 +58,9 @@ ARG CACHE_BUST=2025-02-06
 
 # Build the binary with embedded UI for the target architecture
 # CGO_ENABLED=1 is required for go-sqlite3
-RUN CGO_ENABLED=1 GOOS=linux make build
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=1 GOOS=linux make build
 
 # Verify the binary was created
 RUN ls -lh /app/server

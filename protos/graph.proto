@@ -6,6 +6,7 @@ option go_package = "github.com/va6996/travelingman/pb";
 
 import "google/protobuf/timestamp.proto";
 import "protos/itinerary.proto";
+import "protos/common.proto";
 
 // Node represents a location/place in the itinerary graph
 // It maps to protobuf structures: TripDay, Place, Accommodation

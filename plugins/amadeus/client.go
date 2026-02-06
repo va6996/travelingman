@@ -39,6 +39,7 @@ type Config struct {
 	ClientID     string
 	ClientSecret string
 	IsProduction bool
+	Endpoint     string // Optional override
 	FlightLimit  int
 	HotelLimit   int
 	Timeout      int            // Seconds

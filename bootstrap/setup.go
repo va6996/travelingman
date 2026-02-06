@@ -26,10 +26,11 @@ import (
 
 // App holds the initialized components of the application
 type App struct {
-	TravelAgent *agents.TravelAgent
-	Genkit      *genkit.Genkit
-	Registry    *tools.Registry
-	Model       ai.Model
+	TravelAgent   *agents.TravelAgent
+	Genkit        *genkit.Genkit
+	Registry      *tools.Registry
+	Model         ai.Model
+	AmadeusClient *amadeus.Client
 }
 
 // Setup initializes the application components based on the configuration
@@ -178,9 +179,10 @@ func Setup(ctx context.Context, cfg *config.Config) (*App, error) {
 	travelAgent := agents.NewTravelAgent(tripPlanner, travelDesk)
 
 	return &App{
-		TravelAgent: travelAgent,
-		Genkit:      gk,
-		Registry:    registry,
-		Model:       model,
+		TravelAgent:   travelAgent,
+		Genkit:        gk,
+		Registry:      registry,
+		Model:         model,
+		AmadeusClient: amadeusClient,
 	}, nil
 }

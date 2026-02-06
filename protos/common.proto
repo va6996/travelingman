@@ -9,3 +9,15 @@ message Cost {
     double value = 1;
     string currency = 2; // ISO 4217, e.g. USD, EUR
 }
+
+message Location {
+    string area = 1;
+    string city = 2;
+    string country = 3;
+    repeated string iata_codes = 4;
+    string city_code = 5;
+    string geocode = 6;
+    string zip = 7;
+    string name = 8;
+    string address = 9;
+}

@@ -45,10 +45,12 @@ proto-go:
 	export PATH="$(PATH):$$(go env GOPATH)/bin" && \
 	protoc -I. --go_out=$(PB_DIR) --go_opt=paths=source_relative \
 		--connect-go_out=$(PB_DIR) --connect-go_opt=paths=source_relative \
-		$(PROTO_DIR)/*.proto && \
+		$(PROTO_DIR)/*.proto $(PROTO_DIR)/v2/*.proto && \
 	mv $(PB_DIR)/protos/*.pb.go $(PB_DIR)/ && \
+    (mv $(PB_DIR)/protos/v2/*.pb.go $(PB_DIR)/v2/ || true) && \
 	(mv $(PB_DIR)/protos/pbconnect $(PB_DIR)/ || true) && \
-	rmdir $(PB_DIR)/protos
+    (mv $(PB_DIR)/protos/v2/pbconnect $(PB_DIR)/v2/ || true) && \
+	rm -rf $(PB_DIR)/protos
 
 PB_WEB_DIR = ui/src/gen
 
@@ -60,7 +62,7 @@ proto-web:
 	export PATH="$(PATH):$(PWD)/ui/node_modules/.bin" && \
 	protoc -I. --es_out=$(PB_WEB_DIR) --es_opt=target=ts \
 		--connect-es_out=$(PB_WEB_DIR) --connect-es_opt=target=ts \
-		$(PROTO_DIR)/*.proto
+		$(PROTO_DIR)/*.proto $(PROTO_DIR)/v2/*.proto
 
 # Generate all protos
 proto: proto-go proto-web

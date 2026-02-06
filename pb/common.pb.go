@@ -73,6 +73,114 @@ func (x *Cost) GetCurrency() string {
 	return ""
 }
 
+type Location struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Area          string                 `protobuf:"bytes,1,opt,name=area,proto3" json:"area,omitempty"`
+	City          string                 `protobuf:"bytes,2,opt,name=city,proto3" json:"city,omitempty"`
+	Country       string                 `protobuf:"bytes,3,opt,name=country,proto3" json:"country,omitempty"`
+	IataCodes     []string               `protobuf:"bytes,4,rep,name=iata_codes,json=iataCodes,proto3" json:"iata_codes,omitempty"`
+	CityCode      string                 `protobuf:"bytes,5,opt,name=city_code,json=cityCode,proto3" json:"city_code,omitempty"`
+	Geocode       string                 `protobuf:"bytes,6,opt,name=geocode,proto3" json:"geocode,omitempty"`
+	Zip           string                 `protobuf:"bytes,7,opt,name=zip,proto3" json:"zip,omitempty"`
+	Name          string                 `protobuf:"bytes,8,opt,name=name,proto3" json:"name,omitempty"`
+	Address       string                 `protobuf:"bytes,9,opt,name=address,proto3" json:"address,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Location) Reset() {
+	*x = Location{}
+	mi := &file_protos_common_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Location) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Location) ProtoMessage() {}
+
+func (x *Location) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_common_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Location.ProtoReflect.Descriptor instead.
+func (*Location) Descriptor() ([]byte, []int) {
+	return file_protos_common_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *Location) GetArea() string {
+	if x != nil {
+		return x.Area
+	}
+	return ""
+}
+
+func (x *Location) GetCity() string {
+	if x != nil {
+		return x.City
+	}
+	return ""
+}
+
+func (x *Location) GetCountry() string {
+	if x != nil {
+		return x.Country
+	}
+	return ""
+}
+
+func (x *Location) GetIataCodes() []string {
+	if x != nil {
+		return x.IataCodes
+	}
+	return nil
+}
+
+func (x *Location) GetCityCode() string {
+	if x != nil {
+		return x.CityCode
+	}
+	return ""
+}
+
+func (x *Location) GetGeocode() string {
+	if x != nil {
+		return x.Geocode
+	}
+	return ""
+}
+
+func (x *Location) GetZip() string {
+	if x != nil {
+		return x.Zip
+	}
+	return ""
+}
+
+func (x *Location) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Location) GetAddress() string {
+	if x != nil {
+		return x.Address
+	}
+	return ""
+}
+
 var File_protos_common_proto protoreflect.FileDescriptor
 
 const file_protos_common_proto_rawDesc = "" +
@@ -80,7 +188,18 @@ const file_protos_common_proto_rawDesc = "" +
 	"\x13protos/common.proto\x12\ftravelingman\"8\n" +
 	"\x04Cost\x12\x14\n" +
 	"\x05value\x18\x01 \x01(\x01R\x05value\x12\x1a\n" +
-	"\bcurrency\x18\x02 \x01(\tR\bcurrencyB#Z!github.com/va6996/travelingman/pbb\x06proto3"
+	"\bcurrency\x18\x02 \x01(\tR\bcurrency\"\xe2\x01\n" +
+	"\bLocation\x12\x12\n" +
+	"\x04area\x18\x01 \x01(\tR\x04area\x12\x12\n" +
+	"\x04city\x18\x02 \x01(\tR\x04city\x12\x18\n" +
+	"\acountry\x18\x03 \x01(\tR\acountry\x12\x1d\n" +
+	"\n" +
+	"iata_codes\x18\x04 \x03(\tR\tiataCodes\x12\x1b\n" +
+	"\tcity_code\x18\x05 \x01(\tR\bcityCode\x12\x18\n" +
+	"\ageocode\x18\x06 \x01(\tR\ageocode\x12\x10\n" +
+	"\x03zip\x18\a \x01(\tR\x03zip\x12\x12\n" +
+	"\x04name\x18\b \x01(\tR\x04name\x12\x18\n" +
+	"\aaddress\x18\t \x01(\tR\aaddressB#Z!github.com/va6996/travelingman/pbb\x06proto3"
 
 var (
 	file_protos_common_proto_rawDescOnce sync.Once
@@ -94,9 +213,10 @@ func file_protos_common_proto_rawDescGZIP() []byte {
 	return file_protos_common_proto_rawDescData
 }
 
-var file_protos_common_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_protos_common_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_protos_common_proto_goTypes = []any{
-	(*Cost)(nil), // 0: travelingman.Cost
+	(*Cost)(nil),     // 0: travelingman.Cost
+	(*Location)(nil), // 1: travelingman.Location
 }
 var file_protos_common_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
@@ -117,7 +237,7 @@ func file_protos_common_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_protos_common_proto_rawDesc), len(file_protos_common_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   1,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

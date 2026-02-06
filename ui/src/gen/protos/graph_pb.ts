@@ -5,7 +5,8 @@
 
 import type { BinaryReadOptions, FieldList, JsonReadOptions, JsonValue, PartialMessage, PlainMessage } from "@bufbuild/protobuf";
 import { Message, proto3, protoInt64, Timestamp } from "@bufbuild/protobuf";
-import { Accommodation, Error, Location, Transport } from "./itinerary_pb.js";
+import { Location } from "./common_pb.js";
+import { Accommodation, Error, Transport } from "./itinerary_pb.js";
 
 /**
  * @generated from enum travelingman.JourneyType

@@ -1,8 +1,8 @@
 package main
 
 import (
-	"embed"
 	"context"
+	"embed"
 	"errors"
 	"io"
 	"io/fs"
@@ -20,6 +20,12 @@ import (
 	"github.com/va6996/travelingman/log"
 	pb "github.com/va6996/travelingman/pb"
 	"github.com/va6996/travelingman/pb/pbconnect"
+
+	// V2 Imports
+	agents_v2 "github.com/va6996/travelingman/agents/v2"
+	apis_v2 "github.com/va6996/travelingman/apis/v2"
+	"github.com/va6996/travelingman/pb/v2/v2connect"
+
 	"golang.org/x/net/http2"
 	"golang.org/x/net/http2/h2c"
 )
@@ -110,6 +116,13 @@ func main() {
 	traveler := &TravelServer{app: app}
 	path, handler := pbconnect.NewTravelServiceHandler(traveler)
 	mux.Handle(path, handler)
+
+	// V2 Service Handler
+	bpPlanner := agents_v2.NewBlueprintPlanner(app.Genkit, app.Model)
+	agentV2 := agents_v2.NewTravelAgentV2(bpPlanner, app.AmadeusClient)
+	serverV2 := apis_v2.NewTravelServiceServer(agentV2)
+	pathV2, handlerV2 := v2connect.NewTravelServiceV2Handler(serverV2)
+	mux.Handle(pathV2, handlerV2)
 
 	// Create a sub-filesystem for ui/dist
 	uiSubFS, err := fs.Sub(uiFS, "ui/dist")

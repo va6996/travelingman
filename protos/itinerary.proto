@@ -80,17 +80,7 @@ message AncillaryCost {
     Cost cost = 4;               // Cost of this ancillary service
 }
 
-message Location {
-    string area = 1;
-    string city = 2;
-    string country = 3;
-    repeated string iata_codes = 4;
-    string city_code = 5;
-    string geocode = 6;
-    string zip = 7;
-    string name = 8;
-    string address = 9;
-}
+
 
 enum ErrorCode {
     ERROR_CODE_UNSPECIFIED = 0;

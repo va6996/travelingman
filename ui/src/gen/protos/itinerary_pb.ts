@@ -5,7 +5,7 @@
 
 import type { BinaryReadOptions, FieldList, JsonReadOptions, JsonValue, PartialMessage, PlainMessage } from "@bufbuild/protobuf";
 import { Message, proto3, protoInt64, Timestamp } from "@bufbuild/protobuf";
-import { Cost } from "./common_pb.js";
+import { Cost, Location } from "./common_pb.js";
 
 /**
  * @generated from enum travelingman.TransportType
@@ -597,91 +597,6 @@ export class AncillaryCost extends Message<AncillaryCost> {
 
   static equals(a: AncillaryCost | PlainMessage<AncillaryCost> | undefined, b: AncillaryCost | PlainMessage<AncillaryCost> | undefined): boolean {
     return proto3.util.equals(AncillaryCost, a, b);
-  }
-}
-
-/**
- * @generated from message travelingman.Location
- */
-export class Location extends Message<Location> {
-  /**
-   * @generated from field: string area = 1;
-   */
-  area = "";
-
-  /**
-   * @generated from field: string city = 2;
-   */
-  city = "";
-
-  /**
-   * @generated from field: string country = 3;
-   */
-  country = "";
-
-  /**
-   * @generated from field: repeated string iata_codes = 4;
-   */
-  iataCodes: string[] = [];
-
-  /**
-   * @generated from field: string city_code = 5;
-   */
-  cityCode = "";
-
-  /**
-   * @generated from field: string geocode = 6;
-   */
-  geocode = "";
-
-  /**
-   * @generated from field: string zip = 7;
-   */
-  zip = "";
-
-  /**
-   * @generated from field: string name = 8;
-   */
-  name = "";
-
-  /**
-   * @generated from field: string address = 9;
-   */
-  address = "";
-
-  constructor(data?: PartialMessage<Location>) {
-    super();
-    proto3.util.initPartial(data, this);
-  }
-
-  static readonly runtime: typeof proto3 = proto3;
-  static readonly typeName = "travelingman.Location";
-  static readonly fields: FieldList = proto3.util.newFieldList(() => [
-    { no: 1, name: "area", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 2, name: "city", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 3, name: "country", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 4, name: "iata_codes", kind: "scalar", T: 9 /* ScalarType.STRING */, repeated: true },
-    { no: 5, name: "city_code", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 6, name: "geocode", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 7, name: "zip", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 8, name: "name", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 9, name: "address", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-  ]);
-
-  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): Location {
-    return new Location().fromBinary(bytes, options);
-  }
-
-  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): Location {
-    return new Location().fromJson(jsonValue, options);
-  }
-
-  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): Location {
-    return new Location().fromJsonString(jsonString, options);
-  }
-
-  static equals(a: Location | PlainMessage<Location> | undefined, b: Location | PlainMessage<Location> | undefined): boolean {
-    return proto3.util.equals(Location, a, b);
   }
 }
 
