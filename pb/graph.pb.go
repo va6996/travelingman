@@ -449,7 +449,7 @@ var File_protos_graph_proto protoreflect.FileDescriptor
 
 const file_protos_graph_proto_rawDesc = "" +
 	"\n" +
-	"\x12protos/graph.proto\x12\ftravelingman\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16protos/itinerary.proto\"\xee\x02\n" +
+	"\x12protos/graph.proto\x12\ftravelingman\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16protos/itinerary.proto\x1a\x13protos/common.proto\"\xee\x02\n" +
 	"\x04Node\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x122\n" +
 	"\blocation\x18\x02 \x01(\v2\x16.travelingman.LocationR\blocation\x12A\n" +
@@ -548,6 +548,7 @@ func file_protos_graph_proto_init() {
 		return
 	}
 	file_protos_itinerary_proto_init()
+	file_protos_common_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

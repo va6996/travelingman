@@ -31,19 +31,53 @@ func (e *Engine) RegisterExecutor(t pb.BlockType, exec BlockExecutor) {
 	e.executors[t] = exec
 }
 
-// Execute runs a Blueprint
+// Execute runs a Blueprint from the beginning
 func (e *Engine) Execute(ctx context.Context, blueprint *pb.Blueprint, initialInputs map[string]*pb.VariableValue) (*pb.ExecutionContext, error) {
+	execID := fmt.Sprintf("exec_%d", time.Now().UnixNano())
+	return e.executeInternal(ctx, blueprint, initialInputs, execID, "", nil)
+}
+
+func (e *Engine) Resume(ctx context.Context, blueprint *pb.Blueprint, prevCtx *pb.ExecutionContext, inputs map[string]*pb.VariableValue) (*pb.ExecutionContext, error) {
+	// Determine where to start execution
+	// If the previous execution was paused, resume from the paused block
+	startBlockID := ""
+	if prevCtx.GetCurrentBlockId() != "" && prevCtx.GetIsPaused() {
+		startBlockID = prevCtx.GetCurrentBlockId()
+	}
+
+	// Merge previous variables and block history
+	combinedInputs := make(map[string]*pb.VariableValue)
+	if prevCtx.Variables != nil {
+		for k, v := range prevCtx.Variables {
+			combinedInputs[k] = v
+		}
+	}
+	for k, v := range inputs {
+		combinedInputs[k] = v
+	}
+
+	// We'll pass the previous context to executeInternal to restore block history
+	return e.executeInternal(ctx, blueprint, combinedInputs, prevCtx.ExecutionId, startBlockID, prevCtx.BlockHistory)
+}
+
+func (e *Engine) executeInternal(ctx context.Context, blueprint *pb.Blueprint, initialInputs map[string]*pb.VariableValue, execID string, startBlockID string, prevBlockHistory map[string]*pb.BlockExecutionRecord) (*pb.ExecutionContext, error) {
 	// Initialize Context
 	execCtx := &pb.ExecutionContext{
-		ExecutionId: fmt.Sprintf("exec_%d", time.Now().UnixNano()),
-		BlueprintId: blueprint.Id,
-		Variables:   make(map[string]*pb.VariableValue),
-		IsPaused:    false,
+		ExecutionId:  execID,
+		BlueprintId:  blueprint.Id,
+		Variables:    make(map[string]*pb.VariableValue),
+		IsPaused:     false,
+		BlockHistory: make(map[string]*pb.BlockExecutionRecord),
+	}
+
+	// Restore block history from previous execution
+	if prevBlockHistory != nil {
+		for k, v := range prevBlockHistory {
+			execCtx.BlockHistory[k] = v
+		}
 	}
 
 	// Load Global Inputs into Symbol Table
-	// Note: For now we flatten the symbol table into the proto map for storage
-	// In memory we use the SymbolTable struct
 	st := NewSymbolTable(nil)
 	for k, v := range initialInputs {
 		st.Set(k, v)
@@ -52,10 +86,15 @@ func (e *Engine) Execute(ctx context.Context, blueprint *pb.Blueprint, initialIn
 		st.Set(k, v)
 	}
 
-	// Start at the beginning
-	currentBlockID := blueprint.StartBlockId
-	if currentBlockID == "" && len(blueprint.Blocks) > 0 {
-		currentBlockID = blueprint.Blocks[0].Id
+	// Start at the beginning or from a specific block (for Resume)
+	currentBlockID := ""
+	if startBlockID != "" {
+		currentBlockID = startBlockID
+	} else {
+		currentBlockID = blueprint.StartBlockId
+		if currentBlockID == "" && len(blueprint.Blocks) > 0 {
+			currentBlockID = blueprint.Blocks[0].Id
+		}
 	}
 
 	// Build Block Map for quick lookup
@@ -63,6 +102,9 @@ func (e *Engine) Execute(ctx context.Context, blueprint *pb.Blueprint, initialIn
 	for _, b := range blueprint.Blocks {
 		blockMap[b.Id] = b
 	}
+
+	// Build dependency graph for smart invalidation
+	dependencyGraph := BuildDependencyGraph(blueprint.Blocks)
 
 	// Execution Loop
 	for currentBlockID != "" {
@@ -83,22 +125,84 @@ func (e *Engine) Execute(ctx context.Context, blueprint *pb.Blueprint, initialIn
 			inputs[name] = val
 		}
 
-		// Execute Block Logic
-		executor, ok := e.executors[block.Type]
-		if !ok {
-			return nil, fmt.Errorf("no executor for block type %v", block.Type)
+		// Memoization: Check if inputs have changed since last execution
+		record := execCtx.BlockHistory[block.Id]
+		shouldExecute := true
+		if record != nil {
+			currentHash := HashInputs(inputs)
+			if currentHash == record.InputHash {
+				// Inputs haven't changed - check if downstream dependencies changed
+				// Get blocks that depend on this block's outputs
+				dependents := dependencyGraph[block.Id]
+
+				// Check if any dependent block had changes in inputs that came from this block
+				changedInputs := make(map[string]string)
+				for _, depBlockID := range dependents {
+					if depRecord := execCtx.BlockHistory[depBlockID]; depRecord != nil {
+						// Check if this block's outputs are in the dependent's inputs
+						for inputName, inputVal := range inputs {
+							refKey := fmt.Sprintf("%s.%s", block.Id, inputName)
+							if prevOutput, exists := record.Outputs[inputName]; exists {
+								if !DeepEqual(prevOutput, inputVal) {
+									changedInputs[refKey] = HashVariableValue(prevOutput)
+								}
+							}
+						}
+					}
+				}
+
+				if len(changedInputs) == 0 {
+					// Inputs haven't changed and no downstream effects - skip
+					log.Infof(ctx, "Skipping block %s - inputs unchanged", block.Name)
+					shouldExecute = false
+
+					// Restore cached outputs to symbol table with proper prefix
+					for k, v := range record.Outputs {
+						st.Set(fmt.Sprintf("%s.%s", block.Id, k), v)
+					}
+				}
+			}
 		}
 
-		outputs, nextBlockID, err := executor.Execute(ctx, block, inputs, st)
-		if err != nil {
-			return nil, fmt.Errorf("execution failed at block '%s': %w", block.Name, err)
+		var outputs map[string]*pb.VariableValue
+		var nextBlockID string
+		var err error
+
+		if shouldExecute {
+			// Execute Block Logic
+			executor, ok := e.executors[block.Type]
+			if !ok {
+				return nil, fmt.Errorf("no executor for block type %v", block.Type)
+			}
+
+			outputs, nextBlockID, err = executor.Execute(ctx, block, inputs, st)
+			if err != nil {
+				return nil, fmt.Errorf("execution failed at block '%s': %w", block.Name, err)
+			}
+
+			// Record execution in history for memoization
+			inputHash := HashInputs(inputs)
+			execCtx.BlockHistory[block.Id] = &pb.BlockExecutionRecord{
+				InputHash:  inputHash,
+				Outputs:    outputs,
+				ExecutedAt: time.Now().Unix(),
+			}
+		} else {
+			// Get next block from dependency or use block's next mapping
+			// For SELECT blocks that were paused, we need to handle specially
+			if block.Type == pb.BlockType_BLOCK_TYPE_SELECT {
+				nextBlockID = ""
+			} else {
+				// Determine next block from block definition
+				for _, nextID := range block.Next {
+					nextBlockID = nextID
+					break
+				}
+			}
 		}
 
 		// Store Outputs
 		for k, v := range outputs {
-			// Convention: Output variables are scoped globally or namespaced by block ID?
-			// To support "block1.output", we should probably namespace them or rely on the resolve logic
-			// For now, let's prefix them: "blockID.outputName"
 			st.Set(fmt.Sprintf("%s.%s", block.Id, k), v)
 		}
 
@@ -112,7 +216,6 @@ func (e *Engine) Execute(ctx context.Context, blueprint *pb.Blueprint, initialIn
 			if len(outputs) == 0 {
 				execCtx.IsPaused = true
 				execCtx.PauseReason = "waiting_for_user_selection"
-				// We stay on this block ID so the UI knows where we are
 				execCtx.CurrentBlockId = block.Id
 				break
 			}

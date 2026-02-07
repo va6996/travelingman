@@ -23,6 +23,8 @@ func NewTravelAgentV2(planner *BlueprintPlanner, amadeusClient *amadeus.Client) 
 	engine.RegisterExecutor(pb.BlockType_BLOCK_TYPE_SEARCH_FLIGHT, &executors.AmadeusFlightExecutor{Client: amadeusClient})
 	engine.RegisterExecutor(pb.BlockType_BLOCK_TYPE_SEARCH_HOTEL, &executors.AmadeusHotelExecutor{Client: amadeusClient})
 	engine.RegisterExecutor(pb.BlockType_BLOCK_TYPE_SELECT, &executors.SelectExecutor{})
+	engine.RegisterExecutor(pb.BlockType_BLOCK_TYPE_CALCULATE, &executors.CalculateExecutor{})
+	engine.RegisterExecutor(pb.BlockType_BLOCK_TYPE_FILTER, &executors.FilterExecutor{})
 
 	return &TravelAgentV2{
 		planner: planner,
@@ -53,23 +55,15 @@ func (ta *TravelAgentV2) PlanNewTrip(ctx context.Context, query string) (*pb.Exe
 func (ta *TravelAgentV2) ResumeTrip(ctx context.Context, blueprint *pb.Blueprint, previousContext *pb.ExecutionContext, input map[string]*pb.VariableValue) (*pb.ExecutionContext, error) {
 	log.Infof(ctx, "V2: Resuming trip %s", blueprint.Id)
 
-	// TODO: We need to modify Engine.Execute to support "Resuming"
-	// For now, we would re-run with the inputs injected into the symbol table at the right spot?
-	// Or better, the Engine should support `Resume(ctx, state, input)`
-
-	// Since Engine.Execute is stateless regarding *past* runs (it takes a blueprint),
-	// we need to Hydrate the state.
-
-	// For this prototype, we'll assume we pass the *full* previous variables as inputs,
-	// and the Engine logic needs to be smart enough to skip already-executed blocks
-	// or we implement a proper Resume function in Engine.
-
-	// Let's rely on the variables map.
-	// Merge input into variables
-	inputs := previousContext.Variables
+	// Merge input into previous variables
+	inputs := make(map[string]*pb.VariableValue)
+	for k, v := range previousContext.Variables {
+		inputs[k] = v
+	}
 	for k, v := range input {
 		inputs[k] = v
 	}
 
-	return ta.engine.Execute(ctx, blueprint, inputs)
+	// Use the Resume method which preserves the execution ID
+	return ta.engine.Resume(ctx, blueprint, previousContext, inputs)
 }

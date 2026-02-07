@@ -4,7 +4,7 @@
 // @ts-nocheck
 
 import type { BinaryReadOptions, FieldList, JsonReadOptions, JsonValue, PartialMessage, PlainMessage } from "@bufbuild/protobuf";
-import { ListValue, Message, proto3, Struct, Timestamp } from "@bufbuild/protobuf";
+import { ListValue, Message, proto3, protoInt64, Struct, Timestamp } from "@bufbuild/protobuf";
 import { Location } from "../common_pb.js";
 import { Accommodation, Flight, Transport } from "../itinerary_pb.js";
 
@@ -82,6 +82,13 @@ export enum VariableType {
    * @generated from enum value: VAR_TYPE_ACCOMMODATION = 10;
    */
   VAR_TYPE_ACCOMMODATION = 10,
+
+  /**
+   * V1 Transport Object
+   *
+   * @generated from enum value: VAR_TYPE_TRANSPORT = 11;
+   */
+  VAR_TYPE_TRANSPORT = 11,
 }
 // Retrieve enum metadata with: proto3.getEnumType(VariableType)
 proto3.util.setEnumType(VariableType, "travelingman.v2.VariableType", [
@@ -96,6 +103,7 @@ proto3.util.setEnumType(VariableType, "travelingman.v2.VariableType", [
   { no: 8, name: "VAR_TYPE_OBJECT" },
   { no: 9, name: "VAR_TYPE_FLIGHT" },
   { no: 10, name: "VAR_TYPE_ACCOMMODATION" },
+  { no: 11, name: "VAR_TYPE_TRANSPORT" },
 ]);
 
 /**
@@ -783,6 +791,72 @@ export class Blueprint extends Message<Blueprint> {
 }
 
 /**
+ * BlockExecutionRecord tracks the history of a block execution for memoization
+ *
+ * @generated from message travelingman.v2.BlockExecutionRecord
+ */
+export class BlockExecutionRecord extends Message<BlockExecutionRecord> {
+  /**
+   * Hash of all inputs to the block (for comparison)
+   *
+   * @generated from field: string input_hash = 1;
+   */
+  inputHash = "";
+
+  /**
+   * The actual outputs produced
+   *
+   * @generated from field: map<string, travelingman.v2.VariableValue> outputs = 2;
+   */
+  outputs: { [key: string]: VariableValue } = {};
+
+  /**
+   * Timestamp of execution
+   *
+   * @generated from field: int64 executed_at = 3;
+   */
+  executedAt = protoInt64.zero;
+
+  /**
+   * Which fields changed (for selective invalidation)
+   * Key: field path, Value: old value hash
+   *
+   * @generated from field: map<string, string> changed_fields = 4;
+   */
+  changedFields: { [key: string]: string } = {};
+
+  constructor(data?: PartialMessage<BlockExecutionRecord>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.BlockExecutionRecord";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "input_hash", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "outputs", kind: "map", K: 9 /* ScalarType.STRING */, V: {kind: "message", T: VariableValue} },
+    { no: 3, name: "executed_at", kind: "scalar", T: 3 /* ScalarType.INT64 */ },
+    { no: 4, name: "changed_fields", kind: "map", K: 9 /* ScalarType.STRING */, V: {kind: "scalar", T: 9 /* ScalarType.STRING */} },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): BlockExecutionRecord {
+    return new BlockExecutionRecord().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): BlockExecutionRecord {
+    return new BlockExecutionRecord().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): BlockExecutionRecord {
+    return new BlockExecutionRecord().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: BlockExecutionRecord | PlainMessage<BlockExecutionRecord> | undefined, b: BlockExecutionRecord | PlainMessage<BlockExecutionRecord> | undefined): boolean {
+    return proto3.util.equals(BlockExecutionRecord, a, b);
+  }
+}
+
+/**
  * ExecutionContext represents the state of a running program
  *
  * @generated from message travelingman.v2.ExecutionContext
@@ -826,6 +900,30 @@ export class ExecutionContext extends Message<ExecutionContext> {
    */
   pauseReason = "";
 
+  /**
+   * Multi-user support: IDs of users authorized to participate in this session
+   *
+   * @generated from field: repeated string authorized_users = 7;
+   */
+  authorizedUsers: string[] = [];
+
+  /**
+   * User attribution: tracks which user made which selection
+   * Key: variable name (e.g., "block_select_flight.selection")
+   * Value: user ID who made the selection
+   *
+   * @generated from field: map<string, string> user_selections = 8;
+   */
+  userSelections: { [key: string]: string } = {};
+
+  /**
+   * Block execution history for memoization (Section 6.6)
+   * Key: block_id, Value: previous execution record
+   *
+   * @generated from field: map<string, travelingman.v2.BlockExecutionRecord> block_history = 9;
+   */
+  blockHistory: { [key: string]: BlockExecutionRecord } = {};
+
   constructor(data?: PartialMessage<ExecutionContext>) {
     super();
     proto3.util.initPartial(data, this);
@@ -840,6 +938,9 @@ export class ExecutionContext extends Message<ExecutionContext> {
     { no: 4, name: "current_block_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
     { no: 5, name: "is_paused", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
     { no: 6, name: "pause_reason", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 7, name: "authorized_users", kind: "scalar", T: 9 /* ScalarType.STRING */, repeated: true },
+    { no: 8, name: "user_selections", kind: "map", K: 9 /* ScalarType.STRING */, V: {kind: "scalar", T: 9 /* ScalarType.STRING */} },
+    { no: 9, name: "block_history", kind: "map", K: 9 /* ScalarType.STRING */, V: {kind: "message", T: BlockExecutionRecord} },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ExecutionContext {

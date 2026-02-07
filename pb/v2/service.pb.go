@@ -124,7 +124,9 @@ type ResumeRequest struct {
 	Input       *VariableValue         `protobuf:"bytes,3,opt,name=input,proto3" json:"input,omitempty"`                    // The User Selection
 	// Or map<string, VariableValue> inputs = 3;
 	// For Select block, we usually provide one value. But generic resume takes map.
-	Inputs        map[string]*VariableValue `protobuf:"bytes,4,rep,name=inputs,proto3" json:"inputs,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Inputs map[string]*VariableValue `protobuf:"bytes,4,rep,name=inputs,proto3" json:"inputs,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// User attribution: ID of the user making this selection
+	UserId        string `protobuf:"bytes,5,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -187,6 +189,13 @@ func (x *ResumeRequest) GetInputs() map[string]*VariableValue {
 	return nil
 }
 
+func (x *ResumeRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
 type ResumeResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Blueprint     *Blueprint             `protobuf:"bytes,1,opt,name=blueprint,proto3" json:"blueprint,omitempty"`
@@ -239,6 +248,1188 @@ func (x *ResumeResponse) GetContext() *ExecutionContext {
 	return nil
 }
 
+type GetVersionHistoryRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExecutionId   string                 `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetVersionHistoryRequest) Reset() {
+	*x = GetVersionHistoryRequest{}
+	mi := &file_protos_v2_service_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetVersionHistoryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetVersionHistoryRequest) ProtoMessage() {}
+
+func (x *GetVersionHistoryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetVersionHistoryRequest.ProtoReflect.Descriptor instead.
+func (*GetVersionHistoryRequest) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *GetVersionHistoryRequest) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
+type ItineraryVersion struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	VersionId       string                 `protobuf:"bytes,1,opt,name=version_id,json=versionId,proto3" json:"version_id,omitempty"`
+	ParentVersionId string                 `protobuf:"bytes,2,opt,name=parent_version_id,json=parentVersionId,proto3" json:"parent_version_id,omitempty"`
+	Metadata        string                 `protobuf:"bytes,3,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	CreatedAt       string                 `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ItineraryVersion) Reset() {
+	*x = ItineraryVersion{}
+	mi := &file_protos_v2_service_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ItineraryVersion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ItineraryVersion) ProtoMessage() {}
+
+func (x *ItineraryVersion) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ItineraryVersion.ProtoReflect.Descriptor instead.
+func (*ItineraryVersion) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ItineraryVersion) GetVersionId() string {
+	if x != nil {
+		return x.VersionId
+	}
+	return ""
+}
+
+func (x *ItineraryVersion) GetParentVersionId() string {
+	if x != nil {
+		return x.ParentVersionId
+	}
+	return ""
+}
+
+func (x *ItineraryVersion) GetMetadata() string {
+	if x != nil {
+		return x.Metadata
+	}
+	return ""
+}
+
+func (x *ItineraryVersion) GetCreatedAt() string {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return ""
+}
+
+type GetVersionHistoryResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Versions      []*ItineraryVersion    `protobuf:"bytes,1,rep,name=versions,proto3" json:"versions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetVersionHistoryResponse) Reset() {
+	*x = GetVersionHistoryResponse{}
+	mi := &file_protos_v2_service_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetVersionHistoryResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetVersionHistoryResponse) ProtoMessage() {}
+
+func (x *GetVersionHistoryResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetVersionHistoryResponse.ProtoReflect.Descriptor instead.
+func (*GetVersionHistoryResponse) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *GetVersionHistoryResponse) GetVersions() []*ItineraryVersion {
+	if x != nil {
+		return x.Versions
+	}
+	return nil
+}
+
+type RevertToVersionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExecutionId   string                 `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	VersionId     string                 `protobuf:"bytes,2,opt,name=version_id,json=versionId,proto3" json:"version_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevertToVersionRequest) Reset() {
+	*x = RevertToVersionRequest{}
+	mi := &file_protos_v2_service_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevertToVersionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevertToVersionRequest) ProtoMessage() {}
+
+func (x *RevertToVersionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevertToVersionRequest.ProtoReflect.Descriptor instead.
+func (*RevertToVersionRequest) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *RevertToVersionRequest) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
+func (x *RevertToVersionRequest) GetVersionId() string {
+	if x != nil {
+		return x.VersionId
+	}
+	return ""
+}
+
+type RevertToVersionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Blueprint     *Blueprint             `protobuf:"bytes,1,opt,name=blueprint,proto3" json:"blueprint,omitempty"`
+	Context       *ExecutionContext      `protobuf:"bytes,2,opt,name=context,proto3" json:"context,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevertToVersionResponse) Reset() {
+	*x = RevertToVersionResponse{}
+	mi := &file_protos_v2_service_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevertToVersionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevertToVersionResponse) ProtoMessage() {}
+
+func (x *RevertToVersionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevertToVersionResponse.ProtoReflect.Descriptor instead.
+func (*RevertToVersionResponse) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *RevertToVersionResponse) GetBlueprint() *Blueprint {
+	if x != nil {
+		return x.Blueprint
+	}
+	return nil
+}
+
+func (x *RevertToVersionResponse) GetContext() *ExecutionContext {
+	if x != nil {
+		return x.Context
+	}
+	return nil
+}
+
+type CompareVersionsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExecutionId   string                 `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	VersionIdA    string                 `protobuf:"bytes,2,opt,name=version_id_a,json=versionIdA,proto3" json:"version_id_a,omitempty"`
+	VersionIdB    string                 `protobuf:"bytes,3,opt,name=version_id_b,json=versionIdB,proto3" json:"version_id_b,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompareVersionsRequest) Reset() {
+	*x = CompareVersionsRequest{}
+	mi := &file_protos_v2_service_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompareVersionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompareVersionsRequest) ProtoMessage() {}
+
+func (x *CompareVersionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompareVersionsRequest.ProtoReflect.Descriptor instead.
+func (*CompareVersionsRequest) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *CompareVersionsRequest) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
+func (x *CompareVersionsRequest) GetVersionIdA() string {
+	if x != nil {
+		return x.VersionIdA
+	}
+	return ""
+}
+
+func (x *CompareVersionsRequest) GetVersionIdB() string {
+	if x != nil {
+		return x.VersionIdB
+	}
+	return ""
+}
+
+type FieldDiff struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	OldValue      string                 `protobuf:"bytes,2,opt,name=old_value,json=oldValue,proto3" json:"old_value,omitempty"`
+	NewValue      string                 `protobuf:"bytes,3,opt,name=new_value,json=newValue,proto3" json:"new_value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FieldDiff) Reset() {
+	*x = FieldDiff{}
+	mi := &file_protos_v2_service_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FieldDiff) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FieldDiff) ProtoMessage() {}
+
+func (x *FieldDiff) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FieldDiff.ProtoReflect.Descriptor instead.
+func (*FieldDiff) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *FieldDiff) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *FieldDiff) GetOldValue() string {
+	if x != nil {
+		return x.OldValue
+	}
+	return ""
+}
+
+func (x *FieldDiff) GetNewValue() string {
+	if x != nil {
+		return x.NewValue
+	}
+	return ""
+}
+
+type NodeDiff struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	NodeId        string                 `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	ChangeType    string                 `protobuf:"bytes,2,opt,name=change_type,json=changeType,proto3" json:"change_type,omitempty"` // ADDED, REMOVED, MODIFIED
+	Fields        []*FieldDiff           `protobuf:"bytes,3,rep,name=fields,proto3" json:"fields,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NodeDiff) Reset() {
+	*x = NodeDiff{}
+	mi := &file_protos_v2_service_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NodeDiff) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NodeDiff) ProtoMessage() {}
+
+func (x *NodeDiff) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NodeDiff.ProtoReflect.Descriptor instead.
+func (*NodeDiff) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *NodeDiff) GetNodeId() string {
+	if x != nil {
+		return x.NodeId
+	}
+	return ""
+}
+
+func (x *NodeDiff) GetChangeType() string {
+	if x != nil {
+		return x.ChangeType
+	}
+	return ""
+}
+
+func (x *NodeDiff) GetFields() []*FieldDiff {
+	if x != nil {
+		return x.Fields
+	}
+	return nil
+}
+
+type RippleEffect struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	RootNodeId        string                 `protobuf:"bytes,1,opt,name=root_node_id,json=rootNodeId,proto3" json:"root_node_id,omitempty"`
+	AffectedNodeIds   []string               `protobuf:"bytes,2,rep,name=affected_node_ids,json=affectedNodeIds,proto3" json:"affected_node_ids,omitempty"`
+	ImpactDescription string                 `protobuf:"bytes,3,opt,name=impact_description,json=impactDescription,proto3" json:"impact_description,omitempty"`
+	ChangeCategory    string                 `protobuf:"bytes,4,opt,name=change_category,json=changeCategory,proto3" json:"change_category,omitempty"` // direct, indirect, preserved
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *RippleEffect) Reset() {
+	*x = RippleEffect{}
+	mi := &file_protos_v2_service_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RippleEffect) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RippleEffect) ProtoMessage() {}
+
+func (x *RippleEffect) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RippleEffect.ProtoReflect.Descriptor instead.
+func (*RippleEffect) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *RippleEffect) GetRootNodeId() string {
+	if x != nil {
+		return x.RootNodeId
+	}
+	return ""
+}
+
+func (x *RippleEffect) GetAffectedNodeIds() []string {
+	if x != nil {
+		return x.AffectedNodeIds
+	}
+	return nil
+}
+
+func (x *RippleEffect) GetImpactDescription() string {
+	if x != nil {
+		return x.ImpactDescription
+	}
+	return ""
+}
+
+func (x *RippleEffect) GetChangeCategory() string {
+	if x != nil {
+		return x.ChangeCategory
+	}
+	return ""
+}
+
+type CompareVersionsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Diffs         []*NodeDiff            `protobuf:"bytes,1,rep,name=diffs,proto3" json:"diffs,omitempty"`
+	RippleEffects []*RippleEffect        `protobuf:"bytes,2,rep,name=ripple_effects,json=rippleEffects,proto3" json:"ripple_effects,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompareVersionsResponse) Reset() {
+	*x = CompareVersionsResponse{}
+	mi := &file_protos_v2_service_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompareVersionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompareVersionsResponse) ProtoMessage() {}
+
+func (x *CompareVersionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompareVersionsResponse.ProtoReflect.Descriptor instead.
+func (*CompareVersionsResponse) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *CompareVersionsResponse) GetDiffs() []*NodeDiff {
+	if x != nil {
+		return x.Diffs
+	}
+	return nil
+}
+
+func (x *CompareVersionsResponse) GetRippleEffects() []*RippleEffect {
+	if x != nil {
+		return x.RippleEffects
+	}
+	return nil
+}
+
+// User tracking for personalized diffs
+type GetDiffRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExecutionId   string                 `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	VersionIdA    string                 `protobuf:"bytes,2,opt,name=version_id_a,json=versionIdA,proto3" json:"version_id_a,omitempty"`
+	VersionIdB    string                 `protobuf:"bytes,3,opt,name=version_id_b,json=versionIdB,proto3" json:"version_id_b,omitempty"`
+	UserId        string                 `protobuf:"bytes,4,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"` // For personalized "what's new"
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDiffRequest) Reset() {
+	*x = GetDiffRequest{}
+	mi := &file_protos_v2_service_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDiffRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDiffRequest) ProtoMessage() {}
+
+func (x *GetDiffRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDiffRequest.ProtoReflect.Descriptor instead.
+func (*GetDiffRequest) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *GetDiffRequest) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
+func (x *GetDiffRequest) GetVersionIdA() string {
+	if x != nil {
+		return x.VersionIdA
+	}
+	return ""
+}
+
+func (x *GetDiffRequest) GetVersionIdB() string {
+	if x != nil {
+		return x.VersionIdB
+	}
+	return ""
+}
+
+func (x *GetDiffRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type GetDiffResponse struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Diffs             []*NodeDiff            `protobuf:"bytes,1,rep,name=diffs,proto3" json:"diffs,omitempty"`
+	RippleEffects     []*RippleEffect        `protobuf:"bytes,2,rep,name=ripple_effects,json=rippleEffects,proto3" json:"ripple_effects,omitempty"`
+	LastSeenVersionId string                 `protobuf:"bytes,3,opt,name=last_seen_version_id,json=lastSeenVersionId,proto3" json:"last_seen_version_id,omitempty"` // User's last seen version
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *GetDiffResponse) Reset() {
+	*x = GetDiffResponse{}
+	mi := &file_protos_v2_service_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDiffResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDiffResponse) ProtoMessage() {}
+
+func (x *GetDiffResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDiffResponse.ProtoReflect.Descriptor instead.
+func (*GetDiffResponse) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *GetDiffResponse) GetDiffs() []*NodeDiff {
+	if x != nil {
+		return x.Diffs
+	}
+	return nil
+}
+
+func (x *GetDiffResponse) GetRippleEffects() []*RippleEffect {
+	if x != nil {
+		return x.RippleEffects
+	}
+	return nil
+}
+
+func (x *GetDiffResponse) GetLastSeenVersionId() string {
+	if x != nil {
+		return x.LastSeenVersionId
+	}
+	return ""
+}
+
+type MarkAsSeenRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExecutionId   string                 `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	VersionId     string                 `protobuf:"bytes,2,opt,name=version_id,json=versionId,proto3" json:"version_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MarkAsSeenRequest) Reset() {
+	*x = MarkAsSeenRequest{}
+	mi := &file_protos_v2_service_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MarkAsSeenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MarkAsSeenRequest) ProtoMessage() {}
+
+func (x *MarkAsSeenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MarkAsSeenRequest.ProtoReflect.Descriptor instead.
+func (*MarkAsSeenRequest) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *MarkAsSeenRequest) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
+func (x *MarkAsSeenRequest) GetVersionId() string {
+	if x != nil {
+		return x.VersionId
+	}
+	return ""
+}
+
+func (x *MarkAsSeenRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type MarkAsSeenResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MarkAsSeenResponse) Reset() {
+	*x = MarkAsSeenResponse{}
+	mi := &file_protos_v2_service_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MarkAsSeenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MarkAsSeenResponse) ProtoMessage() {}
+
+func (x *MarkAsSeenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MarkAsSeenResponse.ProtoReflect.Descriptor instead.
+func (*MarkAsSeenResponse) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *MarkAsSeenResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+// Block Locking
+type AcquireLockRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExecutionId   string                 `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	BlockId       string                 `protobuf:"bytes,2,opt,name=block_id,json=blockId,proto3" json:"block_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AcquireLockRequest) Reset() {
+	*x = AcquireLockRequest{}
+	mi := &file_protos_v2_service_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AcquireLockRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AcquireLockRequest) ProtoMessage() {}
+
+func (x *AcquireLockRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AcquireLockRequest.ProtoReflect.Descriptor instead.
+func (*AcquireLockRequest) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *AcquireLockRequest) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
+func (x *AcquireLockRequest) GetBlockId() string {
+	if x != nil {
+		return x.BlockId
+	}
+	return ""
+}
+
+func (x *AcquireLockRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type AcquireLockResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	LockId        string                 `protobuf:"bytes,2,opt,name=lock_id,json=lockId,proto3" json:"lock_id,omitempty"`
+	ExpiresAt     int64                  `protobuf:"varint,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"` // Unix timestamp
+	LockedBy      string                 `protobuf:"bytes,4,opt,name=locked_by,json=lockedBy,proto3" json:"locked_by,omitempty"`     // User who currently holds the lock (if failed)
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AcquireLockResponse) Reset() {
+	*x = AcquireLockResponse{}
+	mi := &file_protos_v2_service_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AcquireLockResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AcquireLockResponse) ProtoMessage() {}
+
+func (x *AcquireLockResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AcquireLockResponse.ProtoReflect.Descriptor instead.
+func (*AcquireLockResponse) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *AcquireLockResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+func (x *AcquireLockResponse) GetLockId() string {
+	if x != nil {
+		return x.LockId
+	}
+	return ""
+}
+
+func (x *AcquireLockResponse) GetExpiresAt() int64 {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return 0
+}
+
+func (x *AcquireLockResponse) GetLockedBy() string {
+	if x != nil {
+		return x.LockedBy
+	}
+	return ""
+}
+
+type ReleaseLockRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExecutionId   string                 `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	BlockId       string                 `protobuf:"bytes,2,opt,name=block_id,json=blockId,proto3" json:"block_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReleaseLockRequest) Reset() {
+	*x = ReleaseLockRequest{}
+	mi := &file_protos_v2_service_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReleaseLockRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReleaseLockRequest) ProtoMessage() {}
+
+func (x *ReleaseLockRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReleaseLockRequest.ProtoReflect.Descriptor instead.
+func (*ReleaseLockRequest) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *ReleaseLockRequest) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
+func (x *ReleaseLockRequest) GetBlockId() string {
+	if x != nil {
+		return x.BlockId
+	}
+	return ""
+}
+
+func (x *ReleaseLockRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type ReleaseLockResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReleaseLockResponse) Reset() {
+	*x = ReleaseLockResponse{}
+	mi := &file_protos_v2_service_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReleaseLockResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReleaseLockResponse) ProtoMessage() {}
+
+func (x *ReleaseLockResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReleaseLockResponse.ProtoReflect.Descriptor instead.
+func (*ReleaseLockResponse) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *ReleaseLockResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+type GetLocksRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExecutionId   string                 `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetLocksRequest) Reset() {
+	*x = GetLocksRequest{}
+	mi := &file_protos_v2_service_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetLocksRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetLocksRequest) ProtoMessage() {}
+
+func (x *GetLocksRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetLocksRequest.ProtoReflect.Descriptor instead.
+func (*GetLocksRequest) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *GetLocksRequest) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
+type BlockLockInfo struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	LockId        string                 `protobuf:"bytes,1,opt,name=lock_id,json=lockId,proto3" json:"lock_id,omitempty"`
+	BlockId       string                 `protobuf:"bytes,2,opt,name=block_id,json=blockId,proto3" json:"block_id,omitempty"`
+	LockedBy      string                 `protobuf:"bytes,3,opt,name=locked_by,json=lockedBy,proto3" json:"locked_by,omitempty"`
+	ExpiresAt     int64                  `protobuf:"varint,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BlockLockInfo) Reset() {
+	*x = BlockLockInfo{}
+	mi := &file_protos_v2_service_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BlockLockInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BlockLockInfo) ProtoMessage() {}
+
+func (x *BlockLockInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BlockLockInfo.ProtoReflect.Descriptor instead.
+func (*BlockLockInfo) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *BlockLockInfo) GetLockId() string {
+	if x != nil {
+		return x.LockId
+	}
+	return ""
+}
+
+func (x *BlockLockInfo) GetBlockId() string {
+	if x != nil {
+		return x.BlockId
+	}
+	return ""
+}
+
+func (x *BlockLockInfo) GetLockedBy() string {
+	if x != nil {
+		return x.LockedBy
+	}
+	return ""
+}
+
+func (x *BlockLockInfo) GetExpiresAt() int64 {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return 0
+}
+
+type GetLocksResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Locks         []*BlockLockInfo       `protobuf:"bytes,1,rep,name=locks,proto3" json:"locks,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetLocksResponse) Reset() {
+	*x = GetLocksResponse{}
+	mi := &file_protos_v2_service_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetLocksResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetLocksResponse) ProtoMessage() {}
+
+func (x *GetLocksResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetLocksResponse.ProtoReflect.Descriptor instead.
+func (*GetLocksResponse) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *GetLocksResponse) GetLocks() []*BlockLockInfo {
+	if x != nil {
+		return x.Locks
+	}
+	return nil
+}
+
 var File_protos_v2_service_proto protoreflect.FileDescriptor
 
 const file_protos_v2_service_proto_rawDesc = "" +
@@ -248,21 +1439,117 @@ const file_protos_v2_service_proto_rawDesc = "" +
 	"\x05query\x18\x01 \x01(\tR\x05query\"\x85\x01\n" +
 	"\fPlanResponse\x128\n" +
 	"\tblueprint\x18\x01 \x01(\v2\x1a.travelingman.v2.BlueprintR\tblueprint\x12;\n" +
-	"\acontext\x18\x02 \x01(\v2!.travelingman.v2.ExecutionContextR\acontext\"\xa2\x02\n" +
+	"\acontext\x18\x02 \x01(\v2!.travelingman.v2.ExecutionContextR\acontext\"\xbb\x02\n" +
 	"\rResumeRequest\x12!\n" +
 	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\x12\x19\n" +
 	"\bblock_id\x18\x02 \x01(\tR\ablockId\x124\n" +
 	"\x05input\x18\x03 \x01(\v2\x1e.travelingman.v2.VariableValueR\x05input\x12B\n" +
-	"\x06inputs\x18\x04 \x03(\v2*.travelingman.v2.ResumeRequest.InputsEntryR\x06inputs\x1aY\n" +
+	"\x06inputs\x18\x04 \x03(\v2*.travelingman.v2.ResumeRequest.InputsEntryR\x06inputs\x12\x17\n" +
+	"\auser_id\x18\x05 \x01(\tR\x06userId\x1aY\n" +
 	"\vInputsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x124\n" +
 	"\x05value\x18\x02 \x01(\v2\x1e.travelingman.v2.VariableValueR\x05value:\x028\x01\"\x87\x01\n" +
 	"\x0eResumeResponse\x128\n" +
 	"\tblueprint\x18\x01 \x01(\v2\x1a.travelingman.v2.BlueprintR\tblueprint\x12;\n" +
-	"\acontext\x18\x02 \x01(\v2!.travelingman.v2.ExecutionContextR\acontext2\xa1\x01\n" +
+	"\acontext\x18\x02 \x01(\v2!.travelingman.v2.ExecutionContextR\acontext\"=\n" +
+	"\x18GetVersionHistoryRequest\x12!\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\"\x98\x01\n" +
+	"\x10ItineraryVersion\x12\x1d\n" +
+	"\n" +
+	"version_id\x18\x01 \x01(\tR\tversionId\x12*\n" +
+	"\x11parent_version_id\x18\x02 \x01(\tR\x0fparentVersionId\x12\x1a\n" +
+	"\bmetadata\x18\x03 \x01(\tR\bmetadata\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\x04 \x01(\tR\tcreatedAt\"Z\n" +
+	"\x19GetVersionHistoryResponse\x12=\n" +
+	"\bversions\x18\x01 \x03(\v2!.travelingman.v2.ItineraryVersionR\bversions\"Z\n" +
+	"\x16RevertToVersionRequest\x12!\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\x12\x1d\n" +
+	"\n" +
+	"version_id\x18\x02 \x01(\tR\tversionId\"\x90\x01\n" +
+	"\x17RevertToVersionResponse\x128\n" +
+	"\tblueprint\x18\x01 \x01(\v2\x1a.travelingman.v2.BlueprintR\tblueprint\x12;\n" +
+	"\acontext\x18\x02 \x01(\v2!.travelingman.v2.ExecutionContextR\acontext\"\x7f\n" +
+	"\x16CompareVersionsRequest\x12!\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\x12 \n" +
+	"\fversion_id_a\x18\x02 \x01(\tR\n" +
+	"versionIdA\x12 \n" +
+	"\fversion_id_b\x18\x03 \x01(\tR\n" +
+	"versionIdB\"Y\n" +
+	"\tFieldDiff\x12\x12\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x12\x1b\n" +
+	"\told_value\x18\x02 \x01(\tR\boldValue\x12\x1b\n" +
+	"\tnew_value\x18\x03 \x01(\tR\bnewValue\"x\n" +
+	"\bNodeDiff\x12\x17\n" +
+	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x1f\n" +
+	"\vchange_type\x18\x02 \x01(\tR\n" +
+	"changeType\x122\n" +
+	"\x06fields\x18\x03 \x03(\v2\x1a.travelingman.v2.FieldDiffR\x06fields\"\xb4\x01\n" +
+	"\fRippleEffect\x12 \n" +
+	"\froot_node_id\x18\x01 \x01(\tR\n" +
+	"rootNodeId\x12*\n" +
+	"\x11affected_node_ids\x18\x02 \x03(\tR\x0faffectedNodeIds\x12-\n" +
+	"\x12impact_description\x18\x03 \x01(\tR\x11impactDescription\x12'\n" +
+	"\x0fchange_category\x18\x04 \x01(\tR\x0echangeCategory\"\x90\x01\n" +
+	"\x17CompareVersionsResponse\x12/\n" +
+	"\x05diffs\x18\x01 \x03(\v2\x19.travelingman.v2.NodeDiffR\x05diffs\x12D\n" +
+	"\x0eripple_effects\x18\x02 \x03(\v2\x1d.travelingman.v2.RippleEffectR\rrippleEffects\"\x90\x01\n" +
+	"\x0eGetDiffRequest\x12!\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\x12 \n" +
+	"\fversion_id_a\x18\x02 \x01(\tR\n" +
+	"versionIdA\x12 \n" +
+	"\fversion_id_b\x18\x03 \x01(\tR\n" +
+	"versionIdB\x12\x17\n" +
+	"\auser_id\x18\x04 \x01(\tR\x06userId\"\xb9\x01\n" +
+	"\x0fGetDiffResponse\x12/\n" +
+	"\x05diffs\x18\x01 \x03(\v2\x19.travelingman.v2.NodeDiffR\x05diffs\x12D\n" +
+	"\x0eripple_effects\x18\x02 \x03(\v2\x1d.travelingman.v2.RippleEffectR\rrippleEffects\x12/\n" +
+	"\x14last_seen_version_id\x18\x03 \x01(\tR\x11lastSeenVersionId\"n\n" +
+	"\x11MarkAsSeenRequest\x12!\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\x12\x1d\n" +
+	"\n" +
+	"version_id\x18\x02 \x01(\tR\tversionId\x12\x17\n" +
+	"\auser_id\x18\x03 \x01(\tR\x06userId\".\n" +
+	"\x12MarkAsSeenResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"k\n" +
+	"\x12AcquireLockRequest\x12!\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\x12\x19\n" +
+	"\bblock_id\x18\x02 \x01(\tR\ablockId\x12\x17\n" +
+	"\auser_id\x18\x03 \x01(\tR\x06userId\"\x84\x01\n" +
+	"\x13AcquireLockResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x17\n" +
+	"\alock_id\x18\x02 \x01(\tR\x06lockId\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\x03 \x01(\x03R\texpiresAt\x12\x1b\n" +
+	"\tlocked_by\x18\x04 \x01(\tR\blockedBy\"k\n" +
+	"\x12ReleaseLockRequest\x12!\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\x12\x19\n" +
+	"\bblock_id\x18\x02 \x01(\tR\ablockId\x12\x17\n" +
+	"\auser_id\x18\x03 \x01(\tR\x06userId\"/\n" +
+	"\x13ReleaseLockResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"4\n" +
+	"\x0fGetLocksRequest\x12!\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\"\x7f\n" +
+	"\rBlockLockInfo\x12\x17\n" +
+	"\alock_id\x18\x01 \x01(\tR\x06lockId\x12\x19\n" +
+	"\bblock_id\x18\x02 \x01(\tR\ablockId\x12\x1b\n" +
+	"\tlocked_by\x18\x03 \x01(\tR\blockedBy\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\x04 \x01(\x03R\texpiresAt\"H\n" +
+	"\x10GetLocksResponse\x124\n" +
+	"\x05locks\x18\x01 \x03(\v2\x1e.travelingman.v2.BlockLockInfoR\x05locks2\x83\a\n" +
 	"\x0fTravelServiceV2\x12C\n" +
 	"\x04Plan\x12\x1c.travelingman.v2.PlanRequest\x1a\x1d.travelingman.v2.PlanResponse\x12I\n" +
-	"\x06Resume\x12\x1e.travelingman.v2.ResumeRequest\x1a\x1f.travelingman.v2.ResumeResponseB&Z$github.com/va6996/travelingman/pb/v2b\x06proto3"
+	"\x06Resume\x12\x1e.travelingman.v2.ResumeRequest\x1a\x1f.travelingman.v2.ResumeResponse\x12j\n" +
+	"\x11GetVersionHistory\x12).travelingman.v2.GetVersionHistoryRequest\x1a*.travelingman.v2.GetVersionHistoryResponse\x12d\n" +
+	"\x0fRevertToVersion\x12'.travelingman.v2.RevertToVersionRequest\x1a(.travelingman.v2.RevertToVersionResponse\x12d\n" +
+	"\x0fCompareVersions\x12'.travelingman.v2.CompareVersionsRequest\x1a(.travelingman.v2.CompareVersionsResponse\x12L\n" +
+	"\aGetDiff\x12\x1f.travelingman.v2.GetDiffRequest\x1a .travelingman.v2.GetDiffResponse\x12U\n" +
+	"\n" +
+	"MarkAsSeen\x12\".travelingman.v2.MarkAsSeenRequest\x1a#.travelingman.v2.MarkAsSeenResponse\x12X\n" +
+	"\vAcquireLock\x12#.travelingman.v2.AcquireLockRequest\x1a$.travelingman.v2.AcquireLockResponse\x12X\n" +
+	"\vReleaseLock\x12#.travelingman.v2.ReleaseLockRequest\x1a$.travelingman.v2.ReleaseLockResponse\x12O\n" +
+	"\bGetLocks\x12 .travelingman.v2.GetLocksRequest\x1a!.travelingman.v2.GetLocksResponseB&Z$github.com/va6996/travelingman/pb/v2b\x06proto3"
 
 var (
 	file_protos_v2_service_proto_rawDescOnce sync.Once
@@ -276,34 +1563,80 @@ func file_protos_v2_service_proto_rawDescGZIP() []byte {
 	return file_protos_v2_service_proto_rawDescData
 }
 
-var file_protos_v2_service_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_protos_v2_service_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_protos_v2_service_proto_goTypes = []any{
-	(*PlanRequest)(nil),      // 0: travelingman.v2.PlanRequest
-	(*PlanResponse)(nil),     // 1: travelingman.v2.PlanResponse
-	(*ResumeRequest)(nil),    // 2: travelingman.v2.ResumeRequest
-	(*ResumeResponse)(nil),   // 3: travelingman.v2.ResumeResponse
-	nil,                      // 4: travelingman.v2.ResumeRequest.InputsEntry
-	(*Blueprint)(nil),        // 5: travelingman.v2.Blueprint
-	(*ExecutionContext)(nil), // 6: travelingman.v2.ExecutionContext
-	(*VariableValue)(nil),    // 7: travelingman.v2.VariableValue
+	(*PlanRequest)(nil),               // 0: travelingman.v2.PlanRequest
+	(*PlanResponse)(nil),              // 1: travelingman.v2.PlanResponse
+	(*ResumeRequest)(nil),             // 2: travelingman.v2.ResumeRequest
+	(*ResumeResponse)(nil),            // 3: travelingman.v2.ResumeResponse
+	(*GetVersionHistoryRequest)(nil),  // 4: travelingman.v2.GetVersionHistoryRequest
+	(*ItineraryVersion)(nil),          // 5: travelingman.v2.ItineraryVersion
+	(*GetVersionHistoryResponse)(nil), // 6: travelingman.v2.GetVersionHistoryResponse
+	(*RevertToVersionRequest)(nil),    // 7: travelingman.v2.RevertToVersionRequest
+	(*RevertToVersionResponse)(nil),   // 8: travelingman.v2.RevertToVersionResponse
+	(*CompareVersionsRequest)(nil),    // 9: travelingman.v2.CompareVersionsRequest
+	(*FieldDiff)(nil),                 // 10: travelingman.v2.FieldDiff
+	(*NodeDiff)(nil),                  // 11: travelingman.v2.NodeDiff
+	(*RippleEffect)(nil),              // 12: travelingman.v2.RippleEffect
+	(*CompareVersionsResponse)(nil),   // 13: travelingman.v2.CompareVersionsResponse
+	(*GetDiffRequest)(nil),            // 14: travelingman.v2.GetDiffRequest
+	(*GetDiffResponse)(nil),           // 15: travelingman.v2.GetDiffResponse
+	(*MarkAsSeenRequest)(nil),         // 16: travelingman.v2.MarkAsSeenRequest
+	(*MarkAsSeenResponse)(nil),        // 17: travelingman.v2.MarkAsSeenResponse
+	(*AcquireLockRequest)(nil),        // 18: travelingman.v2.AcquireLockRequest
+	(*AcquireLockResponse)(nil),       // 19: travelingman.v2.AcquireLockResponse
+	(*ReleaseLockRequest)(nil),        // 20: travelingman.v2.ReleaseLockRequest
+	(*ReleaseLockResponse)(nil),       // 21: travelingman.v2.ReleaseLockResponse
+	(*GetLocksRequest)(nil),           // 22: travelingman.v2.GetLocksRequest
+	(*BlockLockInfo)(nil),             // 23: travelingman.v2.BlockLockInfo
+	(*GetLocksResponse)(nil),          // 24: travelingman.v2.GetLocksResponse
+	nil,                               // 25: travelingman.v2.ResumeRequest.InputsEntry
+	(*Blueprint)(nil),                 // 26: travelingman.v2.Blueprint
+	(*ExecutionContext)(nil),          // 27: travelingman.v2.ExecutionContext
+	(*VariableValue)(nil),             // 28: travelingman.v2.VariableValue
 }
 var file_protos_v2_service_proto_depIdxs = []int32{
-	5, // 0: travelingman.v2.PlanResponse.blueprint:type_name -> travelingman.v2.Blueprint
-	6, // 1: travelingman.v2.PlanResponse.context:type_name -> travelingman.v2.ExecutionContext
-	7, // 2: travelingman.v2.ResumeRequest.input:type_name -> travelingman.v2.VariableValue
-	4, // 3: travelingman.v2.ResumeRequest.inputs:type_name -> travelingman.v2.ResumeRequest.InputsEntry
-	5, // 4: travelingman.v2.ResumeResponse.blueprint:type_name -> travelingman.v2.Blueprint
-	6, // 5: travelingman.v2.ResumeResponse.context:type_name -> travelingman.v2.ExecutionContext
-	7, // 6: travelingman.v2.ResumeRequest.InputsEntry.value:type_name -> travelingman.v2.VariableValue
-	0, // 7: travelingman.v2.TravelServiceV2.Plan:input_type -> travelingman.v2.PlanRequest
-	2, // 8: travelingman.v2.TravelServiceV2.Resume:input_type -> travelingman.v2.ResumeRequest
-	1, // 9: travelingman.v2.TravelServiceV2.Plan:output_type -> travelingman.v2.PlanResponse
-	3, // 10: travelingman.v2.TravelServiceV2.Resume:output_type -> travelingman.v2.ResumeResponse
-	9, // [9:11] is the sub-list for method output_type
-	7, // [7:9] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	26, // 0: travelingman.v2.PlanResponse.blueprint:type_name -> travelingman.v2.Blueprint
+	27, // 1: travelingman.v2.PlanResponse.context:type_name -> travelingman.v2.ExecutionContext
+	28, // 2: travelingman.v2.ResumeRequest.input:type_name -> travelingman.v2.VariableValue
+	25, // 3: travelingman.v2.ResumeRequest.inputs:type_name -> travelingman.v2.ResumeRequest.InputsEntry
+	26, // 4: travelingman.v2.ResumeResponse.blueprint:type_name -> travelingman.v2.Blueprint
+	27, // 5: travelingman.v2.ResumeResponse.context:type_name -> travelingman.v2.ExecutionContext
+	5,  // 6: travelingman.v2.GetVersionHistoryResponse.versions:type_name -> travelingman.v2.ItineraryVersion
+	26, // 7: travelingman.v2.RevertToVersionResponse.blueprint:type_name -> travelingman.v2.Blueprint
+	27, // 8: travelingman.v2.RevertToVersionResponse.context:type_name -> travelingman.v2.ExecutionContext
+	10, // 9: travelingman.v2.NodeDiff.fields:type_name -> travelingman.v2.FieldDiff
+	11, // 10: travelingman.v2.CompareVersionsResponse.diffs:type_name -> travelingman.v2.NodeDiff
+	12, // 11: travelingman.v2.CompareVersionsResponse.ripple_effects:type_name -> travelingman.v2.RippleEffect
+	11, // 12: travelingman.v2.GetDiffResponse.diffs:type_name -> travelingman.v2.NodeDiff
+	12, // 13: travelingman.v2.GetDiffResponse.ripple_effects:type_name -> travelingman.v2.RippleEffect
+	23, // 14: travelingman.v2.GetLocksResponse.locks:type_name -> travelingman.v2.BlockLockInfo
+	28, // 15: travelingman.v2.ResumeRequest.InputsEntry.value:type_name -> travelingman.v2.VariableValue
+	0,  // 16: travelingman.v2.TravelServiceV2.Plan:input_type -> travelingman.v2.PlanRequest
+	2,  // 17: travelingman.v2.TravelServiceV2.Resume:input_type -> travelingman.v2.ResumeRequest
+	4,  // 18: travelingman.v2.TravelServiceV2.GetVersionHistory:input_type -> travelingman.v2.GetVersionHistoryRequest
+	7,  // 19: travelingman.v2.TravelServiceV2.RevertToVersion:input_type -> travelingman.v2.RevertToVersionRequest
+	9,  // 20: travelingman.v2.TravelServiceV2.CompareVersions:input_type -> travelingman.v2.CompareVersionsRequest
+	14, // 21: travelingman.v2.TravelServiceV2.GetDiff:input_type -> travelingman.v2.GetDiffRequest
+	16, // 22: travelingman.v2.TravelServiceV2.MarkAsSeen:input_type -> travelingman.v2.MarkAsSeenRequest
+	18, // 23: travelingman.v2.TravelServiceV2.AcquireLock:input_type -> travelingman.v2.AcquireLockRequest
+	20, // 24: travelingman.v2.TravelServiceV2.ReleaseLock:input_type -> travelingman.v2.ReleaseLockRequest
+	22, // 25: travelingman.v2.TravelServiceV2.GetLocks:input_type -> travelingman.v2.GetLocksRequest
+	1,  // 26: travelingman.v2.TravelServiceV2.Plan:output_type -> travelingman.v2.PlanResponse
+	3,  // 27: travelingman.v2.TravelServiceV2.Resume:output_type -> travelingman.v2.ResumeResponse
+	6,  // 28: travelingman.v2.TravelServiceV2.GetVersionHistory:output_type -> travelingman.v2.GetVersionHistoryResponse
+	8,  // 29: travelingman.v2.TravelServiceV2.RevertToVersion:output_type -> travelingman.v2.RevertToVersionResponse
+	13, // 30: travelingman.v2.TravelServiceV2.CompareVersions:output_type -> travelingman.v2.CompareVersionsResponse
+	15, // 31: travelingman.v2.TravelServiceV2.GetDiff:output_type -> travelingman.v2.GetDiffResponse
+	17, // 32: travelingman.v2.TravelServiceV2.MarkAsSeen:output_type -> travelingman.v2.MarkAsSeenResponse
+	19, // 33: travelingman.v2.TravelServiceV2.AcquireLock:output_type -> travelingman.v2.AcquireLockResponse
+	21, // 34: travelingman.v2.TravelServiceV2.ReleaseLock:output_type -> travelingman.v2.ReleaseLockResponse
+	24, // 35: travelingman.v2.TravelServiceV2.GetLocks:output_type -> travelingman.v2.GetLocksResponse
+	26, // [26:36] is the sub-list for method output_type
+	16, // [16:26] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_protos_v2_service_proto_init() }
@@ -318,7 +1651,7 @@ func file_protos_v2_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_protos_v2_service_proto_rawDesc), len(file_protos_v2_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -49,7 +49,8 @@ proto-go:
 	mv $(PB_DIR)/protos/*.pb.go $(PB_DIR)/ && \
     (mv $(PB_DIR)/protos/v2/*.pb.go $(PB_DIR)/v2/ || true) && \
 	(mv $(PB_DIR)/protos/pbconnect $(PB_DIR)/ || true) && \
-    (mv $(PB_DIR)/protos/v2/pbconnect $(PB_DIR)/v2/ || true) && \
+	rm -rf $(PB_DIR)/v2/v2connect && \
+    (mv $(PB_DIR)/protos/v2/v2connect $(PB_DIR)/v2/ || true) && \
 	rm -rf $(PB_DIR)/protos
 
 PB_WEB_DIR = ui/src/gen

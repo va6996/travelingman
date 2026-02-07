@@ -22,6 +22,7 @@ enum VariableType {
     VAR_TYPE_OBJECT = 8;    // Complex object (e.g. a specific flight)
     VAR_TYPE_FLIGHT = 9;    // V1 Flight Object
     VAR_TYPE_ACCOMMODATION = 10; // V1 Accommodation Object
+    VAR_TYPE_TRANSPORT = 11;     // V1 Transport Object
 }
 
 // VariableDefinition defines a variable's schema
@@ -140,6 +141,22 @@ message Blueprint {
     string start_block_id = 6;
 }
 
+// BlockExecutionRecord tracks the history of a block execution for memoization
+message BlockExecutionRecord {
+    // Hash of all inputs to the block (for comparison)
+    string input_hash = 1;
+    
+    // The actual outputs produced
+    map<string, VariableValue> outputs = 2;
+    
+    // Timestamp of execution
+    int64 executed_at = 3;
+    
+    // Which fields changed (for selective invalidation)
+    // Key: field path, Value: old value hash
+    map<string, string> changed_fields = 4;
+}
+
 // ExecutionContext represents the state of a running program
 message ExecutionContext {
     string execution_id = 1;
@@ -154,4 +171,16 @@ message ExecutionContext {
     // If the execution is paused waiting for user input
     bool is_paused = 5;
     string pause_reason = 6; // e.g. "waiting_for_selection"
+    
+    // Multi-user support: IDs of users authorized to participate in this session
+    repeated string authorized_users = 7;
+    
+    // User attribution: tracks which user made which selection
+    // Key: variable name (e.g., "block_select_flight.selection")
+    // Value: user ID who made the selection
+    map<string, string> user_selections = 8;
+    
+    // Block execution history for memoization (Section 6.6)
+    // Key: block_id, Value: previous execution record
+    map<string, BlockExecutionRecord> block_history = 9;
 }

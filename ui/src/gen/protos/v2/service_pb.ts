@@ -4,7 +4,7 @@
 // @ts-nocheck
 
 import type { BinaryReadOptions, FieldList, JsonReadOptions, JsonValue, PartialMessage, PlainMessage } from "@bufbuild/protobuf";
-import { Message, proto3 } from "@bufbuild/protobuf";
+import { Message, proto3, protoInt64 } from "@bufbuild/protobuf";
 import { Blueprint, ExecutionContext, VariableValue } from "./blueprint_pb.js";
 
 /**
@@ -118,6 +118,13 @@ export class ResumeRequest extends Message<ResumeRequest> {
    */
   inputs: { [key: string]: VariableValue } = {};
 
+  /**
+   * User attribution: ID of the user making this selection
+   *
+   * @generated from field: string user_id = 5;
+   */
+  userId = "";
+
   constructor(data?: PartialMessage<ResumeRequest>) {
     super();
     proto3.util.initPartial(data, this);
@@ -130,6 +137,7 @@ export class ResumeRequest extends Message<ResumeRequest> {
     { no: 2, name: "block_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
     { no: 3, name: "input", kind: "message", T: VariableValue },
     { no: 4, name: "inputs", kind: "map", K: 9 /* ScalarType.STRING */, V: {kind: "message", T: VariableValue} },
+    { no: 5, name: "user_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ResumeRequest {
@@ -189,6 +197,991 @@ export class ResumeResponse extends Message<ResumeResponse> {
 
   static equals(a: ResumeResponse | PlainMessage<ResumeResponse> | undefined, b: ResumeResponse | PlainMessage<ResumeResponse> | undefined): boolean {
     return proto3.util.equals(ResumeResponse, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.GetVersionHistoryRequest
+ */
+export class GetVersionHistoryRequest extends Message<GetVersionHistoryRequest> {
+  /**
+   * @generated from field: string execution_id = 1;
+   */
+  executionId = "";
+
+  constructor(data?: PartialMessage<GetVersionHistoryRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.GetVersionHistoryRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "execution_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GetVersionHistoryRequest {
+    return new GetVersionHistoryRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): GetVersionHistoryRequest {
+    return new GetVersionHistoryRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): GetVersionHistoryRequest {
+    return new GetVersionHistoryRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: GetVersionHistoryRequest | PlainMessage<GetVersionHistoryRequest> | undefined, b: GetVersionHistoryRequest | PlainMessage<GetVersionHistoryRequest> | undefined): boolean {
+    return proto3.util.equals(GetVersionHistoryRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.ItineraryVersion
+ */
+export class ItineraryVersion extends Message<ItineraryVersion> {
+  /**
+   * @generated from field: string version_id = 1;
+   */
+  versionId = "";
+
+  /**
+   * @generated from field: string parent_version_id = 2;
+   */
+  parentVersionId = "";
+
+  /**
+   * @generated from field: string metadata = 3;
+   */
+  metadata = "";
+
+  /**
+   * @generated from field: string created_at = 4;
+   */
+  createdAt = "";
+
+  constructor(data?: PartialMessage<ItineraryVersion>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.ItineraryVersion";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "version_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "parent_version_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "metadata", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "created_at", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ItineraryVersion {
+    return new ItineraryVersion().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ItineraryVersion {
+    return new ItineraryVersion().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ItineraryVersion {
+    return new ItineraryVersion().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: ItineraryVersion | PlainMessage<ItineraryVersion> | undefined, b: ItineraryVersion | PlainMessage<ItineraryVersion> | undefined): boolean {
+    return proto3.util.equals(ItineraryVersion, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.GetVersionHistoryResponse
+ */
+export class GetVersionHistoryResponse extends Message<GetVersionHistoryResponse> {
+  /**
+   * @generated from field: repeated travelingman.v2.ItineraryVersion versions = 1;
+   */
+  versions: ItineraryVersion[] = [];
+
+  constructor(data?: PartialMessage<GetVersionHistoryResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.GetVersionHistoryResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "versions", kind: "message", T: ItineraryVersion, repeated: true },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GetVersionHistoryResponse {
+    return new GetVersionHistoryResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): GetVersionHistoryResponse {
+    return new GetVersionHistoryResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): GetVersionHistoryResponse {
+    return new GetVersionHistoryResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: GetVersionHistoryResponse | PlainMessage<GetVersionHistoryResponse> | undefined, b: GetVersionHistoryResponse | PlainMessage<GetVersionHistoryResponse> | undefined): boolean {
+    return proto3.util.equals(GetVersionHistoryResponse, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.RevertToVersionRequest
+ */
+export class RevertToVersionRequest extends Message<RevertToVersionRequest> {
+  /**
+   * @generated from field: string execution_id = 1;
+   */
+  executionId = "";
+
+  /**
+   * @generated from field: string version_id = 2;
+   */
+  versionId = "";
+
+  constructor(data?: PartialMessage<RevertToVersionRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.RevertToVersionRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "execution_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "version_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): RevertToVersionRequest {
+    return new RevertToVersionRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): RevertToVersionRequest {
+    return new RevertToVersionRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): RevertToVersionRequest {
+    return new RevertToVersionRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: RevertToVersionRequest | PlainMessage<RevertToVersionRequest> | undefined, b: RevertToVersionRequest | PlainMessage<RevertToVersionRequest> | undefined): boolean {
+    return proto3.util.equals(RevertToVersionRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.RevertToVersionResponse
+ */
+export class RevertToVersionResponse extends Message<RevertToVersionResponse> {
+  /**
+   * @generated from field: travelingman.v2.Blueprint blueprint = 1;
+   */
+  blueprint?: Blueprint;
+
+  /**
+   * @generated from field: travelingman.v2.ExecutionContext context = 2;
+   */
+  context?: ExecutionContext;
+
+  constructor(data?: PartialMessage<RevertToVersionResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.RevertToVersionResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "blueprint", kind: "message", T: Blueprint },
+    { no: 2, name: "context", kind: "message", T: ExecutionContext },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): RevertToVersionResponse {
+    return new RevertToVersionResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): RevertToVersionResponse {
+    return new RevertToVersionResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): RevertToVersionResponse {
+    return new RevertToVersionResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: RevertToVersionResponse | PlainMessage<RevertToVersionResponse> | undefined, b: RevertToVersionResponse | PlainMessage<RevertToVersionResponse> | undefined): boolean {
+    return proto3.util.equals(RevertToVersionResponse, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.CompareVersionsRequest
+ */
+export class CompareVersionsRequest extends Message<CompareVersionsRequest> {
+  /**
+   * @generated from field: string execution_id = 1;
+   */
+  executionId = "";
+
+  /**
+   * @generated from field: string version_id_a = 2;
+   */
+  versionIdA = "";
+
+  /**
+   * @generated from field: string version_id_b = 3;
+   */
+  versionIdB = "";
+
+  constructor(data?: PartialMessage<CompareVersionsRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.CompareVersionsRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "execution_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "version_id_a", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "version_id_b", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): CompareVersionsRequest {
+    return new CompareVersionsRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): CompareVersionsRequest {
+    return new CompareVersionsRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): CompareVersionsRequest {
+    return new CompareVersionsRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: CompareVersionsRequest | PlainMessage<CompareVersionsRequest> | undefined, b: CompareVersionsRequest | PlainMessage<CompareVersionsRequest> | undefined): boolean {
+    return proto3.util.equals(CompareVersionsRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.FieldDiff
+ */
+export class FieldDiff extends Message<FieldDiff> {
+  /**
+   * @generated from field: string path = 1;
+   */
+  path = "";
+
+  /**
+   * @generated from field: string old_value = 2;
+   */
+  oldValue = "";
+
+  /**
+   * @generated from field: string new_value = 3;
+   */
+  newValue = "";
+
+  constructor(data?: PartialMessage<FieldDiff>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.FieldDiff";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "path", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "old_value", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "new_value", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): FieldDiff {
+    return new FieldDiff().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): FieldDiff {
+    return new FieldDiff().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): FieldDiff {
+    return new FieldDiff().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: FieldDiff | PlainMessage<FieldDiff> | undefined, b: FieldDiff | PlainMessage<FieldDiff> | undefined): boolean {
+    return proto3.util.equals(FieldDiff, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.NodeDiff
+ */
+export class NodeDiff extends Message<NodeDiff> {
+  /**
+   * @generated from field: string node_id = 1;
+   */
+  nodeId = "";
+
+  /**
+   * ADDED, REMOVED, MODIFIED
+   *
+   * @generated from field: string change_type = 2;
+   */
+  changeType = "";
+
+  /**
+   * @generated from field: repeated travelingman.v2.FieldDiff fields = 3;
+   */
+  fields: FieldDiff[] = [];
+
+  constructor(data?: PartialMessage<NodeDiff>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.NodeDiff";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "node_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "change_type", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "fields", kind: "message", T: FieldDiff, repeated: true },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): NodeDiff {
+    return new NodeDiff().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): NodeDiff {
+    return new NodeDiff().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): NodeDiff {
+    return new NodeDiff().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: NodeDiff | PlainMessage<NodeDiff> | undefined, b: NodeDiff | PlainMessage<NodeDiff> | undefined): boolean {
+    return proto3.util.equals(NodeDiff, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.RippleEffect
+ */
+export class RippleEffect extends Message<RippleEffect> {
+  /**
+   * @generated from field: string root_node_id = 1;
+   */
+  rootNodeId = "";
+
+  /**
+   * @generated from field: repeated string affected_node_ids = 2;
+   */
+  affectedNodeIds: string[] = [];
+
+  /**
+   * @generated from field: string impact_description = 3;
+   */
+  impactDescription = "";
+
+  /**
+   * direct, indirect, preserved
+   *
+   * @generated from field: string change_category = 4;
+   */
+  changeCategory = "";
+
+  constructor(data?: PartialMessage<RippleEffect>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.RippleEffect";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "root_node_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "affected_node_ids", kind: "scalar", T: 9 /* ScalarType.STRING */, repeated: true },
+    { no: 3, name: "impact_description", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "change_category", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): RippleEffect {
+    return new RippleEffect().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): RippleEffect {
+    return new RippleEffect().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): RippleEffect {
+    return new RippleEffect().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: RippleEffect | PlainMessage<RippleEffect> | undefined, b: RippleEffect | PlainMessage<RippleEffect> | undefined): boolean {
+    return proto3.util.equals(RippleEffect, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.CompareVersionsResponse
+ */
+export class CompareVersionsResponse extends Message<CompareVersionsResponse> {
+  /**
+   * @generated from field: repeated travelingman.v2.NodeDiff diffs = 1;
+   */
+  diffs: NodeDiff[] = [];
+
+  /**
+   * @generated from field: repeated travelingman.v2.RippleEffect ripple_effects = 2;
+   */
+  rippleEffects: RippleEffect[] = [];
+
+  constructor(data?: PartialMessage<CompareVersionsResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.CompareVersionsResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "diffs", kind: "message", T: NodeDiff, repeated: true },
+    { no: 2, name: "ripple_effects", kind: "message", T: RippleEffect, repeated: true },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): CompareVersionsResponse {
+    return new CompareVersionsResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): CompareVersionsResponse {
+    return new CompareVersionsResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): CompareVersionsResponse {
+    return new CompareVersionsResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: CompareVersionsResponse | PlainMessage<CompareVersionsResponse> | undefined, b: CompareVersionsResponse | PlainMessage<CompareVersionsResponse> | undefined): boolean {
+    return proto3.util.equals(CompareVersionsResponse, a, b);
+  }
+}
+
+/**
+ * User tracking for personalized diffs
+ *
+ * @generated from message travelingman.v2.GetDiffRequest
+ */
+export class GetDiffRequest extends Message<GetDiffRequest> {
+  /**
+   * @generated from field: string execution_id = 1;
+   */
+  executionId = "";
+
+  /**
+   * @generated from field: string version_id_a = 2;
+   */
+  versionIdA = "";
+
+  /**
+   * @generated from field: string version_id_b = 3;
+   */
+  versionIdB = "";
+
+  /**
+   * For personalized "what's new"
+   *
+   * @generated from field: string user_id = 4;
+   */
+  userId = "";
+
+  constructor(data?: PartialMessage<GetDiffRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.GetDiffRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "execution_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "version_id_a", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "version_id_b", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "user_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GetDiffRequest {
+    return new GetDiffRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): GetDiffRequest {
+    return new GetDiffRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): GetDiffRequest {
+    return new GetDiffRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: GetDiffRequest | PlainMessage<GetDiffRequest> | undefined, b: GetDiffRequest | PlainMessage<GetDiffRequest> | undefined): boolean {
+    return proto3.util.equals(GetDiffRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.GetDiffResponse
+ */
+export class GetDiffResponse extends Message<GetDiffResponse> {
+  /**
+   * @generated from field: repeated travelingman.v2.NodeDiff diffs = 1;
+   */
+  diffs: NodeDiff[] = [];
+
+  /**
+   * @generated from field: repeated travelingman.v2.RippleEffect ripple_effects = 2;
+   */
+  rippleEffects: RippleEffect[] = [];
+
+  /**
+   * User's last seen version
+   *
+   * @generated from field: string last_seen_version_id = 3;
+   */
+  lastSeenVersionId = "";
+
+  constructor(data?: PartialMessage<GetDiffResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.GetDiffResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "diffs", kind: "message", T: NodeDiff, repeated: true },
+    { no: 2, name: "ripple_effects", kind: "message", T: RippleEffect, repeated: true },
+    { no: 3, name: "last_seen_version_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GetDiffResponse {
+    return new GetDiffResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): GetDiffResponse {
+    return new GetDiffResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): GetDiffResponse {
+    return new GetDiffResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: GetDiffResponse | PlainMessage<GetDiffResponse> | undefined, b: GetDiffResponse | PlainMessage<GetDiffResponse> | undefined): boolean {
+    return proto3.util.equals(GetDiffResponse, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.MarkAsSeenRequest
+ */
+export class MarkAsSeenRequest extends Message<MarkAsSeenRequest> {
+  /**
+   * @generated from field: string execution_id = 1;
+   */
+  executionId = "";
+
+  /**
+   * @generated from field: string version_id = 2;
+   */
+  versionId = "";
+
+  /**
+   * @generated from field: string user_id = 3;
+   */
+  userId = "";
+
+  constructor(data?: PartialMessage<MarkAsSeenRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.MarkAsSeenRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "execution_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "version_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "user_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): MarkAsSeenRequest {
+    return new MarkAsSeenRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): MarkAsSeenRequest {
+    return new MarkAsSeenRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): MarkAsSeenRequest {
+    return new MarkAsSeenRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: MarkAsSeenRequest | PlainMessage<MarkAsSeenRequest> | undefined, b: MarkAsSeenRequest | PlainMessage<MarkAsSeenRequest> | undefined): boolean {
+    return proto3.util.equals(MarkAsSeenRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.MarkAsSeenResponse
+ */
+export class MarkAsSeenResponse extends Message<MarkAsSeenResponse> {
+  /**
+   * @generated from field: bool success = 1;
+   */
+  success = false;
+
+  constructor(data?: PartialMessage<MarkAsSeenResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.MarkAsSeenResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "success", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): MarkAsSeenResponse {
+    return new MarkAsSeenResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): MarkAsSeenResponse {
+    return new MarkAsSeenResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): MarkAsSeenResponse {
+    return new MarkAsSeenResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: MarkAsSeenResponse | PlainMessage<MarkAsSeenResponse> | undefined, b: MarkAsSeenResponse | PlainMessage<MarkAsSeenResponse> | undefined): boolean {
+    return proto3.util.equals(MarkAsSeenResponse, a, b);
+  }
+}
+
+/**
+ * Block Locking
+ *
+ * @generated from message travelingman.v2.AcquireLockRequest
+ */
+export class AcquireLockRequest extends Message<AcquireLockRequest> {
+  /**
+   * @generated from field: string execution_id = 1;
+   */
+  executionId = "";
+
+  /**
+   * @generated from field: string block_id = 2;
+   */
+  blockId = "";
+
+  /**
+   * @generated from field: string user_id = 3;
+   */
+  userId = "";
+
+  constructor(data?: PartialMessage<AcquireLockRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.AcquireLockRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "execution_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "block_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "user_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): AcquireLockRequest {
+    return new AcquireLockRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): AcquireLockRequest {
+    return new AcquireLockRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): AcquireLockRequest {
+    return new AcquireLockRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: AcquireLockRequest | PlainMessage<AcquireLockRequest> | undefined, b: AcquireLockRequest | PlainMessage<AcquireLockRequest> | undefined): boolean {
+    return proto3.util.equals(AcquireLockRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.AcquireLockResponse
+ */
+export class AcquireLockResponse extends Message<AcquireLockResponse> {
+  /**
+   * @generated from field: bool success = 1;
+   */
+  success = false;
+
+  /**
+   * @generated from field: string lock_id = 2;
+   */
+  lockId = "";
+
+  /**
+   * Unix timestamp
+   *
+   * @generated from field: int64 expires_at = 3;
+   */
+  expiresAt = protoInt64.zero;
+
+  /**
+   * User who currently holds the lock (if failed)
+   *
+   * @generated from field: string locked_by = 4;
+   */
+  lockedBy = "";
+
+  constructor(data?: PartialMessage<AcquireLockResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.AcquireLockResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "success", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
+    { no: 2, name: "lock_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "expires_at", kind: "scalar", T: 3 /* ScalarType.INT64 */ },
+    { no: 4, name: "locked_by", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): AcquireLockResponse {
+    return new AcquireLockResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): AcquireLockResponse {
+    return new AcquireLockResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): AcquireLockResponse {
+    return new AcquireLockResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: AcquireLockResponse | PlainMessage<AcquireLockResponse> | undefined, b: AcquireLockResponse | PlainMessage<AcquireLockResponse> | undefined): boolean {
+    return proto3.util.equals(AcquireLockResponse, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.ReleaseLockRequest
+ */
+export class ReleaseLockRequest extends Message<ReleaseLockRequest> {
+  /**
+   * @generated from field: string execution_id = 1;
+   */
+  executionId = "";
+
+  /**
+   * @generated from field: string block_id = 2;
+   */
+  blockId = "";
+
+  /**
+   * @generated from field: string user_id = 3;
+   */
+  userId = "";
+
+  constructor(data?: PartialMessage<ReleaseLockRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.ReleaseLockRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "execution_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "block_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "user_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ReleaseLockRequest {
+    return new ReleaseLockRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ReleaseLockRequest {
+    return new ReleaseLockRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ReleaseLockRequest {
+    return new ReleaseLockRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: ReleaseLockRequest | PlainMessage<ReleaseLockRequest> | undefined, b: ReleaseLockRequest | PlainMessage<ReleaseLockRequest> | undefined): boolean {
+    return proto3.util.equals(ReleaseLockRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.ReleaseLockResponse
+ */
+export class ReleaseLockResponse extends Message<ReleaseLockResponse> {
+  /**
+   * @generated from field: bool success = 1;
+   */
+  success = false;
+
+  constructor(data?: PartialMessage<ReleaseLockResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.ReleaseLockResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "success", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ReleaseLockResponse {
+    return new ReleaseLockResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ReleaseLockResponse {
+    return new ReleaseLockResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ReleaseLockResponse {
+    return new ReleaseLockResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: ReleaseLockResponse | PlainMessage<ReleaseLockResponse> | undefined, b: ReleaseLockResponse | PlainMessage<ReleaseLockResponse> | undefined): boolean {
+    return proto3.util.equals(ReleaseLockResponse, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.GetLocksRequest
+ */
+export class GetLocksRequest extends Message<GetLocksRequest> {
+  /**
+   * @generated from field: string execution_id = 1;
+   */
+  executionId = "";
+
+  constructor(data?: PartialMessage<GetLocksRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.GetLocksRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "execution_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GetLocksRequest {
+    return new GetLocksRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): GetLocksRequest {
+    return new GetLocksRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): GetLocksRequest {
+    return new GetLocksRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: GetLocksRequest | PlainMessage<GetLocksRequest> | undefined, b: GetLocksRequest | PlainMessage<GetLocksRequest> | undefined): boolean {
+    return proto3.util.equals(GetLocksRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.BlockLockInfo
+ */
+export class BlockLockInfo extends Message<BlockLockInfo> {
+  /**
+   * @generated from field: string lock_id = 1;
+   */
+  lockId = "";
+
+  /**
+   * @generated from field: string block_id = 2;
+   */
+  blockId = "";
+
+  /**
+   * @generated from field: string locked_by = 3;
+   */
+  lockedBy = "";
+
+  /**
+   * @generated from field: int64 expires_at = 4;
+   */
+  expiresAt = protoInt64.zero;
+
+  constructor(data?: PartialMessage<BlockLockInfo>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.BlockLockInfo";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "lock_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "block_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "locked_by", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "expires_at", kind: "scalar", T: 3 /* ScalarType.INT64 */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): BlockLockInfo {
+    return new BlockLockInfo().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): BlockLockInfo {
+    return new BlockLockInfo().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): BlockLockInfo {
+    return new BlockLockInfo().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: BlockLockInfo | PlainMessage<BlockLockInfo> | undefined, b: BlockLockInfo | PlainMessage<BlockLockInfo> | undefined): boolean {
+    return proto3.util.equals(BlockLockInfo, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.GetLocksResponse
+ */
+export class GetLocksResponse extends Message<GetLocksResponse> {
+  /**
+   * @generated from field: repeated travelingman.v2.BlockLockInfo locks = 1;
+   */
+  locks: BlockLockInfo[] = [];
+
+  constructor(data?: PartialMessage<GetLocksResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.GetLocksResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "locks", kind: "message", T: BlockLockInfo, repeated: true },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GetLocksResponse {
+    return new GetLocksResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): GetLocksResponse {
+    return new GetLocksResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): GetLocksResponse {
+    return new GetLocksResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: GetLocksResponse | PlainMessage<GetLocksResponse> | undefined, b: GetLocksResponse | PlainMessage<GetLocksResponse> | undefined): boolean {
+    return proto3.util.equals(GetLocksResponse, a, b);
   }
 }
 

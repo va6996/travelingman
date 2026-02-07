@@ -116,8 +116,9 @@ func TestTravelAgent_OrchestrateRequest(t *testing.T) {
 	}
 
 	planRes := &PlanResult{
-		Itinerary: itin,
-		Reasoning: "Good plan",
+		Itinerary:           itin,
+		PossibleItineraries: []*pb.Itinerary{itin},
+		Reasoning:           "Good plan",
 	}
 
 	mockPlanner.On("Plan", mock.Anything, mock.MatchedBy(func(req PlanRequest) bool {
@@ -248,12 +249,12 @@ func TestTravelAgent_OrchestrateRequest_RetryOnFailure(t *testing.T) {
 	// Call 1: Returns Bad Plan
 	mockPlanner.On("Plan", mock.Anything, mock.MatchedBy(func(req PlanRequest) bool {
 		return !strings.Contains(req.History, "The proposed plans had issues")
-	})).Return(&PlanResult{Itinerary: badItin, Reasoning: "Attempt 1"}, nil).Once()
+	})).Return(&PlanResult{Itinerary: badItin, PossibleItineraries: []*pb.Itinerary{badItin}, Reasoning: "Attempt 1"}, nil).Once()
 
 	// Call 2: Receives feedback and returns Good Plan
 	mockPlanner.On("Plan", mock.Anything, mock.MatchedBy(func(req PlanRequest) bool {
 		return strings.Contains(req.History, "The proposed plans had issues")
-	})).Return(&PlanResult{Itinerary: goodItin, Reasoning: "Attempt 2"}, nil).Once()
+	})).Return(&PlanResult{Itinerary: goodItin, PossibleItineraries: []*pb.Itinerary{goodItin}, Reasoning: "Attempt 2"}, nil).Once()
 
 	response, _, err := agent.OrchestrateRequest(context.Background(), "Plan trip", "")
 

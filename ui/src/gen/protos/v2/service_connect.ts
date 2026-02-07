@@ -3,7 +3,7 @@
 /* eslint-disable */
 // @ts-nocheck
 
-import { PlanRequest, PlanResponse, ResumeRequest, ResumeResponse } from "./service_pb.js";
+import { AcquireLockRequest, AcquireLockResponse, CompareVersionsRequest, CompareVersionsResponse, GetDiffRequest, GetDiffResponse, GetLocksRequest, GetLocksResponse, GetVersionHistoryRequest, GetVersionHistoryResponse, MarkAsSeenRequest, MarkAsSeenResponse, PlanRequest, PlanResponse, ReleaseLockRequest, ReleaseLockResponse, ResumeRequest, ResumeResponse, RevertToVersionRequest, RevertToVersionResponse } from "./service_pb.js";
 import { MethodKind } from "@bufbuild/protobuf";
 
 /**
@@ -28,6 +28,78 @@ export const TravelServiceV2 = {
       name: "Resume",
       I: ResumeRequest,
       O: ResumeResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * @generated from rpc travelingman.v2.TravelServiceV2.GetVersionHistory
+     */
+    getVersionHistory: {
+      name: "GetVersionHistory",
+      I: GetVersionHistoryRequest,
+      O: GetVersionHistoryResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * @generated from rpc travelingman.v2.TravelServiceV2.RevertToVersion
+     */
+    revertToVersion: {
+      name: "RevertToVersion",
+      I: RevertToVersionRequest,
+      O: RevertToVersionResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * @generated from rpc travelingman.v2.TravelServiceV2.CompareVersions
+     */
+    compareVersions: {
+      name: "CompareVersions",
+      I: CompareVersionsRequest,
+      O: CompareVersionsResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * @generated from rpc travelingman.v2.TravelServiceV2.GetDiff
+     */
+    getDiff: {
+      name: "GetDiff",
+      I: GetDiffRequest,
+      O: GetDiffResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * @generated from rpc travelingman.v2.TravelServiceV2.MarkAsSeen
+     */
+    markAsSeen: {
+      name: "MarkAsSeen",
+      I: MarkAsSeenRequest,
+      O: MarkAsSeenResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * @generated from rpc travelingman.v2.TravelServiceV2.AcquireLock
+     */
+    acquireLock: {
+      name: "AcquireLock",
+      I: AcquireLockRequest,
+      O: AcquireLockResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * @generated from rpc travelingman.v2.TravelServiceV2.ReleaseLock
+     */
+    releaseLock: {
+      name: "ReleaseLock",
+      I: ReleaseLockRequest,
+      O: ReleaseLockResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * @generated from rpc travelingman.v2.TravelServiceV2.GetLocks
+     */
+    getLocks: {
+      name: "GetLocks",
+      I: GetLocksRequest,
+      O: GetLocksResponse,
       kind: MethodKind.Unary,
     },
   }

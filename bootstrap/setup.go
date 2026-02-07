@@ -15,6 +15,7 @@ import (
 	"github.com/va6996/travelingman/config"
 	"github.com/va6996/travelingman/log"
 	"github.com/va6996/travelingman/orm"
+	orm_v2 "github.com/va6996/travelingman/orm/v2"
 	"github.com/va6996/travelingman/plugins/amadeus"
 	"github.com/va6996/travelingman/plugins/core"
 	"github.com/va6996/travelingman/plugins/nager"
@@ -31,6 +32,7 @@ type App struct {
 	Registry      *tools.Registry
 	Model         ai.Model
 	AmadeusClient *amadeus.Client
+	DB            *gorm.DB
 }
 
 // Setup initializes the application components based on the configuration
@@ -113,6 +115,11 @@ func Setup(ctx context.Context, cfg *config.Config) (*App, error) {
 		&orm.Accommodation{},
 		&orm.Transport{},
 		&orm.APICache{},
+		&orm_v2.Session{},
+		&orm_v2.SessionUser{},
+		&orm_v2.ItineraryVersion{},
+		&orm_v2.UserLastSeen{},
+		&orm_v2.BlockLock{},
 	); err != nil {
 		return nil, fmt.Errorf("failed to migrate database schema: %w", err)
 	}
@@ -184,5 +191,6 @@ func Setup(ctx context.Context, cfg *config.Config) (*App, error) {
 		Registry:      registry,
 		Model:         model,
 		AmadeusClient: amadeusClient,
+		DB:            db,
 	}, nil
 }

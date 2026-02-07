@@ -37,12 +37,43 @@ const (
 	TravelServiceV2PlanProcedure = "/travelingman.v2.TravelServiceV2/Plan"
 	// TravelServiceV2ResumeProcedure is the fully-qualified name of the TravelServiceV2's Resume RPC.
 	TravelServiceV2ResumeProcedure = "/travelingman.v2.TravelServiceV2/Resume"
+	// TravelServiceV2GetVersionHistoryProcedure is the fully-qualified name of the TravelServiceV2's
+	// GetVersionHistory RPC.
+	TravelServiceV2GetVersionHistoryProcedure = "/travelingman.v2.TravelServiceV2/GetVersionHistory"
+	// TravelServiceV2RevertToVersionProcedure is the fully-qualified name of the TravelServiceV2's
+	// RevertToVersion RPC.
+	TravelServiceV2RevertToVersionProcedure = "/travelingman.v2.TravelServiceV2/RevertToVersion"
+	// TravelServiceV2CompareVersionsProcedure is the fully-qualified name of the TravelServiceV2's
+	// CompareVersions RPC.
+	TravelServiceV2CompareVersionsProcedure = "/travelingman.v2.TravelServiceV2/CompareVersions"
+	// TravelServiceV2GetDiffProcedure is the fully-qualified name of the TravelServiceV2's GetDiff RPC.
+	TravelServiceV2GetDiffProcedure = "/travelingman.v2.TravelServiceV2/GetDiff"
+	// TravelServiceV2MarkAsSeenProcedure is the fully-qualified name of the TravelServiceV2's
+	// MarkAsSeen RPC.
+	TravelServiceV2MarkAsSeenProcedure = "/travelingman.v2.TravelServiceV2/MarkAsSeen"
+	// TravelServiceV2AcquireLockProcedure is the fully-qualified name of the TravelServiceV2's
+	// AcquireLock RPC.
+	TravelServiceV2AcquireLockProcedure = "/travelingman.v2.TravelServiceV2/AcquireLock"
+	// TravelServiceV2ReleaseLockProcedure is the fully-qualified name of the TravelServiceV2's
+	// ReleaseLock RPC.
+	TravelServiceV2ReleaseLockProcedure = "/travelingman.v2.TravelServiceV2/ReleaseLock"
+	// TravelServiceV2GetLocksProcedure is the fully-qualified name of the TravelServiceV2's GetLocks
+	// RPC.
+	TravelServiceV2GetLocksProcedure = "/travelingman.v2.TravelServiceV2/GetLocks"
 )
 
 // TravelServiceV2Client is a client for the travelingman.v2.TravelServiceV2 service.
 type TravelServiceV2Client interface {
 	Plan(context.Context, *connect.Request[v2.PlanRequest]) (*connect.Response[v2.PlanResponse], error)
 	Resume(context.Context, *connect.Request[v2.ResumeRequest]) (*connect.Response[v2.ResumeResponse], error)
+	GetVersionHistory(context.Context, *connect.Request[v2.GetVersionHistoryRequest]) (*connect.Response[v2.GetVersionHistoryResponse], error)
+	RevertToVersion(context.Context, *connect.Request[v2.RevertToVersionRequest]) (*connect.Response[v2.RevertToVersionResponse], error)
+	CompareVersions(context.Context, *connect.Request[v2.CompareVersionsRequest]) (*connect.Response[v2.CompareVersionsResponse], error)
+	GetDiff(context.Context, *connect.Request[v2.GetDiffRequest]) (*connect.Response[v2.GetDiffResponse], error)
+	MarkAsSeen(context.Context, *connect.Request[v2.MarkAsSeenRequest]) (*connect.Response[v2.MarkAsSeenResponse], error)
+	AcquireLock(context.Context, *connect.Request[v2.AcquireLockRequest]) (*connect.Response[v2.AcquireLockResponse], error)
+	ReleaseLock(context.Context, *connect.Request[v2.ReleaseLockRequest]) (*connect.Response[v2.ReleaseLockResponse], error)
+	GetLocks(context.Context, *connect.Request[v2.GetLocksRequest]) (*connect.Response[v2.GetLocksResponse], error)
 }
 
 // NewTravelServiceV2Client constructs a client for the travelingman.v2.TravelServiceV2 service. By
@@ -68,13 +99,69 @@ func NewTravelServiceV2Client(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(travelServiceV2Methods.ByName("Resume")),
 			connect.WithClientOptions(opts...),
 		),
+		getVersionHistory: connect.NewClient[v2.GetVersionHistoryRequest, v2.GetVersionHistoryResponse](
+			httpClient,
+			baseURL+TravelServiceV2GetVersionHistoryProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("GetVersionHistory")),
+			connect.WithClientOptions(opts...),
+		),
+		revertToVersion: connect.NewClient[v2.RevertToVersionRequest, v2.RevertToVersionResponse](
+			httpClient,
+			baseURL+TravelServiceV2RevertToVersionProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("RevertToVersion")),
+			connect.WithClientOptions(opts...),
+		),
+		compareVersions: connect.NewClient[v2.CompareVersionsRequest, v2.CompareVersionsResponse](
+			httpClient,
+			baseURL+TravelServiceV2CompareVersionsProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("CompareVersions")),
+			connect.WithClientOptions(opts...),
+		),
+		getDiff: connect.NewClient[v2.GetDiffRequest, v2.GetDiffResponse](
+			httpClient,
+			baseURL+TravelServiceV2GetDiffProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("GetDiff")),
+			connect.WithClientOptions(opts...),
+		),
+		markAsSeen: connect.NewClient[v2.MarkAsSeenRequest, v2.MarkAsSeenResponse](
+			httpClient,
+			baseURL+TravelServiceV2MarkAsSeenProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("MarkAsSeen")),
+			connect.WithClientOptions(opts...),
+		),
+		acquireLock: connect.NewClient[v2.AcquireLockRequest, v2.AcquireLockResponse](
+			httpClient,
+			baseURL+TravelServiceV2AcquireLockProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("AcquireLock")),
+			connect.WithClientOptions(opts...),
+		),
+		releaseLock: connect.NewClient[v2.ReleaseLockRequest, v2.ReleaseLockResponse](
+			httpClient,
+			baseURL+TravelServiceV2ReleaseLockProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("ReleaseLock")),
+			connect.WithClientOptions(opts...),
+		),
+		getLocks: connect.NewClient[v2.GetLocksRequest, v2.GetLocksResponse](
+			httpClient,
+			baseURL+TravelServiceV2GetLocksProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("GetLocks")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // travelServiceV2Client implements TravelServiceV2Client.
 type travelServiceV2Client struct {
-	plan   *connect.Client[v2.PlanRequest, v2.PlanResponse]
-	resume *connect.Client[v2.ResumeRequest, v2.ResumeResponse]
+	plan              *connect.Client[v2.PlanRequest, v2.PlanResponse]
+	resume            *connect.Client[v2.ResumeRequest, v2.ResumeResponse]
+	getVersionHistory *connect.Client[v2.GetVersionHistoryRequest, v2.GetVersionHistoryResponse]
+	revertToVersion   *connect.Client[v2.RevertToVersionRequest, v2.RevertToVersionResponse]
+	compareVersions   *connect.Client[v2.CompareVersionsRequest, v2.CompareVersionsResponse]
+	getDiff           *connect.Client[v2.GetDiffRequest, v2.GetDiffResponse]
+	markAsSeen        *connect.Client[v2.MarkAsSeenRequest, v2.MarkAsSeenResponse]
+	acquireLock       *connect.Client[v2.AcquireLockRequest, v2.AcquireLockResponse]
+	releaseLock       *connect.Client[v2.ReleaseLockRequest, v2.ReleaseLockResponse]
+	getLocks          *connect.Client[v2.GetLocksRequest, v2.GetLocksResponse]
 }
 
 // Plan calls travelingman.v2.TravelServiceV2.Plan.
@@ -87,10 +174,58 @@ func (c *travelServiceV2Client) Resume(ctx context.Context, req *connect.Request
 	return c.resume.CallUnary(ctx, req)
 }
 
+// GetVersionHistory calls travelingman.v2.TravelServiceV2.GetVersionHistory.
+func (c *travelServiceV2Client) GetVersionHistory(ctx context.Context, req *connect.Request[v2.GetVersionHistoryRequest]) (*connect.Response[v2.GetVersionHistoryResponse], error) {
+	return c.getVersionHistory.CallUnary(ctx, req)
+}
+
+// RevertToVersion calls travelingman.v2.TravelServiceV2.RevertToVersion.
+func (c *travelServiceV2Client) RevertToVersion(ctx context.Context, req *connect.Request[v2.RevertToVersionRequest]) (*connect.Response[v2.RevertToVersionResponse], error) {
+	return c.revertToVersion.CallUnary(ctx, req)
+}
+
+// CompareVersions calls travelingman.v2.TravelServiceV2.CompareVersions.
+func (c *travelServiceV2Client) CompareVersions(ctx context.Context, req *connect.Request[v2.CompareVersionsRequest]) (*connect.Response[v2.CompareVersionsResponse], error) {
+	return c.compareVersions.CallUnary(ctx, req)
+}
+
+// GetDiff calls travelingman.v2.TravelServiceV2.GetDiff.
+func (c *travelServiceV2Client) GetDiff(ctx context.Context, req *connect.Request[v2.GetDiffRequest]) (*connect.Response[v2.GetDiffResponse], error) {
+	return c.getDiff.CallUnary(ctx, req)
+}
+
+// MarkAsSeen calls travelingman.v2.TravelServiceV2.MarkAsSeen.
+func (c *travelServiceV2Client) MarkAsSeen(ctx context.Context, req *connect.Request[v2.MarkAsSeenRequest]) (*connect.Response[v2.MarkAsSeenResponse], error) {
+	return c.markAsSeen.CallUnary(ctx, req)
+}
+
+// AcquireLock calls travelingman.v2.TravelServiceV2.AcquireLock.
+func (c *travelServiceV2Client) AcquireLock(ctx context.Context, req *connect.Request[v2.AcquireLockRequest]) (*connect.Response[v2.AcquireLockResponse], error) {
+	return c.acquireLock.CallUnary(ctx, req)
+}
+
+// ReleaseLock calls travelingman.v2.TravelServiceV2.ReleaseLock.
+func (c *travelServiceV2Client) ReleaseLock(ctx context.Context, req *connect.Request[v2.ReleaseLockRequest]) (*connect.Response[v2.ReleaseLockResponse], error) {
+	return c.releaseLock.CallUnary(ctx, req)
+}
+
+// GetLocks calls travelingman.v2.TravelServiceV2.GetLocks.
+func (c *travelServiceV2Client) GetLocks(ctx context.Context, req *connect.Request[v2.GetLocksRequest]) (*connect.Response[v2.GetLocksResponse], error) {
+	return c.getLocks.CallUnary(ctx, req)
+}
+
 // TravelServiceV2Handler is an implementation of the travelingman.v2.TravelServiceV2 service.
 type TravelServiceV2Handler interface {
 	Plan(context.Context, *connect.Request[v2.PlanRequest]) (*connect.Response[v2.PlanResponse], error)
 	Resume(context.Context, *connect.Request[v2.ResumeRequest]) (*connect.Response[v2.ResumeResponse], error)
+	GetVersionHistory(context.Context, *connect.Request[v2.GetVersionHistoryRequest]) (*connect.Response[v2.GetVersionHistoryResponse], error)
+	RevertToVersion(context.Context, *connect.Request[v2.RevertToVersionRequest]) (*connect.Response[v2.RevertToVersionResponse], error)
+	CompareVersions(context.Context, *connect.Request[v2.CompareVersionsRequest]) (*connect.Response[v2.CompareVersionsResponse], error)
+	GetDiff(context.Context, *connect.Request[v2.GetDiffRequest]) (*connect.Response[v2.GetDiffResponse], error)
+	MarkAsSeen(context.Context, *connect.Request[v2.MarkAsSeenRequest]) (*connect.Response[v2.MarkAsSeenResponse], error)
+	AcquireLock(context.Context, *connect.Request[v2.AcquireLockRequest]) (*connect.Response[v2.AcquireLockResponse], error)
+	ReleaseLock(context.Context, *connect.Request[v2.ReleaseLockRequest]) (*connect.Response[v2.ReleaseLockResponse], error)
+	GetLocks(context.Context, *connect.Request[v2.GetLocksRequest]) (*connect.Response[v2.GetLocksResponse], error)
 }
 
 // NewTravelServiceV2Handler builds an HTTP handler from the service implementation. It returns the
@@ -112,12 +247,76 @@ func NewTravelServiceV2Handler(svc TravelServiceV2Handler, opts ...connect.Handl
 		connect.WithSchema(travelServiceV2Methods.ByName("Resume")),
 		connect.WithHandlerOptions(opts...),
 	)
+	travelServiceV2GetVersionHistoryHandler := connect.NewUnaryHandler(
+		TravelServiceV2GetVersionHistoryProcedure,
+		svc.GetVersionHistory,
+		connect.WithSchema(travelServiceV2Methods.ByName("GetVersionHistory")),
+		connect.WithHandlerOptions(opts...),
+	)
+	travelServiceV2RevertToVersionHandler := connect.NewUnaryHandler(
+		TravelServiceV2RevertToVersionProcedure,
+		svc.RevertToVersion,
+		connect.WithSchema(travelServiceV2Methods.ByName("RevertToVersion")),
+		connect.WithHandlerOptions(opts...),
+	)
+	travelServiceV2CompareVersionsHandler := connect.NewUnaryHandler(
+		TravelServiceV2CompareVersionsProcedure,
+		svc.CompareVersions,
+		connect.WithSchema(travelServiceV2Methods.ByName("CompareVersions")),
+		connect.WithHandlerOptions(opts...),
+	)
+	travelServiceV2GetDiffHandler := connect.NewUnaryHandler(
+		TravelServiceV2GetDiffProcedure,
+		svc.GetDiff,
+		connect.WithSchema(travelServiceV2Methods.ByName("GetDiff")),
+		connect.WithHandlerOptions(opts...),
+	)
+	travelServiceV2MarkAsSeenHandler := connect.NewUnaryHandler(
+		TravelServiceV2MarkAsSeenProcedure,
+		svc.MarkAsSeen,
+		connect.WithSchema(travelServiceV2Methods.ByName("MarkAsSeen")),
+		connect.WithHandlerOptions(opts...),
+	)
+	travelServiceV2AcquireLockHandler := connect.NewUnaryHandler(
+		TravelServiceV2AcquireLockProcedure,
+		svc.AcquireLock,
+		connect.WithSchema(travelServiceV2Methods.ByName("AcquireLock")),
+		connect.WithHandlerOptions(opts...),
+	)
+	travelServiceV2ReleaseLockHandler := connect.NewUnaryHandler(
+		TravelServiceV2ReleaseLockProcedure,
+		svc.ReleaseLock,
+		connect.WithSchema(travelServiceV2Methods.ByName("ReleaseLock")),
+		connect.WithHandlerOptions(opts...),
+	)
+	travelServiceV2GetLocksHandler := connect.NewUnaryHandler(
+		TravelServiceV2GetLocksProcedure,
+		svc.GetLocks,
+		connect.WithSchema(travelServiceV2Methods.ByName("GetLocks")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/travelingman.v2.TravelServiceV2/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case TravelServiceV2PlanProcedure:
 			travelServiceV2PlanHandler.ServeHTTP(w, r)
 		case TravelServiceV2ResumeProcedure:
 			travelServiceV2ResumeHandler.ServeHTTP(w, r)
+		case TravelServiceV2GetVersionHistoryProcedure:
+			travelServiceV2GetVersionHistoryHandler.ServeHTTP(w, r)
+		case TravelServiceV2RevertToVersionProcedure:
+			travelServiceV2RevertToVersionHandler.ServeHTTP(w, r)
+		case TravelServiceV2CompareVersionsProcedure:
+			travelServiceV2CompareVersionsHandler.ServeHTTP(w, r)
+		case TravelServiceV2GetDiffProcedure:
+			travelServiceV2GetDiffHandler.ServeHTTP(w, r)
+		case TravelServiceV2MarkAsSeenProcedure:
+			travelServiceV2MarkAsSeenHandler.ServeHTTP(w, r)
+		case TravelServiceV2AcquireLockProcedure:
+			travelServiceV2AcquireLockHandler.ServeHTTP(w, r)
+		case TravelServiceV2ReleaseLockProcedure:
+			travelServiceV2ReleaseLockHandler.ServeHTTP(w, r)
+		case TravelServiceV2GetLocksProcedure:
+			travelServiceV2GetLocksHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -133,4 +332,36 @@ func (UnimplementedTravelServiceV2Handler) Plan(context.Context, *connect.Reques
 
 func (UnimplementedTravelServiceV2Handler) Resume(context.Context, *connect.Request[v2.ResumeRequest]) (*connect.Response[v2.ResumeResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.Resume is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) GetVersionHistory(context.Context, *connect.Request[v2.GetVersionHistoryRequest]) (*connect.Response[v2.GetVersionHistoryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.GetVersionHistory is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) RevertToVersion(context.Context, *connect.Request[v2.RevertToVersionRequest]) (*connect.Response[v2.RevertToVersionResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.RevertToVersion is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) CompareVersions(context.Context, *connect.Request[v2.CompareVersionsRequest]) (*connect.Response[v2.CompareVersionsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.CompareVersions is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) GetDiff(context.Context, *connect.Request[v2.GetDiffRequest]) (*connect.Response[v2.GetDiffResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.GetDiff is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) MarkAsSeen(context.Context, *connect.Request[v2.MarkAsSeenRequest]) (*connect.Response[v2.MarkAsSeenResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.MarkAsSeen is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) AcquireLock(context.Context, *connect.Request[v2.AcquireLockRequest]) (*connect.Response[v2.AcquireLockResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.AcquireLock is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) ReleaseLock(context.Context, *connect.Request[v2.ReleaseLockRequest]) (*connect.Response[v2.ReleaseLockResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.ReleaseLock is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) GetLocks(context.Context, *connect.Request[v2.GetLocksRequest]) (*connect.Response[v2.GetLocksResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.GetLocks is not implemented"))
 }

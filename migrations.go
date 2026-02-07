@@ -212,6 +212,51 @@ func RunMigrations(db *sql.DB) error {
 			FOREIGN KEY(trip_transport_id) REFERENCES trip_transports(id) ON DELETE CASCADE,
 			FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
 		);`,
+		// V2 Tables
+		`CREATE TABLE IF NOT EXISTS itinerary_versions (
+			"version_id" TEXT PRIMARY KEY,
+			"execution_id" TEXT NOT NULL,
+			"parent_version_id" TEXT,
+			"context_blob" BLOB,
+			"blueprint_blob" BLOB,
+			"metadata" TEXT,
+			"created_by" INTEGER,
+			"created_at" DATETIME DEFAULT CURRENT_TIMESTAMP,
+			FOREIGN KEY(created_by) REFERENCES users(id)
+		);`,
+		`CREATE INDEX IF NOT EXISTS idx_execution_versions ON itinerary_versions(execution_id, created_at);`,
+		`CREATE INDEX IF NOT EXISTS idx_parent_version ON itinerary_versions(parent_version_id);`,
+		`CREATE TABLE IF NOT EXISTS v2_sessions (
+			"execution_id" TEXT PRIMARY KEY,
+			"blueprint_id" TEXT,
+			"blueprint_blob" BLOB,
+			"context_blob" BLOB,
+			"created_at" DATETIME DEFAULT CURRENT_TIMESTAMP,
+			"updated_at" DATETIME DEFAULT CURRENT_TIMESTAMP
+		);`,
+		`CREATE INDEX IF NOT EXISTS idx_blueprint_id ON v2_sessions(blueprint_id);`,
+		`CREATE TABLE IF NOT EXISTS user_last_seen_versions (
+			"id" INTEGER PRIMARY KEY AUTOINCREMENT,
+			"execution_id" TEXT NOT NULL,
+			"user_id" INTEGER NOT NULL,
+			"version_id" TEXT NOT NULL,
+			"seen_at" DATETIME DEFAULT CURRENT_TIMESTAMP,
+			UNIQUE(execution_id, user_id),
+			FOREIGN KEY(user_id) REFERENCES users(id)
+		);`,
+		`CREATE INDEX IF NOT EXISTS idx_execution_user ON user_last_seen_versions(execution_id, user_id);`,
+		`CREATE TABLE IF NOT EXISTS block_locks (
+			"lock_id" TEXT PRIMARY KEY,
+			"execution_id" TEXT NOT NULL,
+			"block_id" TEXT NOT NULL,
+			"user_id" INTEGER NOT NULL,
+			"locked_by" TEXT,
+			"expires_at" DATETIME NOT NULL,
+			"created_at" DATETIME DEFAULT CURRENT_TIMESTAMP,
+			UNIQUE(execution_id, block_id),
+			FOREIGN KEY(user_id) REFERENCES users(id)
+		);`,
+		`CREATE INDEX IF NOT EXISTS idx_execution_block ON block_locks(execution_id, block_id);`,
 	}
 
 	for _, query := range queries {

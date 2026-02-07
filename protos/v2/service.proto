@@ -22,6 +22,9 @@ message ResumeRequest {
     // Or map<string, VariableValue> inputs = 3;
     // For Select block, we usually provide one value. But generic resume takes map.
     map<string, VariableValue> inputs = 4;
+    
+    // User attribution: ID of the user making this selection
+    string user_id = 5;
 }
 
 message ResumeResponse {
@@ -29,7 +32,133 @@ message ResumeResponse {
     ExecutionContext context = 2;
 }
 
+message GetVersionHistoryRequest {
+    string execution_id = 1;
+}
+
+message ItineraryVersion {
+    string version_id = 1;
+    string parent_version_id = 2;
+    string metadata = 3;
+    string created_at = 4;
+}
+
+message GetVersionHistoryResponse {
+    repeated ItineraryVersion versions = 1;
+}
+
+message RevertToVersionRequest {
+    string execution_id = 1;
+    string version_id = 2;
+}
+
+message RevertToVersionResponse {
+    Blueprint blueprint = 1;
+    ExecutionContext context = 2;
+}
+
+message CompareVersionsRequest {
+    string execution_id = 1;
+    string version_id_a = 2;
+    string version_id_b = 3;
+}
+
+message FieldDiff {
+    string path = 1;
+    string old_value = 2;
+    string new_value = 3;
+}
+
+message NodeDiff {
+    string node_id = 1;
+    string change_type = 2; // ADDED, REMOVED, MODIFIED
+    repeated FieldDiff fields = 3;
+}
+
+message RippleEffect {
+    string root_node_id = 1;
+    repeated string affected_node_ids = 2;
+    string impact_description = 3;
+    string change_category = 4; // direct, indirect, preserved
+}
+
+message CompareVersionsResponse {
+    repeated NodeDiff diffs = 1;
+    repeated RippleEffect ripple_effects = 2;
+}
+
+// User tracking for personalized diffs
+message GetDiffRequest {
+    string execution_id = 1;
+    string version_id_a = 2;
+    string version_id_b = 3;
+    string user_id = 4; // For personalized "what's new"
+}
+
+message GetDiffResponse {
+    repeated NodeDiff diffs = 1;
+    repeated RippleEffect ripple_effects = 2;
+    string last_seen_version_id = 3; // User's last seen version
+}
+
+message MarkAsSeenRequest {
+    string execution_id = 1;
+    string version_id = 2;
+    string user_id = 3;
+}
+
+message MarkAsSeenResponse {
+    bool success = 1;
+}
+
+// Block Locking
+message AcquireLockRequest {
+    string execution_id = 1;
+    string block_id = 2;
+    string user_id = 3;
+}
+
+message AcquireLockResponse {
+    bool success = 1;
+    string lock_id = 2;
+    int64 expires_at = 3; // Unix timestamp
+    string locked_by = 4; // User who currently holds the lock (if failed)
+}
+
+message ReleaseLockRequest {
+    string execution_id = 1;
+    string block_id = 2;
+    string user_id = 3;
+}
+
+message ReleaseLockResponse {
+    bool success = 1;
+}
+
+message GetLocksRequest {
+    string execution_id = 1;
+}
+
+message BlockLockInfo {
+    string lock_id = 1;
+    string block_id = 2;
+    string locked_by = 3;
+    int64 expires_at = 4;
+}
+
+message GetLocksResponse {
+    repeated BlockLockInfo locks = 1;
+}
+
 service TravelServiceV2 {
     rpc Plan(PlanRequest) returns (PlanResponse);
     rpc Resume(ResumeRequest) returns (ResumeResponse);
+    rpc GetVersionHistory(GetVersionHistoryRequest) returns (GetVersionHistoryResponse);
+    rpc RevertToVersion(RevertToVersionRequest) returns (RevertToVersionResponse);
+    rpc CompareVersions(CompareVersionsRequest) returns (CompareVersionsResponse);
+    rpc GetDiff(GetDiffRequest) returns (GetDiffResponse);
+    rpc MarkAsSeen(MarkAsSeenRequest) returns (MarkAsSeenResponse);
+    rpc AcquireLock(AcquireLockRequest) returns (AcquireLockResponse);
+    rpc ReleaseLock(ReleaseLockRequest) returns (ReleaseLockResponse);
+    rpc GetLocks(GetLocksRequest) returns (GetLocksResponse);
 }

@@ -3,6 +3,7 @@ package executors
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/va6996/travelingman/core/v2/compiler"
@@ -12,50 +13,147 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
+// toLocation converts a VariableValue to a Location.
+// It handles both Location objects and string IATA codes.
+func toLocation(v *pb_v2.VariableValue) (*pb.Location, error) {
+	if v == nil {
+		return nil, fmt.Errorf("nil value")
+	}
+
+	// If it's already a Location, return it
+	if v.GetLocationVal() != nil {
+		return v.GetLocationVal(), nil
+	}
+
+	// If it's a string, treat it as an IATA code
+	if v.Type == pb_v2.VariableType_VAR_TYPE_STRING {
+		code := strings.TrimSpace(v.GetStringVal())
+		if code == "" {
+			return nil, fmt.Errorf("empty IATA code")
+		}
+		return &pb.Location{
+			IataCodes: []string{code},
+		}, nil
+	}
+
+	return nil, fmt.Errorf("cannot convert type %v to Location", v.Type)
+}
+
+// toDate converts a VariableValue to a timestamp.
+// It handles DATE, DATETIME, and STRING types.
+func toDate(v *pb_v2.VariableValue) (*timestamppb.Timestamp, error) {
+	if v == nil {
+		return nil, fmt.Errorf("nil value")
+	}
+
+	switch v.Type {
+	case pb_v2.VariableType_VAR_TYPE_DATE:
+		t, err := time.Parse("2006-01-02", v.GetDateVal())
+		if err != nil {
+			return nil, fmt.Errorf("invalid date format: %v", err)
+		}
+		return timestamppb.New(t), nil
+	case pb_v2.VariableType_VAR_TYPE_DATETIME:
+		return v.GetDatetimeVal(), nil
+	case pb_v2.VariableType_VAR_TYPE_STRING:
+		// Try to parse string as date
+		t, err := time.Parse("2006-01-02", v.GetStringVal())
+		if err != nil {
+			return nil, fmt.Errorf("invalid date string: %v", err)
+		}
+		return timestamppb.New(t), nil
+	default:
+		return nil, fmt.Errorf("cannot convert type %v to date", v.Type)
+	}
+}
+
 type AmadeusFlightExecutor struct {
-	Client *amadeus.Client
+	Client amadeus.AmadeusClient
 }
 
 func (e *AmadeusFlightExecutor) Execute(ctx context.Context, block *pb_v2.Block, inputs map[string]*pb_v2.VariableValue, st *compiler.SymbolTable) (map[string]*pb_v2.VariableValue, string, error) {
-	// 1. Extract Inputs
+	// 1. Extract Required Inputs
 	originVal, ok := inputs["origin"]
-	if !ok || originVal.GetLocationVal() == nil {
-		return nil, "", fmt.Errorf("missing or invalid input 'origin'")
+	if !ok {
+		return nil, "", fmt.Errorf("missing input 'origin'")
 	}
+	origin, err := toLocation(originVal)
+	if err != nil {
+		return nil, "", fmt.Errorf("invalid 'origin': %w", err)
+	}
+
 	destVal, ok := inputs["destination"]
-	if !ok || destVal.GetLocationVal() == nil {
-		return nil, "", fmt.Errorf("missing or invalid input 'destination'")
+	if !ok {
+		return nil, "", fmt.Errorf("missing input 'destination'")
 	}
+	destination, err := toLocation(destVal)
+	if err != nil {
+		return nil, "", fmt.Errorf("invalid 'destination': %w", err)
+	}
+
 	dateVal, ok := inputs["date"]
 	if !ok {
 		return nil, "", fmt.Errorf("missing input 'date'")
 	}
-
-	// Parse Date (String "YYYY-MM-DD" or Timestamp)
-	var departureTime *timestamppb.Timestamp
-	if dateVal.Type == pb_v2.VariableType_VAR_TYPE_DATE {
-		t, err := time.Parse("2006-01-02", dateVal.GetStringVal())
-		if err != nil {
-			return nil, "", fmt.Errorf("invalid date format: %v", err)
-		}
-		departureTime = timestamppb.New(t)
-	} else if dateVal.Type == pb_v2.VariableType_VAR_TYPE_DATETIME {
-		departureTime = dateVal.GetDatetimeVal()
-	} else {
-		return nil, "", fmt.Errorf("date input must be DATE or DATETIME")
+	departureTime, err := toDate(dateVal)
+	if err != nil {
+		return nil, "", fmt.Errorf("invalid 'date': %w", err)
 	}
 
-	// 2. Build Request
+	// 2. Extract Optional Inputs with Defaults
+	travelerCount := int32(1) // Default to 1 adult
+	if adultsVal, ok := inputs["adults"]; ok {
+		travelerCount = int32(adultsVal.GetIntVal())
+		if travelerCount <= 0 {
+			travelerCount = 1
+		}
+	}
+
+	currency := "USD" // Default currency
+	if currencyVal, ok := inputs["currency"]; ok {
+		currency = currencyVal.GetStringVal()
+		if currency == "" {
+			currency = "USD"
+		}
+	}
+
+	// Travel class preferences
+	travelClass := pb.Class_CLASS_UNSPECIFIED
+	if classVal, ok := inputs["class"]; ok {
+		classStr := strings.ToUpper(classVal.GetStringVal())
+		switch classStr {
+		case "ECONOMY":
+			travelClass = pb.Class_CLASS_ECONOMY
+		case "PREMIUM_ECONOMY":
+			travelClass = pb.Class_CLASS_PREMIUM_ECONOMY
+		case "BUSINESS":
+			travelClass = pb.Class_CLASS_BUSINESS
+		case "FIRST":
+			travelClass = pb.Class_CLASS_FIRST
+		}
+	}
+
+	// 3. Build Request
 	req := &pb.Transport{
 		Type:                pb.TransportType_TRANSPORT_TYPE_FLIGHT,
-		OriginLocation:      originVal.GetLocationVal(),
-		DestinationLocation: destVal.GetLocationVal(),
+		OriginLocation:      origin,
+		DestinationLocation: destination,
 		Details: &pb.Transport_Flight{
 			Flight: &pb.Flight{
 				DepartureTime: departureTime,
 			},
 		},
-		TravelerCount: 1, // Default
+		TravelerCount: travelerCount,
+		Cost: &pb.Cost{
+			Currency: currency,
+		},
+	}
+
+	// Add flight preferences if class is specified
+	if travelClass != pb.Class_CLASS_UNSPECIFIED {
+		req.FlightPreferences = &pb.FlightPreferences{
+			TravelClass: travelClass,
+		}
 	}
 
 	// 3. Call Amadeus
@@ -85,57 +183,92 @@ func (e *AmadeusFlightExecutor) Execute(ctx context.Context, block *pb_v2.Block,
 }
 
 type AmadeusHotelExecutor struct {
-	Client *amadeus.Client
+	Client amadeus.AmadeusClient
 }
 
 func (e *AmadeusHotelExecutor) Execute(ctx context.Context, block *pb_v2.Block, inputs map[string]*pb_v2.VariableValue, st *compiler.SymbolTable) (map[string]*pb_v2.VariableValue, string, error) {
 	// 1. Extract Inputs
 	locVal, ok := inputs["location"]
-	if !ok || locVal.GetLocationVal() == nil {
-		return nil, "", fmt.Errorf("missing or invalid input 'location'")
+	if !ok {
+		return nil, "", fmt.Errorf("missing input 'location'")
 	}
+	location, err := toLocation(locVal)
+	if err != nil {
+		return nil, "", fmt.Errorf("invalid 'location': %w", err)
+	}
+
 	checkInVal, ok := inputs["check_in"]
 	if !ok {
 		return nil, "", fmt.Errorf("missing input 'check_in'")
 	}
+	checkIn, err := toDate(checkInVal)
+	if err != nil {
+		return nil, "", fmt.Errorf("invalid 'check_in': %w", err)
+	}
+
 	checkOutVal, ok := inputs["check_out"]
 	if !ok {
 		return nil, "", fmt.Errorf("missing input 'check_out'")
 	}
+	checkOut, err := toDate(checkOutVal)
+	if err != nil {
+		return nil, "", fmt.Errorf("invalid 'check_out': %w", err)
+	}
 
-	// Parse Dates
-	var checkIn, checkOut *timestamppb.Timestamp
-
-	// Helper to parse date
-	parseDate := func(v *pb_v2.VariableValue) (*timestamppb.Timestamp, error) {
-		if v.Type == pb_v2.VariableType_VAR_TYPE_DATE {
-			t, err := time.Parse("2006-01-02", v.GetStringVal())
-			if err != nil {
-				return nil, err
-			}
-			return timestamppb.New(t), nil
-		} else if v.Type == pb_v2.VariableType_VAR_TYPE_DATETIME {
-			return v.GetDatetimeVal(), nil
+	// 2. Extract Optional Inputs with Defaults
+	travelerCount := int32(1) // Default to 1 adult
+	if adultsVal, ok := inputs["adults"]; ok {
+		travelerCount = int32(adultsVal.GetIntVal())
+		if travelerCount <= 0 {
+			travelerCount = 1
 		}
-		return nil, fmt.Errorf("invalid date type")
 	}
 
-	var err error
-	checkIn, err = parseDate(checkInVal)
-	if err != nil {
-		return nil, "", fmt.Errorf("invalid check_in: %w", err)
-	}
-	checkOut, err = parseDate(checkOutVal)
-	if err != nil {
-		return nil, "", fmt.Errorf("invalid check_out: %w", err)
+	// Rating filter (e.g., 4 for 4+ stars)
+	var minRating int32
+	if ratingVal, ok := inputs["min_rating"]; ok {
+		minRating = int32(ratingVal.GetIntVal())
 	}
 
-	// 2. Build Request (Accommodation Object)
+	// Room type preference
+	var roomType string
+	if roomTypeVal, ok := inputs["room_type"]; ok {
+		roomType = roomTypeVal.GetStringVal()
+	}
+
+	// Amenities (comma-separated list)
+	var amenities []string
+	if amenitiesVal, ok := inputs["amenities"]; ok {
+		amenitiesStr := amenitiesVal.GetStringVal()
+		if amenitiesStr != "" {
+			amenities = strings.Split(amenitiesStr, ",")
+			for i := range amenities {
+				amenities[i] = strings.TrimSpace(amenities[i])
+			}
+		}
+	}
+
+	// 3. Build Request (Accommodation Object)
 	acc := &pb.Accommodation{
-		Location:      locVal.GetLocationVal(),
+		Location:      location,
 		CheckIn:       checkIn,
 		CheckOut:      checkOut,
-		TravelerCount: 1, // Default
+		TravelerCount: travelerCount,
+		Cost:          &pb.Cost{Currency: "USD"},
+	}
+
+	// Add preferences if any filters are set
+	if minRating > 0 || roomType != "" || len(amenities) > 0 {
+		acc.Preferences = &pb.AccommodationPreferences{}
+		if minRating > 0 {
+			acc.Preferences.Rating = minRating
+		}
+		if roomType != "" {
+			acc.Preferences.RoomType = roomType
+		}
+		if len(amenities) > 0 {
+			acc.Preferences.Amenities = amenities
+		}
 	}
 
 	// 3. Call Amadeus (Step A: Search Hotels by City)

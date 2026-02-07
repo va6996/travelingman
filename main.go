@@ -120,7 +120,7 @@ func main() {
 	// V2 Service Handler
 	bpPlanner := agents_v2.NewBlueprintPlanner(app.Genkit, app.Model)
 	agentV2 := agents_v2.NewTravelAgentV2(bpPlanner, app.AmadeusClient)
-	serverV2 := apis_v2.NewTravelServiceServer(agentV2)
+	serverV2 := apis_v2.NewTravelServiceServer(agentV2, app.DB)
 	pathV2, handlerV2 := v2connect.NewTravelServiceV2Handler(serverV2)
 	mux.Handle(pathV2, handlerV2)
 
@@ -193,11 +193,15 @@ func main() {
 	// Register UI handler for all non-API routes
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		// API routes go to Connect handler
+		if strings.HasPrefix(r.URL.Path, "/travelingman.v2.TravelServiceV2") {
+			handlerV2.ServeHTTP(w, r)
+			return
+		}
 		if strings.HasPrefix(r.URL.Path, "/TravelService") {
 			handler.ServeHTTP(w, r)
 			return
 		}
-		// All other routes go to SPA handler
+		// All other routes (including /v2) go to SPA handler
 		spaHandler.ServeHTTP(w, r)
 	})
 
