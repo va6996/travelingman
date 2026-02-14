@@ -11,9 +11,12 @@ import (
 	agents_v2 "github.com/va6996/travelingman/agents/v2"
 	"github.com/va6996/travelingman/core/v2/analyzer"
 	"github.com/va6996/travelingman/core/v2/differ"
+	"github.com/va6996/travelingman/log"
 	orm "github.com/va6996/travelingman/orm/v2"
+	pb "github.com/va6996/travelingman/pb"
 	pb_v2 "github.com/va6996/travelingman/pb/v2"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/structpb"
 	"gorm.io/gorm"
 )
 
@@ -36,7 +39,13 @@ func NewTravelServiceServer(agent agents_v2.TravelAgent, db *gorm.DB) *TravelSer
 }
 
 func (s *TravelServiceServer) Plan(ctx context.Context, req *connect.Request[pb_v2.PlanRequest]) (*connect.Response[pb_v2.PlanResponse], error) {
+	log.Debugf(ctx, "V2 Plan endpoint called with query: %s", req.Msg.Query)
 	execCtx, bp, err := s.agent.PlanNewTrip(ctx, req.Msg.Query)
+	if err != nil {
+		log.Errorf(ctx, "V2 Plan failed: %v", err)
+		return nil, err
+	}
+	log.Infof(ctx, "V2 Plan succeeded, execution ID: %s, blocks: %d", execCtx.ExecutionId, len(bp.Blocks))
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -84,7 +93,248 @@ func (s *TravelServiceServer) Plan(ctx context.Context, req *connect.Request[pb_
 	}), nil
 }
 
+func (s *TravelServiceServer) PlanMock(ctx context.Context, req *connect.Request[pb_v2.PlanRequest]) (*connect.Response[pb_v2.PlanResponse], error) {
+	log.Debugf(ctx, "V2 PlanMock endpoint called with query: %s (MOCK DATA)", req.Msg.Query)
+
+	executionID := uuid.New().String()
+
+	execCtx := &pb_v2.ExecutionContext{
+		ExecutionId:    executionID,
+		BlueprintId:    "",
+		IsPaused:       true,
+		PauseReason:    "waiting_for_selection",
+		CurrentBlockId: "block_select_flight",
+		Variables: map[string]*pb_v2.VariableValue{
+			"origin": {
+				Type: pb_v2.VariableType_VAR_TYPE_LOCATION,
+				Value: &pb_v2.VariableValue_LocationVal{
+					LocationVal: &pb.Location{
+						City:      "San Francisco",
+						IataCodes: []string{"SFO"},
+					},
+				},
+			},
+			"destination": {
+				Type: pb_v2.VariableType_VAR_TYPE_LOCATION,
+				Value: &pb_v2.VariableValue_LocationVal{
+					LocationVal: &pb.Location{
+						City:      "New York",
+						IataCodes: []string{"JFK"},
+					},
+				},
+			},
+			"departure_date": {
+				Type:  pb_v2.VariableType_VAR_TYPE_DATE,
+				Value: &pb_v2.VariableValue_DateVal{DateVal: "2026-03-15"},
+			},
+			"return_date": {
+				Type:  pb_v2.VariableType_VAR_TYPE_DATE,
+				Value: &pb_v2.VariableValue_DateVal{DateVal: "2026-03-20"},
+			},
+			"block_search_flight.flight_options": {
+				Type: pb_v2.VariableType_VAR_TYPE_OBJECT,
+				Value: &pb_v2.VariableValue_ObjectVal{
+					ObjectVal: &structpb.Struct{
+						Fields: map[string]*structpb.Value{
+							"values": {
+								Kind: &structpb.Value_ListValue{
+									ListValue: &structpb.ListValue{
+										Values: []*structpb.Value{
+											{Kind: &structpb.Value_StructValue{StructValue: &structpb.Struct{
+												Fields: map[string]*structpb.Value{
+													"carrierCode":   {Kind: &structpb.Value_StringValue{StringValue: "UA"}},
+													"flightNumber":  {Kind: &structpb.Value_StringValue{StringValue: "1234"}},
+													"departureTime": {Kind: &structpb.Value_StringValue{StringValue: "2026-03-15T10:00:00Z"}},
+													"cost":          {Kind: &structpb.Value_NumberValue{NumberValue: 450.00}},
+													"currency":      {Kind: &structpb.Value_StringValue{StringValue: "USD"}},
+												},
+											}}},
+											{Kind: &structpb.Value_StructValue{StructValue: &structpb.Struct{
+												Fields: map[string]*structpb.Value{
+													"carrierCode":   {Kind: &structpb.Value_StringValue{StringValue: "AA"}},
+													"flightNumber":  {Kind: &structpb.Value_StringValue{StringValue: "5678"}},
+													"departureTime": {Kind: &structpb.Value_StringValue{StringValue: "2026-03-15T12:00:00Z"}},
+													"cost":          {Kind: &structpb.Value_NumberValue{NumberValue: 525.00}},
+													"currency":      {Kind: &structpb.Value_StringValue{StringValue: "USD"}},
+												},
+											}}},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		UserSelections: make(map[string]string),
+		BlockHistory: map[string]*pb_v2.BlockExecutionRecord{
+			"block_start": {
+				ExecutedAt:    time.Now().Unix(),
+				ChangedFields: map[string]string{},
+			},
+			"block_search_flight": {
+				ExecutedAt: time.Now().Unix(),
+				Outputs: map[string]*pb_v2.VariableValue{
+					"flight_options": {
+						Type: pb_v2.VariableType_VAR_TYPE_OBJECT,
+					},
+				},
+				ChangedFields: map[string]string{"flight_options": ""},
+			},
+		},
+	}
+
+	bp := &pb_v2.Blueprint{
+		Id:          uuid.New().String(),
+		Name:        "Mock Travel Plan",
+		Description: "A mock travel plan for testing",
+		Blocks: []*pb_v2.Block{
+			{
+				Id:   "block_start",
+				Type: pb_v2.BlockType_BLOCK_TYPE_START,
+				Name: "Start",
+				Next: map[string]string{"default": "block_search_flight"},
+			},
+			{
+				Id:   "block_search_flight",
+				Type: pb_v2.BlockType_BLOCK_TYPE_SEARCH_FLIGHT,
+				Name: "Search Flights",
+				Inputs: map[string]*pb_v2.Argument{
+					"origin":      {Value: &pb_v2.Argument_Reference{Reference: &pb_v2.Reference{Ref: "origin"}}},
+					"destination": {Value: &pb_v2.Argument_Reference{Reference: &pb_v2.Reference{Ref: "destination"}}},
+					"date":        {Value: &pb_v2.Argument_Reference{Reference: &pb_v2.Reference{Ref: "departure_date"}}},
+				},
+				Outputs: map[string]*pb_v2.VariableDefinition{
+					"flight_options": {
+						Name:        "flight_options",
+						Type:        pb_v2.VariableType_VAR_TYPE_TRANSPORT,
+						Description: "Available flight options",
+					},
+				},
+				Next: map[string]string{"default": "block_select_flight"},
+			},
+			{
+				Id:   "block_select_flight",
+				Type: pb_v2.BlockType_BLOCK_TYPE_SELECT,
+				Name: "Select Flight",
+				Inputs: map[string]*pb_v2.Argument{
+					"options": {Value: &pb_v2.Argument_Reference{Reference: &pb_v2.Reference{Ref: "block_search_flight.flight_options"}}},
+				},
+				Outputs: map[string]*pb_v2.VariableDefinition{
+					"selection": {
+						Name:        "selection",
+						Type:        pb_v2.VariableType_VAR_TYPE_TRANSPORT,
+						Description: "Selected flight",
+					},
+				},
+				Next: map[string]string{"default": "block_search_hotel"},
+			},
+			{
+				Id:   "block_search_hotel",
+				Type: pb_v2.BlockType_BLOCK_TYPE_SEARCH_HOTEL,
+				Name: "Search Hotels",
+				Inputs: map[string]*pb_v2.Argument{
+					"location":  {Value: &pb_v2.Argument_Reference{Reference: &pb_v2.Reference{Ref: "destination"}}},
+					"check_in":  {Value: &pb_v2.Argument_Reference{Reference: &pb_v2.Reference{Ref: "departure_date"}}},
+					"check_out": {Value: &pb_v2.Argument_Reference{Reference: &pb_v2.Reference{Ref: "return_date"}}},
+				},
+				Outputs: map[string]*pb_v2.VariableDefinition{
+					"hotel_options": {
+						Name:        "hotel_options",
+						Type:        pb_v2.VariableType_VAR_TYPE_LIST,
+						Description: "Available hotel options",
+					},
+				},
+				Next: map[string]string{"default": "block_select_hotel"},
+			},
+			{
+				Id:   "block_select_hotel",
+				Type: pb_v2.BlockType_BLOCK_TYPE_SELECT,
+				Name: "Select Hotel",
+				Inputs: map[string]*pb_v2.Argument{
+					"options": {Value: &pb_v2.Argument_Reference{Reference: &pb_v2.Reference{Ref: "block_search_hotel.hotel_options"}}},
+				},
+				Outputs: map[string]*pb_v2.VariableDefinition{
+					"selection": {
+						Name:        "selection",
+						Type:        pb_v2.VariableType_VAR_TYPE_ACCOMMODATION,
+						Description: "Selected hotel",
+					},
+				},
+				Next: map[string]string{"default": "block_return"},
+			},
+			{
+				Id:   "block_return",
+				Type: pb_v2.BlockType_BLOCK_TYPE_RETURN,
+				Name: "Complete",
+				Next: map[string]string{},
+			},
+		},
+		GlobalInputs: map[string]*pb_v2.VariableValue{
+			"origin":         execCtx.Variables["origin"],
+			"destination":    execCtx.Variables["destination"],
+			"departure_date": execCtx.Variables["departure_date"],
+			"return_date":    execCtx.Variables["return_date"],
+		},
+		StartBlockId: "block_start",
+	}
+
+	log.Infof(ctx, "V2 PlanMock succeeded, execution ID: %s, blocks: %d", execCtx.ExecutionId, len(bp.Blocks))
+
+	// Serialize Blueprint
+	bpBlob, err := proto.Marshal(bp)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to marshal blueprint: %w", err))
+	}
+
+	// Serialize Context
+	ctxBlob, err := proto.Marshal(execCtx)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to marshal execution context: %w", err))
+	}
+
+	// Store state in DB
+	session := orm.Session{
+		ExecutionID:   execCtx.ExecutionId,
+		BlueprintID:   bp.Id,
+		BlueprintBlob: bpBlob,
+		ContextBlob:   ctxBlob,
+	}
+
+	if err := s.db.Create(&session).Error; err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to save session: %w", err))
+	}
+
+	// Create Initial Version
+	version := &orm.ItineraryVersion{
+		VersionID:       uuid.New().String(),
+		ExecutionID:     execCtx.ExecutionId,
+		ParentVersionID: nil,
+		ContextBlob:     ctxBlob,
+		BlueprintBlob:   bpBlob,
+		Metadata:        "Initial Plan (Mock)",
+	}
+	if err := s.versionRepo.Create(version); err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to create version: %w", err))
+	}
+
+	return connect.NewResponse(&pb_v2.PlanResponse{
+		Blueprint: bp,
+		Context:   execCtx,
+	}), nil
+}
+
 func (s *TravelServiceServer) Resume(ctx context.Context, req *connect.Request[pb_v2.ResumeRequest]) (*connect.Response[pb_v2.ResumeResponse], error) {
+	log.Debugf(ctx, "V2 Resume endpoint called for execution: %s, block: %s", req.Msg.ExecutionId, req.Msg.BlockId)
+
+	// Log what we received
+	if req.Msg.Input != nil {
+		log.Debugf(ctx, "V2 Resume: received input with type: %v", req.Msg.Input.Type)
+	} else {
+		log.Debugf(ctx, "V2 Resume: input is nil")
+	}
+
 	// Retrieve State from DB
 	var session orm.Session
 	if err := s.db.First(&session, "execution_id = ?", req.Msg.ExecutionId).Error; err != nil {
@@ -476,4 +726,428 @@ func (s *TravelServiceServer) GetLocks(ctx context.Context, req *connect.Request
 	return connect.NewResponse(&pb_v2.GetLocksResponse{
 		Locks: pbLocks,
 	}), nil
+}
+
+// ==================== Scenario Management ====================
+
+func (s *TravelServiceServer) GetScenarios(ctx context.Context, req *connect.Request[pb_v2.GetScenariosRequest]) (*connect.Response[pb_v2.GetScenariosResponse], error) {
+	// 1. Get Session
+	var session orm.Session
+	if err := s.db.First(&session, "execution_id = ?", req.Msg.ExecutionId).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("execution context not found"))
+		}
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to retrieve session: %w", err))
+	}
+
+	// 2. Unmarshal Context
+	execCtx := &pb_v2.ExecutionContext{}
+	if err := proto.Unmarshal(session.ContextBlob, execCtx); err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to unmarshal context: %w", err))
+	}
+
+	// 3. Build ScenarioInfo list from execution context
+	var scenarios []*pb_v2.ScenarioInfo
+
+	// If no explicit scenarios, return primary scenario
+	if len(execCtx.ActiveScenarios) == 0 {
+		scenarios = append(scenarios, &pb_v2.ScenarioInfo{
+			ScenarioId: "primary",
+			IsPrimary:  true,
+			TotalCost:  calculateTotalCost(execCtx.Variables),
+			Currency:   extractCurrency(execCtx.Variables),
+			Summary:    buildScenarioSummary(execCtx.Variables),
+		})
+	} else {
+		for _, scenarioID := range execCtx.ActiveScenarios {
+			isPrimary := scenarioID == "primary"
+			sourceBlock := ""
+			if execCtx.ScenarioSourceBlocks != nil {
+				sourceBlock = execCtx.ScenarioSourceBlocks[scenarioID]
+			}
+
+			// Extract scenario-specific variables (those prefixed with scenario ID)
+			scenarioVars := extractScenarioVariables(execCtx.Variables, scenarioID)
+
+			scenarios = append(scenarios, &pb_v2.ScenarioInfo{
+				ScenarioId:    scenarioID,
+				SourceBlockId: sourceBlock,
+				IsPrimary:     isPrimary,
+				TotalCost:     calculateTotalCost(scenarioVars),
+				Currency:      extractCurrency(scenarioVars),
+				Summary:       buildScenarioSummary(scenarioVars),
+			})
+		}
+	}
+
+	return connect.NewResponse(&pb_v2.GetScenariosResponse{
+		Scenarios:      scenarios,
+		ActiveScenario: execCtx.CurrentScenario,
+	}), nil
+}
+
+func (s *TravelServiceServer) PromoteScenario(ctx context.Context, req *connect.Request[pb_v2.PromoteScenarioRequest]) (*connect.Response[pb_v2.PromoteScenarioResponse], error) {
+	// 1. Get Session
+	var session orm.Session
+	if err := s.db.First(&session, "execution_id = ?", req.Msg.ExecutionId).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("execution context not found"))
+		}
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to retrieve session: %w", err))
+	}
+
+	// 2. Unmarshal Blueprint and Context
+	bp := &pb_v2.Blueprint{}
+	if err := proto.Unmarshal(session.BlueprintBlob, bp); err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to unmarshal blueprint: %w", err))
+	}
+
+	execCtx := &pb_v2.ExecutionContext{}
+	if err := proto.Unmarshal(session.ContextBlob, execCtx); err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to unmarshal context: %w", err))
+	}
+
+	// 3. Promote the scenario
+	// Move promoted scenario variables to primary scope
+	promotedVars := extractScenarioVariables(execCtx.Variables, req.Msg.ScenarioId)
+	for k, v := range promotedVars {
+		execCtx.Variables[k] = v
+	}
+
+	// Update active scenarios - keep promoted as primary, others as alternatives
+	newActiveScenarios := []string{"primary"}
+	for _, id := range execCtx.ActiveScenarios {
+		if id != req.Msg.ScenarioId && id != "primary" {
+			newActiveScenarios = append(newActiveScenarios, id)
+		}
+	}
+	execCtx.ActiveScenarios = newActiveScenarios
+	execCtx.CurrentScenario = "primary"
+
+	// 4. Serialize and save
+	ctxBlob, err := proto.Marshal(execCtx)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to marshal context: %w", err))
+	}
+
+	session.ContextBlob = ctxBlob
+	if err := s.db.Save(&session).Error; err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to save session: %w", err))
+	}
+
+	// 5. Create new version
+	latest, _ := s.versionRepo.GetLatestVersion(req.Msg.ExecutionId)
+	var parentID *string
+	if latest != nil {
+		parentID = &latest.VersionID
+	}
+
+	newVersionID := uuid.New().String()
+	version := &orm.ItineraryVersion{
+		VersionID:       newVersionID,
+		ExecutionID:     req.Msg.ExecutionId,
+		ParentVersionID: parentID,
+		ContextBlob:     ctxBlob,
+		BlueprintBlob:   session.BlueprintBlob,
+		Metadata:        fmt.Sprintf("Promoted scenario %s", req.Msg.ScenarioId),
+	}
+	if err := s.versionRepo.Create(version); err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to create version: %w", err))
+	}
+
+	return connect.NewResponse(&pb_v2.PromoteScenarioResponse{
+		Blueprint:    bp,
+		Context:      execCtx,
+		NewVersionId: newVersionID,
+	}), nil
+}
+
+func (s *TravelServiceServer) CompareScenarios(ctx context.Context, req *connect.Request[pb_v2.CompareScenariosRequest]) (*connect.Response[pb_v2.CompareScenariosResponse], error) {
+	// 1. Get Session
+	var session orm.Session
+	if err := s.db.First(&session, "execution_id = ?", req.Msg.ExecutionId).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("execution context not found"))
+		}
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to retrieve session: %w", err))
+	}
+
+	// 2. Unmarshal Context
+	execCtx := &pb_v2.ExecutionContext{}
+	if err := proto.Unmarshal(session.ContextBlob, execCtx); err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to unmarshal context: %w", err))
+	}
+
+	// 3. Build comparisons for requested scenarios
+	var comparisons []*pb_v2.ScenarioComparison
+	allKeys := make(map[string]bool)
+
+	for _, scenarioID := range req.Msg.ScenarioIds {
+		scenarioVars := extractScenarioVariables(execCtx.Variables, scenarioID)
+
+		// Track all keys for diff detection
+		for k := range scenarioVars {
+			allKeys[k] = true
+		}
+
+		comparisons = append(comparisons, &pb_v2.ScenarioComparison{
+			ScenarioId: scenarioID,
+			Variables:  scenarioVars,
+			TotalCost:  calculateTotalCost(scenarioVars),
+			Currency:   extractCurrency(scenarioVars),
+		})
+	}
+
+	// 4. Find differing fields
+	var differingFields []string
+	for key := range allKeys {
+		values := make(map[string]string)
+		for _, comp := range comparisons {
+			if v, ok := comp.Variables[key]; ok {
+				values[comp.ScenarioId] = variableValueToString(v)
+			} else {
+				values[comp.ScenarioId] = ""
+			}
+		}
+
+		// Check if values differ across scenarios
+		firstVal := ""
+		differs := false
+		for _, v := range values {
+			if firstVal == "" {
+				firstVal = v
+			} else if v != firstVal {
+				differs = true
+				break
+			}
+		}
+		if differs {
+			differingFields = append(differingFields, key)
+		}
+	}
+
+	return connect.NewResponse(&pb_v2.CompareScenariosResponse{
+		Scenarios:       comparisons,
+		DifferingFields: differingFields,
+	}), nil
+}
+
+func (s *TravelServiceServer) ResumeWithScenario(ctx context.Context, req *connect.Request[pb_v2.ResumeWithScenarioRequest]) (*connect.Response[pb_v2.ResumeWithScenarioResponse], error) {
+	// 1. Get Session
+	var session orm.Session
+	if err := s.db.First(&session, "execution_id = ?", req.Msg.ExecutionId).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("execution context not found"))
+		}
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to retrieve session: %w", err))
+	}
+
+	// 2. Unmarshal Blueprint and Context
+	bp := &pb_v2.Blueprint{}
+	if err := proto.Unmarshal(session.BlueprintBlob, bp); err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to unmarshal blueprint: %w", err))
+	}
+
+	prevCtx := &pb_v2.ExecutionContext{}
+	if err := proto.Unmarshal(session.ContextBlob, prevCtx); err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to unmarshal context: %w", err))
+	}
+
+	// 3. Set current scenario and prepare inputs
+	prevCtx.CurrentScenario = req.Msg.ScenarioId
+
+	inputs := req.Msg.Inputs
+	if inputs == nil {
+		inputs = make(map[string]*pb_v2.VariableValue)
+	}
+
+	// Prefix inputs with block_id if provided
+	if req.Msg.BlockId != "" {
+		keysToAdd := make(map[string]*pb_v2.VariableValue)
+		for k, v := range req.Msg.Inputs {
+			prefixedKey := fmt.Sprintf("%s.%s", req.Msg.BlockId, k)
+			if _, exists := inputs[prefixedKey]; !exists {
+				keysToAdd[prefixedKey] = v
+			}
+		}
+		for k, v := range keysToAdd {
+			inputs[k] = v
+		}
+	}
+
+	// Track user attribution
+	if req.Msg.UserId != "" && req.Msg.BlockId != "" {
+		if prevCtx.UserSelections == nil {
+			prevCtx.UserSelections = make(map[string]string)
+		}
+		key := fmt.Sprintf("%s.selection", req.Msg.BlockId)
+		prevCtx.UserSelections[key] = req.Msg.UserId
+	}
+
+	// 4. Resume via agent
+	newCtx, err := s.agent.ResumeTrip(ctx, bp, prevCtx, inputs)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+
+	// 5. Save updated context
+	ctxBlob, err := proto.Marshal(newCtx)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to marshal context: %w", err))
+	}
+
+	session.ContextBlob = ctxBlob
+	if err := s.db.Save(&session).Error; err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to save session: %w", err))
+	}
+
+	// 6. Create version
+	latest, _ := s.versionRepo.GetLatestVersion(req.Msg.ExecutionId)
+	var parentID *string
+	if latest != nil {
+		parentID = &latest.VersionID
+	}
+
+	version := &orm.ItineraryVersion{
+		VersionID:       uuid.New().String(),
+		ExecutionID:     req.Msg.ExecutionId,
+		ParentVersionID: parentID,
+		ContextBlob:     ctxBlob,
+		BlueprintBlob:   session.BlueprintBlob,
+		Metadata:        fmt.Sprintf("Resumed scenario %s at block %s", req.Msg.ScenarioId, req.Msg.BlockId),
+	}
+	if err := s.versionRepo.Create(version); err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to create version: %w", err))
+	}
+
+	return connect.NewResponse(&pb_v2.ResumeWithScenarioResponse{
+		Blueprint: bp,
+		Context:   newCtx,
+	}), nil
+}
+
+// ==================== Helper Functions ====================
+
+// extractScenarioVariables extracts variables belonging to a specific scenario
+func extractScenarioVariables(allVars map[string]*pb_v2.VariableValue, scenarioID string) map[string]*pb_v2.VariableValue {
+	result := make(map[string]*pb_v2.VariableValue)
+
+	prefix := scenarioID + "."
+	for k, v := range allVars {
+		// Include variables that are:
+		// 1. Prefixed with the scenario ID
+		// 2. Global variables (no scenario prefix) when looking at primary
+		if len(k) > len(prefix) && k[:len(prefix)] == prefix {
+			// Strip the scenario prefix for cleaner output
+			cleanKey := k[len(prefix):]
+			result[cleanKey] = v
+		} else if scenarioID == "primary" && !hasScenarioPrefix(k) {
+			result[k] = v
+		}
+	}
+
+	return result
+}
+
+// hasScenarioPrefix checks if a key has a scenario prefix
+func hasScenarioPrefix(key string) bool {
+	return len(key) > 9 && key[:9] == "scenario_"
+}
+
+// calculateTotalCost sums up cost.value from all variables
+func calculateTotalCost(vars map[string]*pb_v2.VariableValue) float64 {
+	var total float64
+	for _, v := range vars {
+		if v == nil {
+			continue
+		}
+		// Check for transport cost
+		if t := v.GetTransportVal(); t != nil && t.Cost != nil {
+			total += t.Cost.Value
+		}
+		// Check for accommodation cost
+		if a := v.GetAccommodationVal(); a != nil && a.Cost != nil {
+			total += a.Cost.Value
+		}
+	}
+	return total
+}
+
+// extractCurrency finds the currency from variables
+func extractCurrency(vars map[string]*pb_v2.VariableValue) string {
+	for _, v := range vars {
+		if v == nil {
+			continue
+		}
+		if t := v.GetTransportVal(); t != nil && t.Cost != nil && t.Cost.Currency != "" {
+			return t.Cost.Currency
+		}
+		if a := v.GetAccommodationVal(); a != nil && a.Cost != nil && a.Cost.Currency != "" {
+			return a.Cost.Currency
+		}
+	}
+	return "USD"
+}
+
+// buildScenarioSummary creates a human-readable summary of key scenario attributes
+func buildScenarioSummary(vars map[string]*pb_v2.VariableValue) map[string]string {
+	summary := make(map[string]string)
+
+	for key, v := range vars {
+		if v == nil {
+			continue
+		}
+
+		// Extract key dates and locations
+		if t := v.GetTransportVal(); t != nil {
+			if t.GetFlight() != nil {
+				if key == "selection" || (len(key) > 10 && key[len(key)-10:] == ".selection") {
+					if t.OriginLocation != nil && len(t.OriginLocation.IataCodes) > 0 {
+						summary["origin"] = t.OriginLocation.IataCodes[0]
+					}
+					if t.DestinationLocation != nil && len(t.DestinationLocation.IataCodes) > 0 {
+						summary["destination"] = t.DestinationLocation.IataCodes[0]
+					}
+					if t.GetFlight().DepartureTime != nil {
+						summary["departure"] = t.GetFlight().DepartureTime.AsTime().Format("2006-01-02")
+					}
+				}
+			}
+		}
+
+		if a := v.GetAccommodationVal(); a != nil {
+			if key == "selection" || (len(key) > 10 && key[len(key)-10:] == ".selection") {
+				if a.Name != "" {
+					summary["hotel"] = a.Name
+				}
+				if a.CheckIn != nil {
+					summary["check_in"] = a.CheckIn.AsTime().Format("2006-01-02")
+				}
+				if a.CheckOut != nil {
+					summary["check_out"] = a.CheckOut.AsTime().Format("2006-01-02")
+				}
+			}
+		}
+	}
+
+	return summary
+}
+
+// variableValueToString converts a VariableValue to a comparable string
+func variableValueToString(v *pb_v2.VariableValue) string {
+	if v == nil {
+		return ""
+	}
+
+	switch v.Type {
+	case pb_v2.VariableType_VAR_TYPE_STRING:
+		return v.GetStringVal()
+	case pb_v2.VariableType_VAR_TYPE_INT:
+		return fmt.Sprintf("%d", v.GetIntVal())
+	case pb_v2.VariableType_VAR_TYPE_BOOL:
+		return fmt.Sprintf("%t", v.GetBoolVal())
+	default:
+		// For complex types, use proto text format
+		return fmt.Sprintf("%v", v)
+	}
 }

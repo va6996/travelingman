@@ -278,23 +278,23 @@ Shows "Old Flight" vs "New Flight" with differences highlighted:
 ## 10. Next Steps for Multi-Scenario Implementation
 
 ### 10.1 Core Engine & Symbol Table
-- [ ] **Scenario-Aware Symbol Table**: Update `symbol_table.go` to support `map[scenario_id]map[variable_name]Value`.
-- [ ] **Explosion Logic**: Update `engine.go` to detect list-valued inputs and fork the execution loop.
-- [ ] **Scenario Path Tracking**: Implement `ScenarioPath` stack to track nested branches (e.g., "Scenario_B.1").
-- [ ] **Scenario Context Persistence**: Ensure `ExecutionContext` can serialize multiple parallel variable states.
-- [ ] **Scenario Promotion**: Implement `PromoteScenario(id)` to flatten a specific branch into the primary state.
+- [x] **Scenario-Aware Symbol Table**: Update `symbol_table.go` to support `map[scenario_id]map[variable_name]Value`.
+- [x] **Explosion Logic**: Update `engine.go` to detect list-valued inputs and fork the execution loop.
+- [x] **Scenario Path Tracking**: Implement `ScenarioPath` stack to track nested branches (e.g., "Scenario_B.1").
+- [x] **Scenario Context Persistence**: Ensure `ExecutionContext` can serialize multiple parallel variable states.
+- [x] **Scenario Promotion**: Implement `PromoteScenario(id)` to flatten a specific branch into the primary state.
 
 ### 10.2 Agent & Planner
-- [ ] **Multi-Date Prompting**: Update `BlueprintPlanner` to output a `List` of dates in the `START` block when user's query is open-ended (e.g., "any weekend in March").
-- [ ] **Explosion Point Detection**: Teach Agent to insert Generator nodes mid-blueprint for mid-trip comparisons.
-- [ ] **Comparison Metadata**: Instruct Agent to add `CALCULATE` block that sums total scenario costs for easier ranking.
+- [x] **Multi-Date Prompting**: Update `BlueprintPlanner` to output a `List` of dates in the `START` block when user's query is open-ended (e.g., "any weekend in March").
+- [x] **Explosion Point Detection**: Teach Agent to insert Generator nodes mid-blueprint for mid-trip comparisons.
+- [x] **Comparison Metadata**: Instruct Agent to add `CALCULATE` block that sums total scenario costs for easier ranking.
 
 ### 10.3 API Layer
-- [ ] **Scenario Endpoints**: 
+- [x] **Scenario Endpoints**: 
   - `GetScenarios(execution_id)` → Returns list of active scenarios with costs.
   - `PromoteScenario(execution_id, scenario_id)` → Promotes scenario to primary and creates new version.
   - `CompareScenarios(execution_id, scenario_ids[])` → Side-by-side comparison of selected scenarios.
-- [ ] **Multi-Scenario Resume**: Support resuming execution across all scenarios in parallel.
+- [x] **Multi-Scenario Resume**: Support resuming execution across all scenarios in parallel.
 
 ### 10.4 UI/UX Layer
 - [ ] **Comparison Grid**: Update `BlueprintRunner.tsx` to render parallel scenarios as side-by-side columns.

@@ -1430,6 +1430,610 @@ func (x *GetLocksResponse) GetLocks() []*BlockLockInfo {
 	return nil
 }
 
+// ScenarioInfo contains metadata about a single scenario
+type ScenarioInfo struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	ScenarioId       string                 `protobuf:"bytes,1,opt,name=scenario_id,json=scenarioId,proto3" json:"scenario_id,omitempty"`
+	ParentScenarioId string                 `protobuf:"bytes,2,opt,name=parent_scenario_id,json=parentScenarioId,proto3" json:"parent_scenario_id,omitempty"`
+	SourceBlockId    string                 `protobuf:"bytes,3,opt,name=source_block_id,json=sourceBlockId,proto3" json:"source_block_id,omitempty"` // Block that triggered this scenario (explosion point)
+	IsPrimary        bool                   `protobuf:"varint,4,opt,name=is_primary,json=isPrimary,proto3" json:"is_primary,omitempty"`
+	// Cost summary for easy comparison
+	TotalCost float64 `protobuf:"fixed64,5,opt,name=total_cost,json=totalCost,proto3" json:"total_cost,omitempty"`
+	Currency  string  `protobuf:"bytes,6,opt,name=currency,proto3" json:"currency,omitempty"`
+	// Key metrics for quick comparison
+	Summary       map[string]string `protobuf:"bytes,7,rep,name=summary,proto3" json:"summary,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // e.g., {"departure": "2026-03-15", "return": "2026-03-22", "hotel": "Marriott"}
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ScenarioInfo) Reset() {
+	*x = ScenarioInfo{}
+	mi := &file_protos_v2_service_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ScenarioInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ScenarioInfo) ProtoMessage() {}
+
+func (x *ScenarioInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ScenarioInfo.ProtoReflect.Descriptor instead.
+func (*ScenarioInfo) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *ScenarioInfo) GetScenarioId() string {
+	if x != nil {
+		return x.ScenarioId
+	}
+	return ""
+}
+
+func (x *ScenarioInfo) GetParentScenarioId() string {
+	if x != nil {
+		return x.ParentScenarioId
+	}
+	return ""
+}
+
+func (x *ScenarioInfo) GetSourceBlockId() string {
+	if x != nil {
+		return x.SourceBlockId
+	}
+	return ""
+}
+
+func (x *ScenarioInfo) GetIsPrimary() bool {
+	if x != nil {
+		return x.IsPrimary
+	}
+	return false
+}
+
+func (x *ScenarioInfo) GetTotalCost() float64 {
+	if x != nil {
+		return x.TotalCost
+	}
+	return 0
+}
+
+func (x *ScenarioInfo) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
+func (x *ScenarioInfo) GetSummary() map[string]string {
+	if x != nil {
+		return x.Summary
+	}
+	return nil
+}
+
+type GetScenariosRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExecutionId   string                 `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetScenariosRequest) Reset() {
+	*x = GetScenariosRequest{}
+	mi := &file_protos_v2_service_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetScenariosRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetScenariosRequest) ProtoMessage() {}
+
+func (x *GetScenariosRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetScenariosRequest.ProtoReflect.Descriptor instead.
+func (*GetScenariosRequest) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *GetScenariosRequest) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
+type GetScenariosResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Scenarios      []*ScenarioInfo        `protobuf:"bytes,1,rep,name=scenarios,proto3" json:"scenarios,omitempty"`
+	ActiveScenario string                 `protobuf:"bytes,2,opt,name=active_scenario,json=activeScenario,proto3" json:"active_scenario,omitempty"` // Currently active scenario ID
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetScenariosResponse) Reset() {
+	*x = GetScenariosResponse{}
+	mi := &file_protos_v2_service_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetScenariosResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetScenariosResponse) ProtoMessage() {}
+
+func (x *GetScenariosResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetScenariosResponse.ProtoReflect.Descriptor instead.
+func (*GetScenariosResponse) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *GetScenariosResponse) GetScenarios() []*ScenarioInfo {
+	if x != nil {
+		return x.Scenarios
+	}
+	return nil
+}
+
+func (x *GetScenariosResponse) GetActiveScenario() string {
+	if x != nil {
+		return x.ActiveScenario
+	}
+	return ""
+}
+
+type PromoteScenarioRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExecutionId   string                 `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	ScenarioId    string                 `protobuf:"bytes,2,opt,name=scenario_id,json=scenarioId,proto3" json:"scenario_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PromoteScenarioRequest) Reset() {
+	*x = PromoteScenarioRequest{}
+	mi := &file_protos_v2_service_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PromoteScenarioRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PromoteScenarioRequest) ProtoMessage() {}
+
+func (x *PromoteScenarioRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PromoteScenarioRequest.ProtoReflect.Descriptor instead.
+func (*PromoteScenarioRequest) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *PromoteScenarioRequest) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
+func (x *PromoteScenarioRequest) GetScenarioId() string {
+	if x != nil {
+		return x.ScenarioId
+	}
+	return ""
+}
+
+type PromoteScenarioResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Blueprint     *Blueprint             `protobuf:"bytes,1,opt,name=blueprint,proto3" json:"blueprint,omitempty"`
+	Context       *ExecutionContext      `protobuf:"bytes,2,opt,name=context,proto3" json:"context,omitempty"`
+	NewVersionId  string                 `protobuf:"bytes,3,opt,name=new_version_id,json=newVersionId,proto3" json:"new_version_id,omitempty"` // Version created by this promotion
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PromoteScenarioResponse) Reset() {
+	*x = PromoteScenarioResponse{}
+	mi := &file_protos_v2_service_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PromoteScenarioResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PromoteScenarioResponse) ProtoMessage() {}
+
+func (x *PromoteScenarioResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PromoteScenarioResponse.ProtoReflect.Descriptor instead.
+func (*PromoteScenarioResponse) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *PromoteScenarioResponse) GetBlueprint() *Blueprint {
+	if x != nil {
+		return x.Blueprint
+	}
+	return nil
+}
+
+func (x *PromoteScenarioResponse) GetContext() *ExecutionContext {
+	if x != nil {
+		return x.Context
+	}
+	return nil
+}
+
+func (x *PromoteScenarioResponse) GetNewVersionId() string {
+	if x != nil {
+		return x.NewVersionId
+	}
+	return ""
+}
+
+type CompareScenariosRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExecutionId   string                 `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	ScenarioIds   []string               `protobuf:"bytes,2,rep,name=scenario_ids,json=scenarioIds,proto3" json:"scenario_ids,omitempty"` // List of scenario IDs to compare
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompareScenariosRequest) Reset() {
+	*x = CompareScenariosRequest{}
+	mi := &file_protos_v2_service_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompareScenariosRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompareScenariosRequest) ProtoMessage() {}
+
+func (x *CompareScenariosRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompareScenariosRequest.ProtoReflect.Descriptor instead.
+func (*CompareScenariosRequest) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *CompareScenariosRequest) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
+func (x *CompareScenariosRequest) GetScenarioIds() []string {
+	if x != nil {
+		return x.ScenarioIds
+	}
+	return nil
+}
+
+type ScenarioComparison struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	ScenarioId    string                    `protobuf:"bytes,1,opt,name=scenario_id,json=scenarioId,proto3" json:"scenario_id,omitempty"`
+	Variables     map[string]*VariableValue `protobuf:"bytes,2,rep,name=variables,proto3" json:"variables,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // All variables in this scenario
+	TotalCost     float64                   `protobuf:"fixed64,3,opt,name=total_cost,json=totalCost,proto3" json:"total_cost,omitempty"`
+	Currency      string                    `protobuf:"bytes,4,opt,name=currency,proto3" json:"currency,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ScenarioComparison) Reset() {
+	*x = ScenarioComparison{}
+	mi := &file_protos_v2_service_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ScenarioComparison) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ScenarioComparison) ProtoMessage() {}
+
+func (x *ScenarioComparison) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ScenarioComparison.ProtoReflect.Descriptor instead.
+func (*ScenarioComparison) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *ScenarioComparison) GetScenarioId() string {
+	if x != nil {
+		return x.ScenarioId
+	}
+	return ""
+}
+
+func (x *ScenarioComparison) GetVariables() map[string]*VariableValue {
+	if x != nil {
+		return x.Variables
+	}
+	return nil
+}
+
+func (x *ScenarioComparison) GetTotalCost() float64 {
+	if x != nil {
+		return x.TotalCost
+	}
+	return 0
+}
+
+func (x *ScenarioComparison) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
+type CompareScenariosResponse struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Scenarios       []*ScenarioComparison  `protobuf:"bytes,1,rep,name=scenarios,proto3" json:"scenarios,omitempty"`
+	DifferingFields []string               `protobuf:"bytes,2,rep,name=differing_fields,json=differingFields,proto3" json:"differing_fields,omitempty"` // Fields that differ between scenarios
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *CompareScenariosResponse) Reset() {
+	*x = CompareScenariosResponse{}
+	mi := &file_protos_v2_service_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompareScenariosResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompareScenariosResponse) ProtoMessage() {}
+
+func (x *CompareScenariosResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompareScenariosResponse.ProtoReflect.Descriptor instead.
+func (*CompareScenariosResponse) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *CompareScenariosResponse) GetScenarios() []*ScenarioComparison {
+	if x != nil {
+		return x.Scenarios
+	}
+	return nil
+}
+
+func (x *CompareScenariosResponse) GetDifferingFields() []string {
+	if x != nil {
+		return x.DifferingFields
+	}
+	return nil
+}
+
+// ResumeWithScenario allows resuming execution in a specific scenario
+type ResumeWithScenarioRequest struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	ExecutionId   string                    `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	ScenarioId    string                    `protobuf:"bytes,2,opt,name=scenario_id,json=scenarioId,proto3" json:"scenario_id,omitempty"` // Which scenario to resume
+	BlockId       string                    `protobuf:"bytes,3,opt,name=block_id,json=blockId,proto3" json:"block_id,omitempty"`
+	Inputs        map[string]*VariableValue `protobuf:"bytes,4,rep,name=inputs,proto3" json:"inputs,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	UserId        string                    `protobuf:"bytes,5,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResumeWithScenarioRequest) Reset() {
+	*x = ResumeWithScenarioRequest{}
+	mi := &file_protos_v2_service_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResumeWithScenarioRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResumeWithScenarioRequest) ProtoMessage() {}
+
+func (x *ResumeWithScenarioRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResumeWithScenarioRequest.ProtoReflect.Descriptor instead.
+func (*ResumeWithScenarioRequest) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *ResumeWithScenarioRequest) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
+func (x *ResumeWithScenarioRequest) GetScenarioId() string {
+	if x != nil {
+		return x.ScenarioId
+	}
+	return ""
+}
+
+func (x *ResumeWithScenarioRequest) GetBlockId() string {
+	if x != nil {
+		return x.BlockId
+	}
+	return ""
+}
+
+func (x *ResumeWithScenarioRequest) GetInputs() map[string]*VariableValue {
+	if x != nil {
+		return x.Inputs
+	}
+	return nil
+}
+
+func (x *ResumeWithScenarioRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type ResumeWithScenarioResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Blueprint     *Blueprint             `protobuf:"bytes,1,opt,name=blueprint,proto3" json:"blueprint,omitempty"`
+	Context       *ExecutionContext      `protobuf:"bytes,2,opt,name=context,proto3" json:"context,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResumeWithScenarioResponse) Reset() {
+	*x = ResumeWithScenarioResponse{}
+	mi := &file_protos_v2_service_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResumeWithScenarioResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResumeWithScenarioResponse) ProtoMessage() {}
+
+func (x *ResumeWithScenarioResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResumeWithScenarioResponse.ProtoReflect.Descriptor instead.
+func (*ResumeWithScenarioResponse) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *ResumeWithScenarioResponse) GetBlueprint() *Blueprint {
+	if x != nil {
+		return x.Blueprint
+	}
+	return nil
+}
+
+func (x *ResumeWithScenarioResponse) GetContext() *ExecutionContext {
+	if x != nil {
+		return x.Context
+	}
+	return nil
+}
+
 var File_protos_v2_service_proto protoreflect.FileDescriptor
 
 const file_protos_v2_service_proto_rawDesc = "" +
@@ -1537,9 +2141,67 @@ const file_protos_v2_service_proto_rawDesc = "" +
 	"\n" +
 	"expires_at\x18\x04 \x01(\x03R\texpiresAt\"H\n" +
 	"\x10GetLocksResponse\x124\n" +
-	"\x05locks\x18\x01 \x03(\v2\x1e.travelingman.v2.BlockLockInfoR\x05locks2\x83\a\n" +
+	"\x05locks\x18\x01 \x03(\v2\x1e.travelingman.v2.BlockLockInfoR\x05locks\"\xe1\x02\n" +
+	"\fScenarioInfo\x12\x1f\n" +
+	"\vscenario_id\x18\x01 \x01(\tR\n" +
+	"scenarioId\x12,\n" +
+	"\x12parent_scenario_id\x18\x02 \x01(\tR\x10parentScenarioId\x12&\n" +
+	"\x0fsource_block_id\x18\x03 \x01(\tR\rsourceBlockId\x12\x1d\n" +
+	"\n" +
+	"is_primary\x18\x04 \x01(\bR\tisPrimary\x12\x1d\n" +
+	"\n" +
+	"total_cost\x18\x05 \x01(\x01R\ttotalCost\x12\x1a\n" +
+	"\bcurrency\x18\x06 \x01(\tR\bcurrency\x12D\n" +
+	"\asummary\x18\a \x03(\v2*.travelingman.v2.ScenarioInfo.SummaryEntryR\asummary\x1a:\n" +
+	"\fSummaryEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"8\n" +
+	"\x13GetScenariosRequest\x12!\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\"|\n" +
+	"\x14GetScenariosResponse\x12;\n" +
+	"\tscenarios\x18\x01 \x03(\v2\x1d.travelingman.v2.ScenarioInfoR\tscenarios\x12'\n" +
+	"\x0factive_scenario\x18\x02 \x01(\tR\x0eactiveScenario\"\\\n" +
+	"\x16PromoteScenarioRequest\x12!\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\x12\x1f\n" +
+	"\vscenario_id\x18\x02 \x01(\tR\n" +
+	"scenarioId\"\xb6\x01\n" +
+	"\x17PromoteScenarioResponse\x128\n" +
+	"\tblueprint\x18\x01 \x01(\v2\x1a.travelingman.v2.BlueprintR\tblueprint\x12;\n" +
+	"\acontext\x18\x02 \x01(\v2!.travelingman.v2.ExecutionContextR\acontext\x12$\n" +
+	"\x0enew_version_id\x18\x03 \x01(\tR\fnewVersionId\"_\n" +
+	"\x17CompareScenariosRequest\x12!\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\x12!\n" +
+	"\fscenario_ids\x18\x02 \x03(\tR\vscenarioIds\"\xa0\x02\n" +
+	"\x12ScenarioComparison\x12\x1f\n" +
+	"\vscenario_id\x18\x01 \x01(\tR\n" +
+	"scenarioId\x12P\n" +
+	"\tvariables\x18\x02 \x03(\v22.travelingman.v2.ScenarioComparison.VariablesEntryR\tvariables\x12\x1d\n" +
+	"\n" +
+	"total_cost\x18\x03 \x01(\x01R\ttotalCost\x12\x1a\n" +
+	"\bcurrency\x18\x04 \x01(\tR\bcurrency\x1a\\\n" +
+	"\x0eVariablesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x124\n" +
+	"\x05value\x18\x02 \x01(\v2\x1e.travelingman.v2.VariableValueR\x05value:\x028\x01\"\x88\x01\n" +
+	"\x18CompareScenariosResponse\x12A\n" +
+	"\tscenarios\x18\x01 \x03(\v2#.travelingman.v2.ScenarioComparisonR\tscenarios\x12)\n" +
+	"\x10differing_fields\x18\x02 \x03(\tR\x0fdifferingFields\"\xbe\x02\n" +
+	"\x19ResumeWithScenarioRequest\x12!\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\x12\x1f\n" +
+	"\vscenario_id\x18\x02 \x01(\tR\n" +
+	"scenarioId\x12\x19\n" +
+	"\bblock_id\x18\x03 \x01(\tR\ablockId\x12N\n" +
+	"\x06inputs\x18\x04 \x03(\v26.travelingman.v2.ResumeWithScenarioRequest.InputsEntryR\x06inputs\x12\x17\n" +
+	"\auser_id\x18\x05 \x01(\tR\x06userId\x1aY\n" +
+	"\vInputsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x124\n" +
+	"\x05value\x18\x02 \x01(\v2\x1e.travelingman.v2.VariableValueR\x05value:\x028\x01\"\x93\x01\n" +
+	"\x1aResumeWithScenarioResponse\x128\n" +
+	"\tblueprint\x18\x01 \x01(\v2\x1a.travelingman.v2.BlueprintR\tblueprint\x12;\n" +
+	"\acontext\x18\x02 \x01(\v2!.travelingman.v2.ExecutionContextR\acontext2\xe7\n" +
+	"\n" +
 	"\x0fTravelServiceV2\x12C\n" +
-	"\x04Plan\x12\x1c.travelingman.v2.PlanRequest\x1a\x1d.travelingman.v2.PlanResponse\x12I\n" +
+	"\x04Plan\x12\x1c.travelingman.v2.PlanRequest\x1a\x1d.travelingman.v2.PlanResponse\x12G\n" +
+	"\bPlanMock\x12\x1c.travelingman.v2.PlanRequest\x1a\x1d.travelingman.v2.PlanResponse\x12I\n" +
 	"\x06Resume\x12\x1e.travelingman.v2.ResumeRequest\x1a\x1f.travelingman.v2.ResumeResponse\x12j\n" +
 	"\x11GetVersionHistory\x12).travelingman.v2.GetVersionHistoryRequest\x1a*.travelingman.v2.GetVersionHistoryResponse\x12d\n" +
 	"\x0fRevertToVersion\x12'.travelingman.v2.RevertToVersionRequest\x1a(.travelingman.v2.RevertToVersionResponse\x12d\n" +
@@ -1549,7 +2211,11 @@ const file_protos_v2_service_proto_rawDesc = "" +
 	"MarkAsSeen\x12\".travelingman.v2.MarkAsSeenRequest\x1a#.travelingman.v2.MarkAsSeenResponse\x12X\n" +
 	"\vAcquireLock\x12#.travelingman.v2.AcquireLockRequest\x1a$.travelingman.v2.AcquireLockResponse\x12X\n" +
 	"\vReleaseLock\x12#.travelingman.v2.ReleaseLockRequest\x1a$.travelingman.v2.ReleaseLockResponse\x12O\n" +
-	"\bGetLocks\x12 .travelingman.v2.GetLocksRequest\x1a!.travelingman.v2.GetLocksResponseB&Z$github.com/va6996/travelingman/pb/v2b\x06proto3"
+	"\bGetLocks\x12 .travelingman.v2.GetLocksRequest\x1a!.travelingman.v2.GetLocksResponse\x12[\n" +
+	"\fGetScenarios\x12$.travelingman.v2.GetScenariosRequest\x1a%.travelingman.v2.GetScenariosResponse\x12d\n" +
+	"\x0fPromoteScenario\x12'.travelingman.v2.PromoteScenarioRequest\x1a(.travelingman.v2.PromoteScenarioResponse\x12g\n" +
+	"\x10CompareScenarios\x12(.travelingman.v2.CompareScenariosRequest\x1a).travelingman.v2.CompareScenariosResponse\x12m\n" +
+	"\x12ResumeWithScenario\x12*.travelingman.v2.ResumeWithScenarioRequest\x1a+.travelingman.v2.ResumeWithScenarioResponseB&Z$github.com/va6996/travelingman/pb/v2b\x06proto3"
 
 var (
 	file_protos_v2_service_proto_rawDescOnce sync.Once
@@ -1563,80 +2229,114 @@ func file_protos_v2_service_proto_rawDescGZIP() []byte {
 	return file_protos_v2_service_proto_rawDescData
 }
 
-var file_protos_v2_service_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
+var file_protos_v2_service_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
 var file_protos_v2_service_proto_goTypes = []any{
-	(*PlanRequest)(nil),               // 0: travelingman.v2.PlanRequest
-	(*PlanResponse)(nil),              // 1: travelingman.v2.PlanResponse
-	(*ResumeRequest)(nil),             // 2: travelingman.v2.ResumeRequest
-	(*ResumeResponse)(nil),            // 3: travelingman.v2.ResumeResponse
-	(*GetVersionHistoryRequest)(nil),  // 4: travelingman.v2.GetVersionHistoryRequest
-	(*ItineraryVersion)(nil),          // 5: travelingman.v2.ItineraryVersion
-	(*GetVersionHistoryResponse)(nil), // 6: travelingman.v2.GetVersionHistoryResponse
-	(*RevertToVersionRequest)(nil),    // 7: travelingman.v2.RevertToVersionRequest
-	(*RevertToVersionResponse)(nil),   // 8: travelingman.v2.RevertToVersionResponse
-	(*CompareVersionsRequest)(nil),    // 9: travelingman.v2.CompareVersionsRequest
-	(*FieldDiff)(nil),                 // 10: travelingman.v2.FieldDiff
-	(*NodeDiff)(nil),                  // 11: travelingman.v2.NodeDiff
-	(*RippleEffect)(nil),              // 12: travelingman.v2.RippleEffect
-	(*CompareVersionsResponse)(nil),   // 13: travelingman.v2.CompareVersionsResponse
-	(*GetDiffRequest)(nil),            // 14: travelingman.v2.GetDiffRequest
-	(*GetDiffResponse)(nil),           // 15: travelingman.v2.GetDiffResponse
-	(*MarkAsSeenRequest)(nil),         // 16: travelingman.v2.MarkAsSeenRequest
-	(*MarkAsSeenResponse)(nil),        // 17: travelingman.v2.MarkAsSeenResponse
-	(*AcquireLockRequest)(nil),        // 18: travelingman.v2.AcquireLockRequest
-	(*AcquireLockResponse)(nil),       // 19: travelingman.v2.AcquireLockResponse
-	(*ReleaseLockRequest)(nil),        // 20: travelingman.v2.ReleaseLockRequest
-	(*ReleaseLockResponse)(nil),       // 21: travelingman.v2.ReleaseLockResponse
-	(*GetLocksRequest)(nil),           // 22: travelingman.v2.GetLocksRequest
-	(*BlockLockInfo)(nil),             // 23: travelingman.v2.BlockLockInfo
-	(*GetLocksResponse)(nil),          // 24: travelingman.v2.GetLocksResponse
-	nil,                               // 25: travelingman.v2.ResumeRequest.InputsEntry
-	(*Blueprint)(nil),                 // 26: travelingman.v2.Blueprint
-	(*ExecutionContext)(nil),          // 27: travelingman.v2.ExecutionContext
-	(*VariableValue)(nil),             // 28: travelingman.v2.VariableValue
+	(*PlanRequest)(nil),                // 0: travelingman.v2.PlanRequest
+	(*PlanResponse)(nil),               // 1: travelingman.v2.PlanResponse
+	(*ResumeRequest)(nil),              // 2: travelingman.v2.ResumeRequest
+	(*ResumeResponse)(nil),             // 3: travelingman.v2.ResumeResponse
+	(*GetVersionHistoryRequest)(nil),   // 4: travelingman.v2.GetVersionHistoryRequest
+	(*ItineraryVersion)(nil),           // 5: travelingman.v2.ItineraryVersion
+	(*GetVersionHistoryResponse)(nil),  // 6: travelingman.v2.GetVersionHistoryResponse
+	(*RevertToVersionRequest)(nil),     // 7: travelingman.v2.RevertToVersionRequest
+	(*RevertToVersionResponse)(nil),    // 8: travelingman.v2.RevertToVersionResponse
+	(*CompareVersionsRequest)(nil),     // 9: travelingman.v2.CompareVersionsRequest
+	(*FieldDiff)(nil),                  // 10: travelingman.v2.FieldDiff
+	(*NodeDiff)(nil),                   // 11: travelingman.v2.NodeDiff
+	(*RippleEffect)(nil),               // 12: travelingman.v2.RippleEffect
+	(*CompareVersionsResponse)(nil),    // 13: travelingman.v2.CompareVersionsResponse
+	(*GetDiffRequest)(nil),             // 14: travelingman.v2.GetDiffRequest
+	(*GetDiffResponse)(nil),            // 15: travelingman.v2.GetDiffResponse
+	(*MarkAsSeenRequest)(nil),          // 16: travelingman.v2.MarkAsSeenRequest
+	(*MarkAsSeenResponse)(nil),         // 17: travelingman.v2.MarkAsSeenResponse
+	(*AcquireLockRequest)(nil),         // 18: travelingman.v2.AcquireLockRequest
+	(*AcquireLockResponse)(nil),        // 19: travelingman.v2.AcquireLockResponse
+	(*ReleaseLockRequest)(nil),         // 20: travelingman.v2.ReleaseLockRequest
+	(*ReleaseLockResponse)(nil),        // 21: travelingman.v2.ReleaseLockResponse
+	(*GetLocksRequest)(nil),            // 22: travelingman.v2.GetLocksRequest
+	(*BlockLockInfo)(nil),              // 23: travelingman.v2.BlockLockInfo
+	(*GetLocksResponse)(nil),           // 24: travelingman.v2.GetLocksResponse
+	(*ScenarioInfo)(nil),               // 25: travelingman.v2.ScenarioInfo
+	(*GetScenariosRequest)(nil),        // 26: travelingman.v2.GetScenariosRequest
+	(*GetScenariosResponse)(nil),       // 27: travelingman.v2.GetScenariosResponse
+	(*PromoteScenarioRequest)(nil),     // 28: travelingman.v2.PromoteScenarioRequest
+	(*PromoteScenarioResponse)(nil),    // 29: travelingman.v2.PromoteScenarioResponse
+	(*CompareScenariosRequest)(nil),    // 30: travelingman.v2.CompareScenariosRequest
+	(*ScenarioComparison)(nil),         // 31: travelingman.v2.ScenarioComparison
+	(*CompareScenariosResponse)(nil),   // 32: travelingman.v2.CompareScenariosResponse
+	(*ResumeWithScenarioRequest)(nil),  // 33: travelingman.v2.ResumeWithScenarioRequest
+	(*ResumeWithScenarioResponse)(nil), // 34: travelingman.v2.ResumeWithScenarioResponse
+	nil,                                // 35: travelingman.v2.ResumeRequest.InputsEntry
+	nil,                                // 36: travelingman.v2.ScenarioInfo.SummaryEntry
+	nil,                                // 37: travelingman.v2.ScenarioComparison.VariablesEntry
+	nil,                                // 38: travelingman.v2.ResumeWithScenarioRequest.InputsEntry
+	(*Blueprint)(nil),                  // 39: travelingman.v2.Blueprint
+	(*ExecutionContext)(nil),           // 40: travelingman.v2.ExecutionContext
+	(*VariableValue)(nil),              // 41: travelingman.v2.VariableValue
 }
 var file_protos_v2_service_proto_depIdxs = []int32{
-	26, // 0: travelingman.v2.PlanResponse.blueprint:type_name -> travelingman.v2.Blueprint
-	27, // 1: travelingman.v2.PlanResponse.context:type_name -> travelingman.v2.ExecutionContext
-	28, // 2: travelingman.v2.ResumeRequest.input:type_name -> travelingman.v2.VariableValue
-	25, // 3: travelingman.v2.ResumeRequest.inputs:type_name -> travelingman.v2.ResumeRequest.InputsEntry
-	26, // 4: travelingman.v2.ResumeResponse.blueprint:type_name -> travelingman.v2.Blueprint
-	27, // 5: travelingman.v2.ResumeResponse.context:type_name -> travelingman.v2.ExecutionContext
+	39, // 0: travelingman.v2.PlanResponse.blueprint:type_name -> travelingman.v2.Blueprint
+	40, // 1: travelingman.v2.PlanResponse.context:type_name -> travelingman.v2.ExecutionContext
+	41, // 2: travelingman.v2.ResumeRequest.input:type_name -> travelingman.v2.VariableValue
+	35, // 3: travelingman.v2.ResumeRequest.inputs:type_name -> travelingman.v2.ResumeRequest.InputsEntry
+	39, // 4: travelingman.v2.ResumeResponse.blueprint:type_name -> travelingman.v2.Blueprint
+	40, // 5: travelingman.v2.ResumeResponse.context:type_name -> travelingman.v2.ExecutionContext
 	5,  // 6: travelingman.v2.GetVersionHistoryResponse.versions:type_name -> travelingman.v2.ItineraryVersion
-	26, // 7: travelingman.v2.RevertToVersionResponse.blueprint:type_name -> travelingman.v2.Blueprint
-	27, // 8: travelingman.v2.RevertToVersionResponse.context:type_name -> travelingman.v2.ExecutionContext
+	39, // 7: travelingman.v2.RevertToVersionResponse.blueprint:type_name -> travelingman.v2.Blueprint
+	40, // 8: travelingman.v2.RevertToVersionResponse.context:type_name -> travelingman.v2.ExecutionContext
 	10, // 9: travelingman.v2.NodeDiff.fields:type_name -> travelingman.v2.FieldDiff
 	11, // 10: travelingman.v2.CompareVersionsResponse.diffs:type_name -> travelingman.v2.NodeDiff
 	12, // 11: travelingman.v2.CompareVersionsResponse.ripple_effects:type_name -> travelingman.v2.RippleEffect
 	11, // 12: travelingman.v2.GetDiffResponse.diffs:type_name -> travelingman.v2.NodeDiff
 	12, // 13: travelingman.v2.GetDiffResponse.ripple_effects:type_name -> travelingman.v2.RippleEffect
 	23, // 14: travelingman.v2.GetLocksResponse.locks:type_name -> travelingman.v2.BlockLockInfo
-	28, // 15: travelingman.v2.ResumeRequest.InputsEntry.value:type_name -> travelingman.v2.VariableValue
-	0,  // 16: travelingman.v2.TravelServiceV2.Plan:input_type -> travelingman.v2.PlanRequest
-	2,  // 17: travelingman.v2.TravelServiceV2.Resume:input_type -> travelingman.v2.ResumeRequest
-	4,  // 18: travelingman.v2.TravelServiceV2.GetVersionHistory:input_type -> travelingman.v2.GetVersionHistoryRequest
-	7,  // 19: travelingman.v2.TravelServiceV2.RevertToVersion:input_type -> travelingman.v2.RevertToVersionRequest
-	9,  // 20: travelingman.v2.TravelServiceV2.CompareVersions:input_type -> travelingman.v2.CompareVersionsRequest
-	14, // 21: travelingman.v2.TravelServiceV2.GetDiff:input_type -> travelingman.v2.GetDiffRequest
-	16, // 22: travelingman.v2.TravelServiceV2.MarkAsSeen:input_type -> travelingman.v2.MarkAsSeenRequest
-	18, // 23: travelingman.v2.TravelServiceV2.AcquireLock:input_type -> travelingman.v2.AcquireLockRequest
-	20, // 24: travelingman.v2.TravelServiceV2.ReleaseLock:input_type -> travelingman.v2.ReleaseLockRequest
-	22, // 25: travelingman.v2.TravelServiceV2.GetLocks:input_type -> travelingman.v2.GetLocksRequest
-	1,  // 26: travelingman.v2.TravelServiceV2.Plan:output_type -> travelingman.v2.PlanResponse
-	3,  // 27: travelingman.v2.TravelServiceV2.Resume:output_type -> travelingman.v2.ResumeResponse
-	6,  // 28: travelingman.v2.TravelServiceV2.GetVersionHistory:output_type -> travelingman.v2.GetVersionHistoryResponse
-	8,  // 29: travelingman.v2.TravelServiceV2.RevertToVersion:output_type -> travelingman.v2.RevertToVersionResponse
-	13, // 30: travelingman.v2.TravelServiceV2.CompareVersions:output_type -> travelingman.v2.CompareVersionsResponse
-	15, // 31: travelingman.v2.TravelServiceV2.GetDiff:output_type -> travelingman.v2.GetDiffResponse
-	17, // 32: travelingman.v2.TravelServiceV2.MarkAsSeen:output_type -> travelingman.v2.MarkAsSeenResponse
-	19, // 33: travelingman.v2.TravelServiceV2.AcquireLock:output_type -> travelingman.v2.AcquireLockResponse
-	21, // 34: travelingman.v2.TravelServiceV2.ReleaseLock:output_type -> travelingman.v2.ReleaseLockResponse
-	24, // 35: travelingman.v2.TravelServiceV2.GetLocks:output_type -> travelingman.v2.GetLocksResponse
-	26, // [26:36] is the sub-list for method output_type
-	16, // [16:26] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	36, // 15: travelingman.v2.ScenarioInfo.summary:type_name -> travelingman.v2.ScenarioInfo.SummaryEntry
+	25, // 16: travelingman.v2.GetScenariosResponse.scenarios:type_name -> travelingman.v2.ScenarioInfo
+	39, // 17: travelingman.v2.PromoteScenarioResponse.blueprint:type_name -> travelingman.v2.Blueprint
+	40, // 18: travelingman.v2.PromoteScenarioResponse.context:type_name -> travelingman.v2.ExecutionContext
+	37, // 19: travelingman.v2.ScenarioComparison.variables:type_name -> travelingman.v2.ScenarioComparison.VariablesEntry
+	31, // 20: travelingman.v2.CompareScenariosResponse.scenarios:type_name -> travelingman.v2.ScenarioComparison
+	38, // 21: travelingman.v2.ResumeWithScenarioRequest.inputs:type_name -> travelingman.v2.ResumeWithScenarioRequest.InputsEntry
+	39, // 22: travelingman.v2.ResumeWithScenarioResponse.blueprint:type_name -> travelingman.v2.Blueprint
+	40, // 23: travelingman.v2.ResumeWithScenarioResponse.context:type_name -> travelingman.v2.ExecutionContext
+	41, // 24: travelingman.v2.ResumeRequest.InputsEntry.value:type_name -> travelingman.v2.VariableValue
+	41, // 25: travelingman.v2.ScenarioComparison.VariablesEntry.value:type_name -> travelingman.v2.VariableValue
+	41, // 26: travelingman.v2.ResumeWithScenarioRequest.InputsEntry.value:type_name -> travelingman.v2.VariableValue
+	0,  // 27: travelingman.v2.TravelServiceV2.Plan:input_type -> travelingman.v2.PlanRequest
+	0,  // 28: travelingman.v2.TravelServiceV2.PlanMock:input_type -> travelingman.v2.PlanRequest
+	2,  // 29: travelingman.v2.TravelServiceV2.Resume:input_type -> travelingman.v2.ResumeRequest
+	4,  // 30: travelingman.v2.TravelServiceV2.GetVersionHistory:input_type -> travelingman.v2.GetVersionHistoryRequest
+	7,  // 31: travelingman.v2.TravelServiceV2.RevertToVersion:input_type -> travelingman.v2.RevertToVersionRequest
+	9,  // 32: travelingman.v2.TravelServiceV2.CompareVersions:input_type -> travelingman.v2.CompareVersionsRequest
+	14, // 33: travelingman.v2.TravelServiceV2.GetDiff:input_type -> travelingman.v2.GetDiffRequest
+	16, // 34: travelingman.v2.TravelServiceV2.MarkAsSeen:input_type -> travelingman.v2.MarkAsSeenRequest
+	18, // 35: travelingman.v2.TravelServiceV2.AcquireLock:input_type -> travelingman.v2.AcquireLockRequest
+	20, // 36: travelingman.v2.TravelServiceV2.ReleaseLock:input_type -> travelingman.v2.ReleaseLockRequest
+	22, // 37: travelingman.v2.TravelServiceV2.GetLocks:input_type -> travelingman.v2.GetLocksRequest
+	26, // 38: travelingman.v2.TravelServiceV2.GetScenarios:input_type -> travelingman.v2.GetScenariosRequest
+	28, // 39: travelingman.v2.TravelServiceV2.PromoteScenario:input_type -> travelingman.v2.PromoteScenarioRequest
+	30, // 40: travelingman.v2.TravelServiceV2.CompareScenarios:input_type -> travelingman.v2.CompareScenariosRequest
+	33, // 41: travelingman.v2.TravelServiceV2.ResumeWithScenario:input_type -> travelingman.v2.ResumeWithScenarioRequest
+	1,  // 42: travelingman.v2.TravelServiceV2.Plan:output_type -> travelingman.v2.PlanResponse
+	1,  // 43: travelingman.v2.TravelServiceV2.PlanMock:output_type -> travelingman.v2.PlanResponse
+	3,  // 44: travelingman.v2.TravelServiceV2.Resume:output_type -> travelingman.v2.ResumeResponse
+	6,  // 45: travelingman.v2.TravelServiceV2.GetVersionHistory:output_type -> travelingman.v2.GetVersionHistoryResponse
+	8,  // 46: travelingman.v2.TravelServiceV2.RevertToVersion:output_type -> travelingman.v2.RevertToVersionResponse
+	13, // 47: travelingman.v2.TravelServiceV2.CompareVersions:output_type -> travelingman.v2.CompareVersionsResponse
+	15, // 48: travelingman.v2.TravelServiceV2.GetDiff:output_type -> travelingman.v2.GetDiffResponse
+	17, // 49: travelingman.v2.TravelServiceV2.MarkAsSeen:output_type -> travelingman.v2.MarkAsSeenResponse
+	19, // 50: travelingman.v2.TravelServiceV2.AcquireLock:output_type -> travelingman.v2.AcquireLockResponse
+	21, // 51: travelingman.v2.TravelServiceV2.ReleaseLock:output_type -> travelingman.v2.ReleaseLockResponse
+	24, // 52: travelingman.v2.TravelServiceV2.GetLocks:output_type -> travelingman.v2.GetLocksResponse
+	27, // 53: travelingman.v2.TravelServiceV2.GetScenarios:output_type -> travelingman.v2.GetScenariosResponse
+	29, // 54: travelingman.v2.TravelServiceV2.PromoteScenario:output_type -> travelingman.v2.PromoteScenarioResponse
+	32, // 55: travelingman.v2.TravelServiceV2.CompareScenarios:output_type -> travelingman.v2.CompareScenariosResponse
+	34, // 56: travelingman.v2.TravelServiceV2.ResumeWithScenario:output_type -> travelingman.v2.ResumeWithScenarioResponse
+	42, // [42:57] is the sub-list for method output_type
+	27, // [27:42] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_protos_v2_service_proto_init() }
@@ -1651,7 +2351,7 @@ func file_protos_v2_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_protos_v2_service_proto_rawDesc), len(file_protos_v2_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   26,
+			NumMessages:   39,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

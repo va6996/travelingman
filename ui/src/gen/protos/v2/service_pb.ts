@@ -1185,3 +1185,517 @@ export class GetLocksResponse extends Message<GetLocksResponse> {
   }
 }
 
+/**
+ * ScenarioInfo contains metadata about a single scenario
+ *
+ * @generated from message travelingman.v2.ScenarioInfo
+ */
+export class ScenarioInfo extends Message<ScenarioInfo> {
+  /**
+   * @generated from field: string scenario_id = 1;
+   */
+  scenarioId = "";
+
+  /**
+   * @generated from field: string parent_scenario_id = 2;
+   */
+  parentScenarioId = "";
+
+  /**
+   * Block that triggered this scenario (explosion point)
+   *
+   * @generated from field: string source_block_id = 3;
+   */
+  sourceBlockId = "";
+
+  /**
+   * @generated from field: bool is_primary = 4;
+   */
+  isPrimary = false;
+
+  /**
+   * Cost summary for easy comparison
+   *
+   * @generated from field: double total_cost = 5;
+   */
+  totalCost = 0;
+
+  /**
+   * @generated from field: string currency = 6;
+   */
+  currency = "";
+
+  /**
+   * Key metrics for quick comparison
+   *
+   * e.g., {"departure": "2026-03-15", "return": "2026-03-22", "hotel": "Marriott"}
+   *
+   * @generated from field: map<string, string> summary = 7;
+   */
+  summary: { [key: string]: string } = {};
+
+  constructor(data?: PartialMessage<ScenarioInfo>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.ScenarioInfo";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "scenario_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "parent_scenario_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "source_block_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "is_primary", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
+    { no: 5, name: "total_cost", kind: "scalar", T: 1 /* ScalarType.DOUBLE */ },
+    { no: 6, name: "currency", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 7, name: "summary", kind: "map", K: 9 /* ScalarType.STRING */, V: {kind: "scalar", T: 9 /* ScalarType.STRING */} },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ScenarioInfo {
+    return new ScenarioInfo().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ScenarioInfo {
+    return new ScenarioInfo().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ScenarioInfo {
+    return new ScenarioInfo().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: ScenarioInfo | PlainMessage<ScenarioInfo> | undefined, b: ScenarioInfo | PlainMessage<ScenarioInfo> | undefined): boolean {
+    return proto3.util.equals(ScenarioInfo, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.GetScenariosRequest
+ */
+export class GetScenariosRequest extends Message<GetScenariosRequest> {
+  /**
+   * @generated from field: string execution_id = 1;
+   */
+  executionId = "";
+
+  constructor(data?: PartialMessage<GetScenariosRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.GetScenariosRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "execution_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GetScenariosRequest {
+    return new GetScenariosRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): GetScenariosRequest {
+    return new GetScenariosRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): GetScenariosRequest {
+    return new GetScenariosRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: GetScenariosRequest | PlainMessage<GetScenariosRequest> | undefined, b: GetScenariosRequest | PlainMessage<GetScenariosRequest> | undefined): boolean {
+    return proto3.util.equals(GetScenariosRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.GetScenariosResponse
+ */
+export class GetScenariosResponse extends Message<GetScenariosResponse> {
+  /**
+   * @generated from field: repeated travelingman.v2.ScenarioInfo scenarios = 1;
+   */
+  scenarios: ScenarioInfo[] = [];
+
+  /**
+   * Currently active scenario ID
+   *
+   * @generated from field: string active_scenario = 2;
+   */
+  activeScenario = "";
+
+  constructor(data?: PartialMessage<GetScenariosResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.GetScenariosResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "scenarios", kind: "message", T: ScenarioInfo, repeated: true },
+    { no: 2, name: "active_scenario", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GetScenariosResponse {
+    return new GetScenariosResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): GetScenariosResponse {
+    return new GetScenariosResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): GetScenariosResponse {
+    return new GetScenariosResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: GetScenariosResponse | PlainMessage<GetScenariosResponse> | undefined, b: GetScenariosResponse | PlainMessage<GetScenariosResponse> | undefined): boolean {
+    return proto3.util.equals(GetScenariosResponse, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.PromoteScenarioRequest
+ */
+export class PromoteScenarioRequest extends Message<PromoteScenarioRequest> {
+  /**
+   * @generated from field: string execution_id = 1;
+   */
+  executionId = "";
+
+  /**
+   * @generated from field: string scenario_id = 2;
+   */
+  scenarioId = "";
+
+  constructor(data?: PartialMessage<PromoteScenarioRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.PromoteScenarioRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "execution_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "scenario_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): PromoteScenarioRequest {
+    return new PromoteScenarioRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): PromoteScenarioRequest {
+    return new PromoteScenarioRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): PromoteScenarioRequest {
+    return new PromoteScenarioRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: PromoteScenarioRequest | PlainMessage<PromoteScenarioRequest> | undefined, b: PromoteScenarioRequest | PlainMessage<PromoteScenarioRequest> | undefined): boolean {
+    return proto3.util.equals(PromoteScenarioRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.PromoteScenarioResponse
+ */
+export class PromoteScenarioResponse extends Message<PromoteScenarioResponse> {
+  /**
+   * @generated from field: travelingman.v2.Blueprint blueprint = 1;
+   */
+  blueprint?: Blueprint;
+
+  /**
+   * @generated from field: travelingman.v2.ExecutionContext context = 2;
+   */
+  context?: ExecutionContext;
+
+  /**
+   * Version created by this promotion
+   *
+   * @generated from field: string new_version_id = 3;
+   */
+  newVersionId = "";
+
+  constructor(data?: PartialMessage<PromoteScenarioResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.PromoteScenarioResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "blueprint", kind: "message", T: Blueprint },
+    { no: 2, name: "context", kind: "message", T: ExecutionContext },
+    { no: 3, name: "new_version_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): PromoteScenarioResponse {
+    return new PromoteScenarioResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): PromoteScenarioResponse {
+    return new PromoteScenarioResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): PromoteScenarioResponse {
+    return new PromoteScenarioResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: PromoteScenarioResponse | PlainMessage<PromoteScenarioResponse> | undefined, b: PromoteScenarioResponse | PlainMessage<PromoteScenarioResponse> | undefined): boolean {
+    return proto3.util.equals(PromoteScenarioResponse, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.CompareScenariosRequest
+ */
+export class CompareScenariosRequest extends Message<CompareScenariosRequest> {
+  /**
+   * @generated from field: string execution_id = 1;
+   */
+  executionId = "";
+
+  /**
+   * List of scenario IDs to compare
+   *
+   * @generated from field: repeated string scenario_ids = 2;
+   */
+  scenarioIds: string[] = [];
+
+  constructor(data?: PartialMessage<CompareScenariosRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.CompareScenariosRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "execution_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "scenario_ids", kind: "scalar", T: 9 /* ScalarType.STRING */, repeated: true },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): CompareScenariosRequest {
+    return new CompareScenariosRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): CompareScenariosRequest {
+    return new CompareScenariosRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): CompareScenariosRequest {
+    return new CompareScenariosRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: CompareScenariosRequest | PlainMessage<CompareScenariosRequest> | undefined, b: CompareScenariosRequest | PlainMessage<CompareScenariosRequest> | undefined): boolean {
+    return proto3.util.equals(CompareScenariosRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.ScenarioComparison
+ */
+export class ScenarioComparison extends Message<ScenarioComparison> {
+  /**
+   * @generated from field: string scenario_id = 1;
+   */
+  scenarioId = "";
+
+  /**
+   * All variables in this scenario
+   *
+   * @generated from field: map<string, travelingman.v2.VariableValue> variables = 2;
+   */
+  variables: { [key: string]: VariableValue } = {};
+
+  /**
+   * @generated from field: double total_cost = 3;
+   */
+  totalCost = 0;
+
+  /**
+   * @generated from field: string currency = 4;
+   */
+  currency = "";
+
+  constructor(data?: PartialMessage<ScenarioComparison>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.ScenarioComparison";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "scenario_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "variables", kind: "map", K: 9 /* ScalarType.STRING */, V: {kind: "message", T: VariableValue} },
+    { no: 3, name: "total_cost", kind: "scalar", T: 1 /* ScalarType.DOUBLE */ },
+    { no: 4, name: "currency", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ScenarioComparison {
+    return new ScenarioComparison().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ScenarioComparison {
+    return new ScenarioComparison().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ScenarioComparison {
+    return new ScenarioComparison().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: ScenarioComparison | PlainMessage<ScenarioComparison> | undefined, b: ScenarioComparison | PlainMessage<ScenarioComparison> | undefined): boolean {
+    return proto3.util.equals(ScenarioComparison, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.CompareScenariosResponse
+ */
+export class CompareScenariosResponse extends Message<CompareScenariosResponse> {
+  /**
+   * @generated from field: repeated travelingman.v2.ScenarioComparison scenarios = 1;
+   */
+  scenarios: ScenarioComparison[] = [];
+
+  /**
+   * Fields that differ between scenarios
+   *
+   * @generated from field: repeated string differing_fields = 2;
+   */
+  differingFields: string[] = [];
+
+  constructor(data?: PartialMessage<CompareScenariosResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.CompareScenariosResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "scenarios", kind: "message", T: ScenarioComparison, repeated: true },
+    { no: 2, name: "differing_fields", kind: "scalar", T: 9 /* ScalarType.STRING */, repeated: true },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): CompareScenariosResponse {
+    return new CompareScenariosResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): CompareScenariosResponse {
+    return new CompareScenariosResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): CompareScenariosResponse {
+    return new CompareScenariosResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: CompareScenariosResponse | PlainMessage<CompareScenariosResponse> | undefined, b: CompareScenariosResponse | PlainMessage<CompareScenariosResponse> | undefined): boolean {
+    return proto3.util.equals(CompareScenariosResponse, a, b);
+  }
+}
+
+/**
+ * ResumeWithScenario allows resuming execution in a specific scenario
+ *
+ * @generated from message travelingman.v2.ResumeWithScenarioRequest
+ */
+export class ResumeWithScenarioRequest extends Message<ResumeWithScenarioRequest> {
+  /**
+   * @generated from field: string execution_id = 1;
+   */
+  executionId = "";
+
+  /**
+   * Which scenario to resume
+   *
+   * @generated from field: string scenario_id = 2;
+   */
+  scenarioId = "";
+
+  /**
+   * @generated from field: string block_id = 3;
+   */
+  blockId = "";
+
+  /**
+   * @generated from field: map<string, travelingman.v2.VariableValue> inputs = 4;
+   */
+  inputs: { [key: string]: VariableValue } = {};
+
+  /**
+   * @generated from field: string user_id = 5;
+   */
+  userId = "";
+
+  constructor(data?: PartialMessage<ResumeWithScenarioRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.ResumeWithScenarioRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "execution_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "scenario_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "block_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "inputs", kind: "map", K: 9 /* ScalarType.STRING */, V: {kind: "message", T: VariableValue} },
+    { no: 5, name: "user_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ResumeWithScenarioRequest {
+    return new ResumeWithScenarioRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ResumeWithScenarioRequest {
+    return new ResumeWithScenarioRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ResumeWithScenarioRequest {
+    return new ResumeWithScenarioRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: ResumeWithScenarioRequest | PlainMessage<ResumeWithScenarioRequest> | undefined, b: ResumeWithScenarioRequest | PlainMessage<ResumeWithScenarioRequest> | undefined): boolean {
+    return proto3.util.equals(ResumeWithScenarioRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.ResumeWithScenarioResponse
+ */
+export class ResumeWithScenarioResponse extends Message<ResumeWithScenarioResponse> {
+  /**
+   * @generated from field: travelingman.v2.Blueprint blueprint = 1;
+   */
+  blueprint?: Blueprint;
+
+  /**
+   * @generated from field: travelingman.v2.ExecutionContext context = 2;
+   */
+  context?: ExecutionContext;
+
+  constructor(data?: PartialMessage<ResumeWithScenarioResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.ResumeWithScenarioResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "blueprint", kind: "message", T: Blueprint },
+    { no: 2, name: "context", kind: "message", T: ExecutionContext },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ResumeWithScenarioResponse {
+    return new ResumeWithScenarioResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ResumeWithScenarioResponse {
+    return new ResumeWithScenarioResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ResumeWithScenarioResponse {
+    return new ResumeWithScenarioResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: ResumeWithScenarioResponse | PlainMessage<ResumeWithScenarioResponse> | undefined, b: ResumeWithScenarioResponse | PlainMessage<ResumeWithScenarioResponse> | undefined): boolean {
+    return proto3.util.equals(ResumeWithScenarioResponse, a, b);
+  }
+}
+

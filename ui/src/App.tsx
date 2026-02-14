@@ -1,119 +1,41 @@
-import { useState } from 'react'
-import {
-    Fade,
-    Spinner,
-    useToast
-} from '@chakra-ui/react'
-import './App.css'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useClient } from './useClient'
-import { TravelService } from './gen/protos/service_connect'
-import { Itinerary } from './gen/protos/graph_pb'
-import { ItineraryView } from './components/ItineraryView'
+import { TravelServiceV2 } from './gen/protos/v2/service_connect'
+import { V2Provider } from './v2/context/V2Context'
+import { AppV2 } from './v2/AppV2'
+import { V2Landing } from './v2/V2Landing'
+import { V2Plan } from './v2/V2Plan'
+import { V2Execution } from './v2/V2Execution'
+import { TemplateGallery } from './v2/TemplateGallery'
+import { TemplateDetail } from './v2/TemplateDetail'
+import LegacyApp from './LegacyApp'
 
 function App() {
-    const [query, setQuery] = useState('')
-    const [loading, setLoading] = useState(false)
-    const [result, setResult] = useState<string>('')
-    const [itinerary, setItinerary] = useState<Itinerary | undefined>(undefined)
-    const [possibleItineraries, setPossibleItineraries] = useState<Itinerary[]>([])
-
-    const client = useClient(TravelService)
-    const toast = useToast()
-
-    const handlePlan = async () => {
-        if (!query.trim()) return
-
-        setLoading(true)
-        setResult('')
-        setItinerary(undefined)
-        setPossibleItineraries([])
-
-        try {
-            const response = await client.planTrip({ query })
-            // setResult(response.result) // Removed
-            // setItinerary(response.itinerary) // Removed
-            setPossibleItineraries(response.itineraries || [])
-        } catch (err) {
-            toast({
-                title: 'Error planning trip',
-                description: err instanceof Error ? err.message : 'Unknown error',
-                status: 'error',
-                duration: 5000,
-                isClosable: true,
-            })
-        } finally {
-            setLoading(false)
-        }
-    }
-
-    const hasContent = !!result || !!itinerary || possibleItineraries.length > 0
+    const v2Client = useClient(TravelServiceV2)
 
     return (
-        <div className="app-container">
-            <div className="main-container">
-                {/* Header / Search Area */}
-                <div className={`header-section ${hasContent ? 'top' : 'centered'}`}>
-                    <div style={{ textAlign: 'center' }}>
-                        <h1 className={`app-title ${hasContent ? 'small' : 'large'}`}>
-                            Traveling Man
-                        </h1>
-                        <p className={`app-subtitle ${hasContent ? 'small' : 'large'}`}>
-                            {hasContent ? "Plan another trip" : "Where do you want to go?"}
-                        </p>
-                    </div>
-
-                    <div className="input-area">
-                        <textarea
-                            className="query-input"
-                            placeholder="Ex: Trip to Paris for 5 days next month..."
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' && !e.shiftKey) {
-                                    e.preventDefault()
-                                    handlePlan()
-                                }
-                            }}
-                            disabled={loading}
-                        />
-                        <button
-                            className="plan-button"
-                            onClick={handlePlan}
-                            disabled={loading}
-                        >
-                            Plan Trip
-                        </button>
-                    </div>
-                </div>
-
-                {/* Results Area */}
-                {loading && (
-                    <div className="loading-container">
-                        <div className="loading-content">
-                            <Spinner size="xl" color="green.400" thickness='4px' />
-                            <span className="loading-text">Consulting travel network...</span>
-                        </div>
-                    </div>
-                )}
-
-                <Fade in={hasContent && !loading}>
-                    <div className="results-area">
-                        {/* Itinerary Visualization */}
-                        {(itinerary || possibleItineraries.length > 0) && (
-                            <ItineraryView itinerary={itinerary} possibleItineraries={possibleItineraries} />
-                        )}
-                    </div>
-                </Fade>
-            </div>
-
-            {/* Meerkat Mascot */}
-            <div className="meerkat-mascot">
-                <img
-                    src="/meerkat.png"
-                    alt="Traveling Man Mascot"
-                />
-            </div>
-        </div>
+        <BrowserRouter>
+            <Routes>
+                {/* V1 Legacy App */}
+                <Route path="/" element={<LegacyApp />} />
+                
+                {/* V2 Routes */}
+                <Route path="/v2/*" element={
+                    <V2Provider client={v2Client}>
+                        <AppV2 />
+                    </V2Provider>
+                }>
+                    <Route index element={<V2Landing />} />
+                    <Route path="plan" element={<V2Plan />} />
+                    <Route path="plan/:executionId" element={<V2Execution />} />
+                    <Route path="templates" element={<TemplateGallery />} />
+                    <Route path="template/:shortCode" element={<TemplateDetail />} />
+                </Route>
+                
+                {/* Redirect unknown routes to V1 */}
+                <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+        </BrowserRouter>
     )
 }
 

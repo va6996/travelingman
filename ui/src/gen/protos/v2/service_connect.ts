@@ -3,7 +3,7 @@
 /* eslint-disable */
 // @ts-nocheck
 
-import { AcquireLockRequest, AcquireLockResponse, CompareVersionsRequest, CompareVersionsResponse, GetDiffRequest, GetDiffResponse, GetLocksRequest, GetLocksResponse, GetVersionHistoryRequest, GetVersionHistoryResponse, MarkAsSeenRequest, MarkAsSeenResponse, PlanRequest, PlanResponse, ReleaseLockRequest, ReleaseLockResponse, ResumeRequest, ResumeResponse, RevertToVersionRequest, RevertToVersionResponse } from "./service_pb.js";
+import { AcquireLockRequest, AcquireLockResponse, CompareScenariosRequest, CompareScenariosResponse, CompareVersionsRequest, CompareVersionsResponse, GetDiffRequest, GetDiffResponse, GetLocksRequest, GetLocksResponse, GetScenariosRequest, GetScenariosResponse, GetVersionHistoryRequest, GetVersionHistoryResponse, MarkAsSeenRequest, MarkAsSeenResponse, PlanRequest, PlanResponse, PromoteScenarioRequest, PromoteScenarioResponse, ReleaseLockRequest, ReleaseLockResponse, ResumeRequest, ResumeResponse, ResumeWithScenarioRequest, ResumeWithScenarioResponse, RevertToVersionRequest, RevertToVersionResponse } from "./service_pb.js";
 import { MethodKind } from "@bufbuild/protobuf";
 
 /**
@@ -17,6 +17,17 @@ export const TravelServiceV2 = {
      */
     plan: {
       name: "Plan",
+      I: PlanRequest,
+      O: PlanResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * Mock endpoint for testing
+     *
+     * @generated from rpc travelingman.v2.TravelServiceV2.PlanMock
+     */
+    planMock: {
+      name: "PlanMock",
       I: PlanRequest,
       O: PlanResponse,
       kind: MethodKind.Unary,
@@ -100,6 +111,44 @@ export const TravelServiceV2 = {
       name: "GetLocks",
       I: GetLocksRequest,
       O: GetLocksResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * Scenario Management
+     *
+     * @generated from rpc travelingman.v2.TravelServiceV2.GetScenarios
+     */
+    getScenarios: {
+      name: "GetScenarios",
+      I: GetScenariosRequest,
+      O: GetScenariosResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * @generated from rpc travelingman.v2.TravelServiceV2.PromoteScenario
+     */
+    promoteScenario: {
+      name: "PromoteScenario",
+      I: PromoteScenarioRequest,
+      O: PromoteScenarioResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * @generated from rpc travelingman.v2.TravelServiceV2.CompareScenarios
+     */
+    compareScenarios: {
+      name: "CompareScenarios",
+      I: CompareScenariosRequest,
+      O: CompareScenariosResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * @generated from rpc travelingman.v2.TravelServiceV2.ResumeWithScenario
+     */
+    resumeWithScenario: {
+      name: "ResumeWithScenario",
+      I: ResumeWithScenarioRequest,
+      O: ResumeWithScenarioResponse,
       kind: MethodKind.Unary,
     },
   }

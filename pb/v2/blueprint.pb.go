@@ -1125,9 +1125,17 @@ type ExecutionContext struct {
 	UserSelections map[string]string `protobuf:"bytes,8,rep,name=user_selections,json=userSelections,proto3" json:"user_selections,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Block execution history for memoization (Section 6.6)
 	// Key: block_id, Value: previous execution record
-	BlockHistory  map[string]*BlockExecutionRecord `protobuf:"bytes,9,rep,name=block_history,json=blockHistory,proto3" json:"block_history,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	BlockHistory map[string]*BlockExecutionRecord `protobuf:"bytes,9,rep,name=block_history,json=blockHistory,proto3" json:"block_history,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Multi-scenario support (Section 10): Tracks parallel execution branches
+	// List of all active scenario IDs (e.g., "primary", "scenario_A", "scenario_B")
+	ActiveScenarios []string `protobuf:"bytes,10,rep,name=active_scenarios,json=activeScenarios,proto3" json:"active_scenarios,omitempty"`
+	// The current scenario being executed
+	CurrentScenario string `protobuf:"bytes,11,opt,name=current_scenario,json=currentScenario,proto3" json:"current_scenario,omitempty"`
+	// Scenario metadata: tracks which blocks triggered scenario explosions
+	// Key: scenario_id, Value: block_id that created this scenario
+	ScenarioSourceBlocks map[string]string `protobuf:"bytes,12,rep,name=scenario_source_blocks,json=scenarioSourceBlocks,proto3" json:"scenario_source_blocks,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *ExecutionContext) Reset() {
@@ -1223,6 +1231,27 @@ func (x *ExecutionContext) GetBlockHistory() map[string]*BlockExecutionRecord {
 	return nil
 }
 
+func (x *ExecutionContext) GetActiveScenarios() []string {
+	if x != nil {
+		return x.ActiveScenarios
+	}
+	return nil
+}
+
+func (x *ExecutionContext) GetCurrentScenario() string {
+	if x != nil {
+		return x.CurrentScenario
+	}
+	return ""
+}
+
+func (x *ExecutionContext) GetScenarioSourceBlocks() map[string]string {
+	if x != nil {
+		return x.ScenarioSourceBlocks
+	}
+	return nil
+}
+
 var File_protos_v2_blueprint_proto protoreflect.FileDescriptor
 
 const file_protos_v2_blueprint_proto_rawDesc = "" +
@@ -1312,7 +1341,7 @@ const file_protos_v2_blueprint_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\v2\x1e.travelingman.v2.VariableValueR\x05value:\x028\x01\x1a@\n" +
 	"\x12ChangedFieldsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x80\x06\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x92\b\n" +
 	"\x10ExecutionContext\x12!\n" +
 	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\x12!\n" +
 	"\fblueprint_id\x18\x02 \x01(\tR\vblueprintId\x12N\n" +
@@ -1322,7 +1351,11 @@ const file_protos_v2_blueprint_proto_rawDesc = "" +
 	"\fpause_reason\x18\x06 \x01(\tR\vpauseReason\x12)\n" +
 	"\x10authorized_users\x18\a \x03(\tR\x0fauthorizedUsers\x12^\n" +
 	"\x0fuser_selections\x18\b \x03(\v25.travelingman.v2.ExecutionContext.UserSelectionsEntryR\x0euserSelections\x12X\n" +
-	"\rblock_history\x18\t \x03(\v23.travelingman.v2.ExecutionContext.BlockHistoryEntryR\fblockHistory\x1a\\\n" +
+	"\rblock_history\x18\t \x03(\v23.travelingman.v2.ExecutionContext.BlockHistoryEntryR\fblockHistory\x12)\n" +
+	"\x10active_scenarios\x18\n" +
+	" \x03(\tR\x0factiveScenarios\x12)\n" +
+	"\x10current_scenario\x18\v \x01(\tR\x0fcurrentScenario\x12q\n" +
+	"\x16scenario_source_blocks\x18\f \x03(\v2;.travelingman.v2.ExecutionContext.ScenarioSourceBlocksEntryR\x14scenarioSourceBlocks\x1a\\\n" +
 	"\x0eVariablesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x124\n" +
 	"\x05value\x18\x02 \x01(\v2\x1e.travelingman.v2.VariableValueR\x05value:\x028\x01\x1aA\n" +
@@ -1331,7 +1364,10 @@ const file_protos_v2_blueprint_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1af\n" +
 	"\x11BlockHistoryEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12;\n" +
-	"\x05value\x18\x02 \x01(\v2%.travelingman.v2.BlockExecutionRecordR\x05value:\x028\x01*\x94\x02\n" +
+	"\x05value\x18\x02 \x01(\v2%.travelingman.v2.BlockExecutionRecordR\x05value:\x028\x01\x1aG\n" +
+	"\x19ScenarioSourceBlocksEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01*\x94\x02\n" +
 	"\fVariableType\x12\x18\n" +
 	"\x14VAR_TYPE_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fVAR_TYPE_STRING\x10\x01\x12\x10\n" +
@@ -1369,7 +1405,7 @@ func file_protos_v2_blueprint_proto_rawDescGZIP() []byte {
 }
 
 var file_protos_v2_blueprint_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_protos_v2_blueprint_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_protos_v2_blueprint_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_protos_v2_blueprint_proto_goTypes = []any{
 	(VariableType)(0),             // 0: travelingman.v2.VariableType
 	(BlockType)(0),                // 1: travelingman.v2.BlockType
@@ -1394,30 +1430,31 @@ var file_protos_v2_blueprint_proto_goTypes = []any{
 	nil,                           // 20: travelingman.v2.ExecutionContext.VariablesEntry
 	nil,                           // 21: travelingman.v2.ExecutionContext.UserSelectionsEntry
 	nil,                           // 22: travelingman.v2.ExecutionContext.BlockHistoryEntry
-	(*timestamppb.Timestamp)(nil), // 23: google.protobuf.Timestamp
-	(*pb.Location)(nil),           // 24: travelingman.Location
-	(*structpb.ListValue)(nil),    // 25: google.protobuf.ListValue
-	(*structpb.Struct)(nil),       // 26: google.protobuf.Struct
-	(*pb.Flight)(nil),             // 27: travelingman.Flight
-	(*pb.Accommodation)(nil),      // 28: travelingman.Accommodation
-	(*pb.Transport)(nil),          // 29: travelingman.Transport
+	nil,                           // 23: travelingman.v2.ExecutionContext.ScenarioSourceBlocksEntry
+	(*timestamppb.Timestamp)(nil), // 24: google.protobuf.Timestamp
+	(*pb.Location)(nil),           // 25: travelingman.Location
+	(*structpb.ListValue)(nil),    // 26: google.protobuf.ListValue
+	(*structpb.Struct)(nil),       // 27: google.protobuf.Struct
+	(*pb.Flight)(nil),             // 28: travelingman.Flight
+	(*pb.Accommodation)(nil),      // 29: travelingman.Accommodation
+	(*pb.Transport)(nil),          // 30: travelingman.Transport
 }
 var file_protos_v2_blueprint_proto_depIdxs = []int32{
 	0,  // 0: travelingman.v2.VariableDefinition.type:type_name -> travelingman.v2.VariableType
 	0,  // 1: travelingman.v2.VariableValue.type:type_name -> travelingman.v2.VariableType
-	23, // 2: travelingman.v2.VariableValue.datetime_val:type_name -> google.protobuf.Timestamp
-	24, // 3: travelingman.v2.VariableValue.location_val:type_name -> travelingman.Location
-	25, // 4: travelingman.v2.VariableValue.list_val:type_name -> google.protobuf.ListValue
-	26, // 5: travelingman.v2.VariableValue.object_val:type_name -> google.protobuf.Struct
-	27, // 6: travelingman.v2.VariableValue.flight_val:type_name -> travelingman.Flight
-	28, // 7: travelingman.v2.VariableValue.accommodation_val:type_name -> travelingman.Accommodation
+	24, // 2: travelingman.v2.VariableValue.datetime_val:type_name -> google.protobuf.Timestamp
+	25, // 3: travelingman.v2.VariableValue.location_val:type_name -> travelingman.Location
+	26, // 4: travelingman.v2.VariableValue.list_val:type_name -> google.protobuf.ListValue
+	27, // 5: travelingman.v2.VariableValue.object_val:type_name -> google.protobuf.Struct
+	28, // 6: travelingman.v2.VariableValue.flight_val:type_name -> travelingman.Flight
+	29, // 7: travelingman.v2.VariableValue.accommodation_val:type_name -> travelingman.Accommodation
 	4,  // 8: travelingman.v2.VariableValue.flight_list_val:type_name -> travelingman.v2.FlightList
 	5,  // 9: travelingman.v2.VariableValue.accommodation_list_val:type_name -> travelingman.v2.AccommodationList
-	29, // 10: travelingman.v2.VariableValue.transport_val:type_name -> travelingman.Transport
+	30, // 10: travelingman.v2.VariableValue.transport_val:type_name -> travelingman.Transport
 	6,  // 11: travelingman.v2.VariableValue.transport_list_val:type_name -> travelingman.v2.TransportList
-	27, // 12: travelingman.v2.FlightList.values:type_name -> travelingman.Flight
-	28, // 13: travelingman.v2.AccommodationList.values:type_name -> travelingman.Accommodation
-	29, // 14: travelingman.v2.TransportList.values:type_name -> travelingman.Transport
+	28, // 12: travelingman.v2.FlightList.values:type_name -> travelingman.Flight
+	29, // 13: travelingman.v2.AccommodationList.values:type_name -> travelingman.Accommodation
+	30, // 14: travelingman.v2.TransportList.values:type_name -> travelingman.Transport
 	9,  // 15: travelingman.v2.Expression.args:type_name -> travelingman.v2.Argument
 	7,  // 16: travelingman.v2.Argument.reference:type_name -> travelingman.v2.Reference
 	8,  // 17: travelingman.v2.Argument.expression:type_name -> travelingman.v2.Expression
@@ -1432,17 +1469,18 @@ var file_protos_v2_blueprint_proto_depIdxs = []int32{
 	20, // 26: travelingman.v2.ExecutionContext.variables:type_name -> travelingman.v2.ExecutionContext.VariablesEntry
 	21, // 27: travelingman.v2.ExecutionContext.user_selections:type_name -> travelingman.v2.ExecutionContext.UserSelectionsEntry
 	22, // 28: travelingman.v2.ExecutionContext.block_history:type_name -> travelingman.v2.ExecutionContext.BlockHistoryEntry
-	9,  // 29: travelingman.v2.Block.InputsEntry.value:type_name -> travelingman.v2.Argument
-	2,  // 30: travelingman.v2.Block.OutputsEntry.value:type_name -> travelingman.v2.VariableDefinition
-	3,  // 31: travelingman.v2.Blueprint.GlobalInputsEntry.value:type_name -> travelingman.v2.VariableValue
-	3,  // 32: travelingman.v2.BlockExecutionRecord.OutputsEntry.value:type_name -> travelingman.v2.VariableValue
-	3,  // 33: travelingman.v2.ExecutionContext.VariablesEntry.value:type_name -> travelingman.v2.VariableValue
-	12, // 34: travelingman.v2.ExecutionContext.BlockHistoryEntry.value:type_name -> travelingman.v2.BlockExecutionRecord
-	35, // [35:35] is the sub-list for method output_type
-	35, // [35:35] is the sub-list for method input_type
-	35, // [35:35] is the sub-list for extension type_name
-	35, // [35:35] is the sub-list for extension extendee
-	0,  // [0:35] is the sub-list for field type_name
+	23, // 29: travelingman.v2.ExecutionContext.scenario_source_blocks:type_name -> travelingman.v2.ExecutionContext.ScenarioSourceBlocksEntry
+	9,  // 30: travelingman.v2.Block.InputsEntry.value:type_name -> travelingman.v2.Argument
+	2,  // 31: travelingman.v2.Block.OutputsEntry.value:type_name -> travelingman.v2.VariableDefinition
+	3,  // 32: travelingman.v2.Blueprint.GlobalInputsEntry.value:type_name -> travelingman.v2.VariableValue
+	3,  // 33: travelingman.v2.BlockExecutionRecord.OutputsEntry.value:type_name -> travelingman.v2.VariableValue
+	3,  // 34: travelingman.v2.ExecutionContext.VariablesEntry.value:type_name -> travelingman.v2.VariableValue
+	12, // 35: travelingman.v2.ExecutionContext.BlockHistoryEntry.value:type_name -> travelingman.v2.BlockExecutionRecord
+	36, // [36:36] is the sub-list for method output_type
+	36, // [36:36] is the sub-list for method input_type
+	36, // [36:36] is the sub-list for extension type_name
+	36, // [36:36] is the sub-list for extension extendee
+	0,  // [0:36] is the sub-list for field type_name
 }
 
 func init() { file_protos_v2_blueprint_proto_init() }
@@ -1477,7 +1515,7 @@ func file_protos_v2_blueprint_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_protos_v2_blueprint_proto_rawDesc), len(file_protos_v2_blueprint_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   21,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

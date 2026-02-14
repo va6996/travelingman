@@ -45,7 +45,14 @@ func (st *SymbolTable) Get(name string) (*pb_v2.VariableValue, error) {
 }
 
 // ResolveReference resolves a dot-notation reference (e.g. "block1.output" or "block1.output.property.nested")
+// Also handles "globalInputs.origin" references by stripping the prefix and looking up the variable directly
 func (st *SymbolTable) ResolveReference(ref string) (*pb_v2.VariableValue, error) {
+	// 0. Handle "globalInputs." prefix - strip it and look up the variable directly
+	if strings.HasPrefix(ref, "globalInputs.") {
+		varName := strings.TrimPrefix(ref, "globalInputs.")
+		return st.Get(varName)
+	}
+
 	// 1. Try exact match first (for flattened keys like "block_id.output_name")
 	if val, err := st.Get(ref); err == nil {
 		return val, nil

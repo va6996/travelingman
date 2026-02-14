@@ -2,11 +2,11 @@ package core
 
 import (
 	"context"
-	"encoding/json"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/va6996/travelingman/pb"
+	"google.golang.org/protobuf/encoding/protojson"
 )
 
 func TestValidateItinerary_MissingNodes(t *testing.T) {
@@ -14,40 +14,50 @@ func TestValidateItinerary_MissingNodes(t *testing.T) {
 
 	// Test JSON with missing start_loc node
 	jsonData := `{
-  "start_time": {
-    "seconds": 1771002000
-  },
-  "end_time": {
-    "seconds": 1771254000
-  },
+  "startTime": "2026-02-15T10:00:00Z",
+  "endTime": "2026-02-18T10:00:00Z",
   "title": "Long Weekend in Paris",
   "description": "A romantic long weekend trip to Paris for two.",
   "graph": {
     "nodes": [
       {
         "id": "node_1",
-        "location": "PAR"
+        "location": {"iataCodes": ["PAR"]}
       }
     ],
     "edges": [
       {
-        "from_id": "start_loc",
-        "to_id": "node_1",
-        "duration_seconds": 39600
+        "fromId": "start_loc",
+        "toId": "node_1",
+        "durationSeconds": "39600",
+        "transport": {
+          "type": "TRANSPORT_TYPE_FLIGHT",
+          "travelerCount": 2,
+          "originLocation": {"iataCodes": ["SFO"]},
+          "destinationLocation": {"iataCodes": ["PAR"]},
+          "flight": {"departureTime": "2026-02-15T10:00:00Z"}
+        }
       },
       {
-        "from_id": "node_1",
-        "to_id": "start_loc",
-        "duration_seconds": 46800
+        "fromId": "node_1",
+        "toId": "start_loc",
+        "durationSeconds": "46800",
+        "transport": {
+          "type": "TRANSPORT_TYPE_FLIGHT",
+          "travelerCount": 2,
+          "originLocation": {"iataCodes": ["PAR"]},
+          "destinationLocation": {"iataCodes": ["SFO"]},
+          "flight": {"departureTime": "2026-02-18T08:00:00Z"}
+        }
       }
     ]
   },
   "travelers": 2,
-  "journey_type": 2
+  "journeyType": "JOURNEY_TYPE_RETURN"
 }`
 
 	var itinerary pb.Itinerary
-	err := json.Unmarshal([]byte(jsonData), &itinerary)
+	err := protojson.Unmarshal([]byte(jsonData), &itinerary)
 	assert.NoError(t, err)
 
 	// This should fail validation due to missing start_loc node
@@ -62,44 +72,54 @@ func TestValidateItinerary_ValidGraph(t *testing.T) {
 
 	// Test JSON with all nodes properly defined
 	jsonData := `{
-  "start_time": {
-    "seconds": 1771002000
-  },
-  "end_time": {
-    "seconds": 1771254000
-  },
+  "startTime": "2026-02-15T10:00:00Z",
+  "endTime": "2026-02-18T10:00:00Z",
   "title": "Long Weekend in Paris",
   "description": "A romantic long weekend trip to Paris for two.",
   "graph": {
     "nodes": [
       {
         "id": "start_loc",
-        "location": "SFO"
+        "location": {"iataCodes": ["SFO"]}
       },
       {
         "id": "node_1",
-        "location": "PAR"
+        "location": {"iataCodes": ["PAR"]}
       }
     ],
     "edges": [
       {
-        "from_id": "start_loc",
-        "to_id": "node_1",
-        "duration_seconds": 39600
+        "fromId": "start_loc",
+        "toId": "node_1",
+        "durationSeconds": "39600",
+        "transport": {
+          "type": "TRANSPORT_TYPE_FLIGHT",
+          "travelerCount": 2,
+          "originLocation": {"iataCodes": ["SFO"]},
+          "destinationLocation": {"iataCodes": ["PAR"]},
+          "flight": {"departureTime": "2026-02-15T10:00:00Z"}
+        }
       },
       {
-        "from_id": "node_1",
-        "to_id": "start_loc",
-        "duration_seconds": 46800
+        "fromId": "node_1",
+        "toId": "start_loc",
+        "durationSeconds": "46800",
+        "transport": {
+          "type": "TRANSPORT_TYPE_FLIGHT",
+          "travelerCount": 2,
+          "originLocation": {"iataCodes": ["PAR"]},
+          "destinationLocation": {"iataCodes": ["SFO"]},
+          "flight": {"departureTime": "2026-02-18T08:00:00Z"}
+        }
       }
     ]
   },
   "travelers": 2,
-  "journey_type": 2
+  "journeyType": "JOURNEY_TYPE_RETURN"
 }`
 
 	var itinerary pb.Itinerary
-	err := json.Unmarshal([]byte(jsonData), &itinerary)
+	err := protojson.Unmarshal([]byte(jsonData), &itinerary)
 	assert.NoError(t, err)
 
 	// This should pass validation

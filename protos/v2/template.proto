@@ -1,0 +1,119 @@
+syntax = "proto3";
+
+package travelingman.v2;
+
+option go_package = "github.com/va6996/travelingman/pb/v2";
+
+import "protos/v2/blueprint.proto";
+
+// TemplateInfo contains metadata about a blueprint template
+message TemplateInfo {
+    string template_id = 1;
+    string name = 2;
+    string description = 3;
+    string author_id = 4;
+    int32 usage_count = 5;
+    map<string, string> default_global_inputs = 6;
+    repeated string tags = 7;
+    string created_at = 8;
+    string updated_at = 9;
+    bool is_public = 10;
+}
+
+// CreateTemplateRequest exports an execution as a reusable template
+message CreateTemplateRequest {
+    string execution_id = 1;
+    string name = 2;
+    string description = 3;
+    map<string, string> default_global_inputs = 4;
+    bool is_public = 5;
+    repeated string tags = 6;
+}
+
+message CreateTemplateResponse {
+    string template_id = 1;
+    string short_url = 2;
+}
+
+// ListTemplatesRequest for browsing templates
+message ListTemplatesRequest {
+    string author_id = 1;     // Optional: filter by author
+    string tag = 2;           // Optional: filter by tag
+    string search_query = 3;  // Optional: search in name/description
+    int32 limit = 4;
+    int32 offset = 5;
+}
+
+message ListTemplatesResponse {
+    repeated TemplateInfo templates = 1;
+    int32 total_count = 2;
+}
+
+// GetTemplateRequest for viewing a specific template
+message GetTemplateRequest {
+    string template_id = 1;
+}
+
+message GetTemplateResponse {
+    TemplateInfo template = 1;
+    Blueprint blueprint = 2;  // Full blueprint for preview
+}
+
+// ExtractParametersRequest for AI mode
+message ExtractParametersRequest {
+    string template_id = 1;
+    string natural_language_query = 2;
+}
+
+message ExtractParametersResponse {
+    map<string, string> extracted_parameters = 1;
+    bool confidence_high = 2;
+    repeated string missing_parameters = 3;
+    string explanation = 4;  // AI explanation of what was extracted
+}
+
+// ExecuteTemplateRequest for running a template
+message ExecuteTemplateRequest {
+    string template_id = 1;
+    map<string, string> global_inputs = 2;
+    string user_id = 3;
+    bool use_ai_mode = 4;
+    string natural_language_query = 5;  // If use_ai_mode is true
+}
+
+message ExecuteTemplateResponse {
+    string execution_id = 1;
+    Blueprint blueprint = 2;
+    ExecutionContext context = 3;
+}
+
+// ShareTemplateRequest for generating shareable links
+message ShareTemplateRequest {
+    string template_id = 1;
+}
+
+message ShareTemplateResponse {
+    string short_code = 1;
+    string full_url = 2;
+}
+
+// Template service for blueprint management
+service TravelTemplateService {
+    // Export execution as reusable template
+    rpc CreateTemplate(CreateTemplateRequest) returns (CreateTemplateResponse);
+    
+    // Browse available templates
+    rpc ListTemplates(ListTemplatesRequest) returns (ListTemplatesResponse);
+    
+    // Get specific template details
+    rpc GetTemplate(GetTemplateRequest) returns (GetTemplateResponse);
+    
+    // Extract parameters from natural language (AI mode)
+    rpc ExtractParameters(ExtractParametersRequest) returns (ExtractParametersResponse);
+    
+    // Execute template with parameters
+    rpc ExecuteTemplate(ExecuteTemplateRequest) returns (ExecuteTemplateResponse);
+    
+    // Generate shareable link
+    rpc ShareTemplate(ShareTemplateRequest) returns (ShareTemplateResponse);
+}

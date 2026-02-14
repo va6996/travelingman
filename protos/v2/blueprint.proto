@@ -183,4 +183,15 @@ message ExecutionContext {
     // Block execution history for memoization (Section 6.6)
     // Key: block_id, Value: previous execution record
     map<string, BlockExecutionRecord> block_history = 9;
+    
+    // Multi-scenario support (Section 10): Tracks parallel execution branches
+    // List of all active scenario IDs (e.g., "primary", "scenario_A", "scenario_B")
+    repeated string active_scenarios = 10;
+    
+    // The current scenario being executed
+    string current_scenario = 11;
+    
+    // Scenario metadata: tracks which blocks triggered scenario explosions
+    // Key: scenario_id, Value: block_id that created this scenario
+    map<string, string> scenario_source_blocks = 12;
 }

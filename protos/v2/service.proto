@@ -150,8 +150,77 @@ message GetLocksResponse {
     repeated BlockLockInfo locks = 1;
 }
 
+// ==================== Scenario Management ====================
+
+// ScenarioInfo contains metadata about a single scenario
+message ScenarioInfo {
+    string scenario_id = 1;
+    string parent_scenario_id = 2;
+    string source_block_id = 3;  // Block that triggered this scenario (explosion point)
+    bool is_primary = 4;
+    
+    // Cost summary for easy comparison
+    double total_cost = 5;
+    string currency = 6;
+    
+    // Key metrics for quick comparison
+    map<string, string> summary = 7;  // e.g., {"departure": "2026-03-15", "return": "2026-03-22", "hotel": "Marriott"}
+}
+
+message GetScenariosRequest {
+    string execution_id = 1;
+}
+
+message GetScenariosResponse {
+    repeated ScenarioInfo scenarios = 1;
+    string active_scenario = 2;  // Currently active scenario ID
+}
+
+message PromoteScenarioRequest {
+    string execution_id = 1;
+    string scenario_id = 2;
+}
+
+message PromoteScenarioResponse {
+    Blueprint blueprint = 1;
+    ExecutionContext context = 2;
+    string new_version_id = 3;  // Version created by this promotion
+}
+
+message CompareScenariosRequest {
+    string execution_id = 1;
+    repeated string scenario_ids = 2;  // List of scenario IDs to compare
+}
+
+message ScenarioComparison {
+    string scenario_id = 1;
+    map<string, VariableValue> variables = 2;  // All variables in this scenario
+    double total_cost = 3;
+    string currency = 4;
+}
+
+message CompareScenariosResponse {
+    repeated ScenarioComparison scenarios = 1;
+    repeated string differing_fields = 2;  // Fields that differ between scenarios
+}
+
+// ResumeWithScenario allows resuming execution in a specific scenario
+message ResumeWithScenarioRequest {
+    string execution_id = 1;
+    string scenario_id = 2;  // Which scenario to resume
+    string block_id = 3;
+    map<string, VariableValue> inputs = 4;
+    string user_id = 5;
+}
+
+message ResumeWithScenarioResponse {
+    Blueprint blueprint = 1;
+    ExecutionContext context = 2;
+}
+
 service TravelServiceV2 {
     rpc Plan(PlanRequest) returns (PlanResponse);
+    rpc PlanMock(PlanRequest) returns (PlanResponse);  // Mock endpoint for testing
     rpc Resume(ResumeRequest) returns (ResumeResponse);
     rpc GetVersionHistory(GetVersionHistoryRequest) returns (GetVersionHistoryResponse);
     rpc RevertToVersion(RevertToVersionRequest) returns (RevertToVersionResponse);
@@ -161,4 +230,10 @@ service TravelServiceV2 {
     rpc AcquireLock(AcquireLockRequest) returns (AcquireLockResponse);
     rpc ReleaseLock(ReleaseLockRequest) returns (ReleaseLockResponse);
     rpc GetLocks(GetLocksRequest) returns (GetLocksResponse);
+
+    // Scenario Management
+    rpc GetScenarios(GetScenariosRequest) returns (GetScenariosResponse);
+    rpc PromoteScenario(PromoteScenarioRequest) returns (PromoteScenarioResponse);
+    rpc CompareScenarios(CompareScenariosRequest) returns (CompareScenariosResponse);
+    rpc ResumeWithScenario(ResumeWithScenarioRequest) returns (ResumeWithScenarioResponse);
 }

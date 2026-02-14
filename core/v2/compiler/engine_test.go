@@ -467,3 +467,111 @@ func TestSymbolTableWrapUnwrap_MoreTypes(t *testing.T) {
 	assert.NoError(t, err)
 	assert.IsType(t, &pb_v2.FlightList{}, unwrapped)
 }
+
+// TestEngine_ExecuteWithScenarios tests the scenario-aware execution
+func TestEngine_ExecuteWithScenarios(t *testing.T) {
+	ctx := context.Background()
+	engine := NewEngine()
+
+	// Register mock executors
+	engine.RegisterExecutor(pb_v2.BlockType_BLOCK_TYPE_START, &MockExecutor{
+		OutputValue: map[string]*pb_v2.VariableValue{
+			"origin": {
+				Type:  pb_v2.VariableType_VAR_TYPE_STRING,
+				Value: &pb_v2.VariableValue_StringVal{StringVal: "NYC"},
+			},
+		},
+		NextBlock: "block_search",
+	})
+
+	engine.RegisterExecutor(pb_v2.BlockType_BLOCK_TYPE_SEARCH_FLIGHT, &MockExecutor{
+		OutputValue: map[string]*pb_v2.VariableValue{
+			"options": {
+				Type: pb_v2.VariableType_VAR_TYPE_LIST,
+				Value: &pb_v2.VariableValue_ListVal{
+					ListVal: &structpb.ListValue{},
+				},
+			},
+		},
+		NextBlock: "block_return",
+	})
+
+	engine.RegisterExecutor(pb_v2.BlockType_BLOCK_TYPE_RETURN, &MockExecutor{
+		OutputValue: map[string]*pb_v2.VariableValue{},
+		NextBlock:   "",
+	})
+
+	blueprint := &pb_v2.Blueprint{
+		Id:   "test_bp",
+		Name: "Test Blueprint with Scenarios",
+		Blocks: []*pb_v2.Block{
+			{
+				Id:   "block_start",
+				Type: pb_v2.BlockType_BLOCK_TYPE_START,
+				Name: "Start",
+				Next: map[string]string{"next": "block_search"},
+			},
+			{
+				Id:   "block_search",
+				Type: pb_v2.BlockType_BLOCK_TYPE_SEARCH_FLIGHT,
+				Name: "Search Flights",
+				Next: map[string]string{"next": "block_return"},
+			},
+			{
+				Id:   "block_return",
+				Type: pb_v2.BlockType_BLOCK_TYPE_RETURN,
+				Name: "Return",
+				Next: map[string]string{},
+			},
+		},
+		StartBlockId: "block_start",
+	}
+
+	execCtx, err := engine.ExecuteWithScenarios(ctx, blueprint, nil)
+	assert.NoError(t, err)
+	assert.NotNil(t, execCtx)
+	assert.False(t, execCtx.IsPaused)
+
+	// Should have primary scenario
+	assert.Contains(t, execCtx.ActiveScenarios, string(PrimaryScenario))
+
+	// Variables should be populated
+	assert.NotEmpty(t, execCtx.Variables)
+}
+
+// TestScenarioSymbolTable_Integration tests the ScenarioSymbolTable with the Engine
+func TestScenarioSymbolTable_Integration(t *testing.T) {
+	sst := NewScenarioSymbolTable()
+
+	// Set global inputs
+	sst.SetGlobal("origin", &pb_v2.VariableValue{
+		Type:  pb_v2.VariableType_VAR_TYPE_STRING,
+		Value: &pb_v2.VariableValue_StringVal{StringVal: "NYC"},
+	})
+	sst.SetGlobal("destination", &pb_v2.VariableValue{
+		Type:  pb_v2.VariableType_VAR_TYPE_STRING,
+		Value: &pb_v2.VariableValue_StringVal{StringVal: "LAX"},
+	})
+
+	// Execute in primary scenario
+	sst.SetActiveScenario(PrimaryScenario)
+	sst.Set("block_search.options", &pb_v2.VariableValue{
+		Type: pb_v2.VariableType_VAR_TYPE_LIST,
+	})
+
+	// Convert to regular symbol table for executor compatibility
+	st := sst.ToSymbolTable()
+
+	// Should have all variables
+	val, err := st.Get("origin")
+	assert.NoError(t, err)
+	assert.Equal(t, "NYC", val.GetStringVal())
+
+	val, err = st.Get("destination")
+	assert.NoError(t, err)
+	assert.Equal(t, "LAX", val.GetStringVal())
+
+	val, err = st.Get("block_search.options")
+	assert.NoError(t, err)
+	assert.NotNil(t, val)
+}

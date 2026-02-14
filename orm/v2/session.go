@@ -2,8 +2,6 @@ package v2
 
 import (
 	"time"
-
-	"gorm.io/gorm"
 )
 
 // Session represents an active V2 planning session
@@ -19,4 +17,18 @@ type Session struct {
 // TableName overrides the table name
 func (Session) TableName() string {
 	return "v2_sessions"
+}
+
+// SessionUser represents a user associated with a planning session (multi-user collaboration)
+type SessionUser struct {
+	ID          uint      `gorm:"primaryKey;autoIncrement"`
+	ExecutionID string    `gorm:"index"`
+	UserID      string    `gorm:"index"`
+	Role        string    `gorm:"default:'participant'"` // owner, participant
+	JoinedAt    time.Time `gorm:"autoCreateTime"`
+}
+
+// TableName overrides the table name
+func (SessionUser) TableName() string {
+	return "v2_session_users"
 }

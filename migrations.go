@@ -257,6 +257,23 @@ func RunMigrations(db *sql.DB) error {
 			FOREIGN KEY(user_id) REFERENCES users(id)
 		);`,
 		`CREATE INDEX IF NOT EXISTS idx_execution_block ON block_locks(execution_id, block_id);`,
+		// V2 Blueprint Templates Table
+		`CREATE TABLE IF NOT EXISTS blueprint_templates (
+			"template_id" TEXT PRIMARY KEY,
+			"name" TEXT NOT NULL,
+			"description" TEXT,
+			"author_id" TEXT,
+			"is_public" BOOLEAN DEFAULT 1,
+			"usage_count" INTEGER DEFAULT 0,
+			"blueprint_blob" BLOB NOT NULL,
+			"default_global_inputs" TEXT,
+			"tags" TEXT,
+			"created_at" DATETIME DEFAULT CURRENT_TIMESTAMP,
+			"updated_at" DATETIME DEFAULT CURRENT_TIMESTAMP
+		);`,
+		`CREATE INDEX IF NOT EXISTS idx_template_public ON blueprint_templates(is_public, usage_count);`,
+		`CREATE INDEX IF NOT EXISTS idx_template_author ON blueprint_templates(author_id);`,
+		`CREATE INDEX IF NOT EXISTS idx_template_tags ON blueprint_templates(tags);`,
 	}
 
 	for _, query := range queries {

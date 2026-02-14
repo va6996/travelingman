@@ -40,7 +40,7 @@ func toLocation(v *pb_v2.VariableValue) (*pb.Location, error) {
 }
 
 // toDate converts a VariableValue to a timestamp.
-// It handles DATE, DATETIME, and STRING types.
+// It handles DATE, DATETIME, STRING, and LIST types.
 func toDate(v *pb_v2.VariableValue) (*timestamppb.Timestamp, error) {
 	if v == nil {
 		return nil, fmt.Errorf("nil value")
@@ -56,12 +56,32 @@ func toDate(v *pb_v2.VariableValue) (*timestamppb.Timestamp, error) {
 	case pb_v2.VariableType_VAR_TYPE_DATETIME:
 		return v.GetDatetimeVal(), nil
 	case pb_v2.VariableType_VAR_TYPE_STRING:
-		// Try to parse string as date
-		t, err := time.Parse("2006-01-02", v.GetStringVal())
-		if err != nil {
-			return nil, fmt.Errorf("invalid date string: %v", err)
+		// Try to parse string as date in various formats
+		dateStr := v.GetStringVal()
+		t, err := time.Parse("2006-01-02", dateStr)
+		if err == nil {
+			return timestamppb.New(t), nil
 		}
+		// Try RFC3339 format
+		t, err = time.Parse(time.RFC3339, dateStr)
+		if err == nil {
+			return timestamppb.New(t), nil
+		}
+		// Try just date portion of RFC3339
+		t, err = time.Parse("2006-01-02T15:04:05Z", dateStr)
+		if err == nil {
+			return timestamppb.New(t), nil
+		}
+		return nil, fmt.Errorf("invalid date string '%s': %v", dateStr, err)
+	case pb_v2.VariableType_VAR_TYPE_INT:
+		// Parse int as Unix timestamp (seconds since epoch)
+		numVal := v.GetIntVal()
+		t := time.Unix(numVal, 0)
 		return timestamppb.New(t), nil
+	case pb_v2.VariableType_VAR_TYPE_LIST:
+		// List type - this is malformed from the LLM
+		// Return nil to indicate the date should be skipped or handled differently
+		return nil, nil
 	default:
 		return nil, fmt.Errorf("cannot convert type %v to date", v.Type)
 	}
@@ -98,6 +118,12 @@ func (e *AmadeusFlightExecutor) Execute(ctx context.Context, block *pb_v2.Block,
 	departureTime, err := toDate(dateVal)
 	if err != nil {
 		return nil, "", fmt.Errorf("invalid 'date': %w", err)
+	}
+
+	// Validate date is not too far in the future (Amadeus limit: ~330 days)
+	maxFutureDate := time.Now().AddDate(0, 0, 330)
+	if departureTime.AsTime().After(maxFutureDate) {
+		return nil, "", fmt.Errorf("date %s is too far in the future (max: 330 days from today). Please use dates within the next 11 months", departureTime.AsTime().Format("2006-01-02"))
 	}
 
 	// 2. Extract Optional Inputs with Defaults
@@ -204,6 +230,12 @@ func (e *AmadeusHotelExecutor) Execute(ctx context.Context, block *pb_v2.Block, 
 	checkIn, err := toDate(checkInVal)
 	if err != nil {
 		return nil, "", fmt.Errorf("invalid 'check_in': %w", err)
+	}
+
+	// Validate check_in date is not too far in the future
+	maxFutureDate := time.Now().AddDate(0, 0, 330)
+	if checkIn.AsTime().After(maxFutureDate) {
+		return nil, "", fmt.Errorf("check_in date %s is too far in the future (max: 330 days from today). Please use dates within the next 11 months", checkIn.AsTime().Format("2006-01-02"))
 	}
 
 	checkOutVal, ok := inputs["check_out"]

@@ -254,8 +254,12 @@ func (c *Client) SearchFlights(ctx context.Context, transport *pb.Transport) ([]
 		endpoint += fmt.Sprintf("&returnDate=%s", returnDate)
 	}
 
-	// INVARIANT: Currency is always set by ValidateItinerary
-	endpoint += fmt.Sprintf("&currencyCode=%s", transport.Cost.Currency)
+	// Add currency code if available
+	if transport.Cost != nil && transport.Cost.Currency != "" {
+		endpoint += fmt.Sprintf("&currencyCode=%s", transport.Cost.Currency)
+	} else {
+		endpoint += "&currencyCode=USD" // Default to USD
+	}
 
 	// Handle Preferences
 	if transport.FlightPreferences != nil {

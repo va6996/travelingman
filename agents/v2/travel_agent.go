@@ -20,11 +20,13 @@ type TravelAgentV2 struct {
 func NewTravelAgentV2(planner *BlueprintPlanner, amadeusClient *amadeus.Client) *TravelAgentV2 {
 	// Initialize Engine with executors
 	engine := compiler.NewEngine()
+	engine.RegisterExecutor(pb.BlockType_BLOCK_TYPE_START, &executors.StartExecutor{})
 	engine.RegisterExecutor(pb.BlockType_BLOCK_TYPE_SEARCH_FLIGHT, &executors.AmadeusFlightExecutor{Client: amadeusClient})
 	engine.RegisterExecutor(pb.BlockType_BLOCK_TYPE_SEARCH_HOTEL, &executors.AmadeusHotelExecutor{Client: amadeusClient})
 	engine.RegisterExecutor(pb.BlockType_BLOCK_TYPE_SELECT, &executors.SelectExecutor{})
 	engine.RegisterExecutor(pb.BlockType_BLOCK_TYPE_CALCULATE, &executors.CalculateExecutor{})
 	engine.RegisterExecutor(pb.BlockType_BLOCK_TYPE_FILTER, &executors.FilterExecutor{})
+	engine.RegisterExecutor(pb.BlockType_BLOCK_TYPE_RETURN, &executors.ReturnExecutor{})
 
 	return &TravelAgentV2{
 		planner: planner,
@@ -42,8 +44,8 @@ func (ta *TravelAgentV2) PlanNewTrip(ctx context.Context, query string) (*pb.Exe
 		return nil, nil, fmt.Errorf("failed to generate blueprint: %w", err)
 	}
 
-	// 2. Initial Execution
-	execCtx, err := ta.engine.Execute(ctx, blueprint, nil)
+	// 2. Initial Execution with multi-scenario support
+	execCtx, err := ta.engine.ExecuteWithScenarios(ctx, blueprint, nil)
 	if err != nil {
 		return nil, blueprint, fmt.Errorf("initial execution failed: %w", err)
 	}

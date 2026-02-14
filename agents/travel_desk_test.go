@@ -186,7 +186,11 @@ func TestTravelDesk_CheckAvailability_NoAvailability(t *testing.T) {
 		Graph: &pb.Graph{
 			Nodes: []*pb.Node{
 				{Id: "n1", Location: &pb.Location{IataCodes: []string{"LHR"}}},
-				{Id: "n2", Location: &pb.Location{IataCodes: []string{"JFK"}}, Stay: &pb.Accommodation{CheckIn: timestamppb.Now(), CheckOut: timestamppb.Now()}},
+				{Id: "n2", Location: &pb.Location{IataCodes: []string{"JFK"}}, Stay: &pb.Accommodation{
+					CheckIn:       timestamppb.New(time.Now().Add(24 * time.Hour)),
+					CheckOut:      timestamppb.New(time.Now().Add(48 * time.Hour)),
+					TravelerCount: 1,
+				}},
 			},
 			Edges: []*pb.Edge{{
 				FromId: "n1",

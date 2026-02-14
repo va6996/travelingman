@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>V2 API Test</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .success { color: green; }
+        .error { color: red; }
+        pre { background: #f4f4f4; padding: 10px; overflow: auto; }
+    </style>
+</head>
+<body>
+    <h1>V2 API Test</h1>
+    <button onclick="testAPI()">Test V2 Plan API</button>
+    <div id="results"></div>
+    <pre id="output"></pre>
+
+    <script>
+        async function testAPI() {
+            const output = document.getElementById('output');
+            const results = document.getElementById('results');
+            output.textContent = 'Testing...';
+            
+            try {
+                output.textContent = 'Sending request to http://localhost:8001/travelingman.v2.TravelServiceV2/Plan...';
+                
+                const response = await fetch('http://localhost:8001/travelingman.v2.TravelServiceV2/Plan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        query: 'test trip to NYC'
+                    })
+                });
+                
+                output.textContent = 'Response status: ' + response.status + '\n';
+                
+                const data = await response.json();
+                output.textContent += JSON.stringify(data, null, 2);
+                results.innerHTML = '<p class="success">✅ API is working!</p>';
+                
+            } catch (err) {
+                output.textContent = 'Error: ' + err.message;
+                results.innerHTML = '<p class="error">❌ Failed to connect to API</p>';
+            }
+        }
+    </script>
+</body>
+</html>

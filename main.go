@@ -98,6 +98,9 @@ func main() {
 		log.Fatalf(context.Background(), "Failed to load config: %v", err)
 	}
 
+	// Configure log level from config
+	log.ConfigureLevel(cfg.Log.Level)
+
 	// 1-3. Init App Components using Bootstrap
 	app, err := bootstrap.Setup(context.Background(), cfg)
 	if err != nil {

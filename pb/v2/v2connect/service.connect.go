@@ -35,6 +35,9 @@ const (
 const (
 	// TravelServiceV2PlanProcedure is the fully-qualified name of the TravelServiceV2's Plan RPC.
 	TravelServiceV2PlanProcedure = "/travelingman.v2.TravelServiceV2/Plan"
+	// TravelServiceV2PlanMockProcedure is the fully-qualified name of the TravelServiceV2's PlanMock
+	// RPC.
+	TravelServiceV2PlanMockProcedure = "/travelingman.v2.TravelServiceV2/PlanMock"
 	// TravelServiceV2ResumeProcedure is the fully-qualified name of the TravelServiceV2's Resume RPC.
 	TravelServiceV2ResumeProcedure = "/travelingman.v2.TravelServiceV2/Resume"
 	// TravelServiceV2GetVersionHistoryProcedure is the fully-qualified name of the TravelServiceV2's
@@ -60,11 +63,24 @@ const (
 	// TravelServiceV2GetLocksProcedure is the fully-qualified name of the TravelServiceV2's GetLocks
 	// RPC.
 	TravelServiceV2GetLocksProcedure = "/travelingman.v2.TravelServiceV2/GetLocks"
+	// TravelServiceV2GetScenariosProcedure is the fully-qualified name of the TravelServiceV2's
+	// GetScenarios RPC.
+	TravelServiceV2GetScenariosProcedure = "/travelingman.v2.TravelServiceV2/GetScenarios"
+	// TravelServiceV2PromoteScenarioProcedure is the fully-qualified name of the TravelServiceV2's
+	// PromoteScenario RPC.
+	TravelServiceV2PromoteScenarioProcedure = "/travelingman.v2.TravelServiceV2/PromoteScenario"
+	// TravelServiceV2CompareScenariosProcedure is the fully-qualified name of the TravelServiceV2's
+	// CompareScenarios RPC.
+	TravelServiceV2CompareScenariosProcedure = "/travelingman.v2.TravelServiceV2/CompareScenarios"
+	// TravelServiceV2ResumeWithScenarioProcedure is the fully-qualified name of the TravelServiceV2's
+	// ResumeWithScenario RPC.
+	TravelServiceV2ResumeWithScenarioProcedure = "/travelingman.v2.TravelServiceV2/ResumeWithScenario"
 )
 
 // TravelServiceV2Client is a client for the travelingman.v2.TravelServiceV2 service.
 type TravelServiceV2Client interface {
 	Plan(context.Context, *connect.Request[v2.PlanRequest]) (*connect.Response[v2.PlanResponse], error)
+	PlanMock(context.Context, *connect.Request[v2.PlanRequest]) (*connect.Response[v2.PlanResponse], error)
 	Resume(context.Context, *connect.Request[v2.ResumeRequest]) (*connect.Response[v2.ResumeResponse], error)
 	GetVersionHistory(context.Context, *connect.Request[v2.GetVersionHistoryRequest]) (*connect.Response[v2.GetVersionHistoryResponse], error)
 	RevertToVersion(context.Context, *connect.Request[v2.RevertToVersionRequest]) (*connect.Response[v2.RevertToVersionResponse], error)
@@ -74,6 +90,11 @@ type TravelServiceV2Client interface {
 	AcquireLock(context.Context, *connect.Request[v2.AcquireLockRequest]) (*connect.Response[v2.AcquireLockResponse], error)
 	ReleaseLock(context.Context, *connect.Request[v2.ReleaseLockRequest]) (*connect.Response[v2.ReleaseLockResponse], error)
 	GetLocks(context.Context, *connect.Request[v2.GetLocksRequest]) (*connect.Response[v2.GetLocksResponse], error)
+	// Scenario Management
+	GetScenarios(context.Context, *connect.Request[v2.GetScenariosRequest]) (*connect.Response[v2.GetScenariosResponse], error)
+	PromoteScenario(context.Context, *connect.Request[v2.PromoteScenarioRequest]) (*connect.Response[v2.PromoteScenarioResponse], error)
+	CompareScenarios(context.Context, *connect.Request[v2.CompareScenariosRequest]) (*connect.Response[v2.CompareScenariosResponse], error)
+	ResumeWithScenario(context.Context, *connect.Request[v2.ResumeWithScenarioRequest]) (*connect.Response[v2.ResumeWithScenarioResponse], error)
 }
 
 // NewTravelServiceV2Client constructs a client for the travelingman.v2.TravelServiceV2 service. By
@@ -91,6 +112,12 @@ func NewTravelServiceV2Client(httpClient connect.HTTPClient, baseURL string, opt
 			httpClient,
 			baseURL+TravelServiceV2PlanProcedure,
 			connect.WithSchema(travelServiceV2Methods.ByName("Plan")),
+			connect.WithClientOptions(opts...),
+		),
+		planMock: connect.NewClient[v2.PlanRequest, v2.PlanResponse](
+			httpClient,
+			baseURL+TravelServiceV2PlanMockProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("PlanMock")),
 			connect.WithClientOptions(opts...),
 		),
 		resume: connect.NewClient[v2.ResumeRequest, v2.ResumeResponse](
@@ -147,26 +174,60 @@ func NewTravelServiceV2Client(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(travelServiceV2Methods.ByName("GetLocks")),
 			connect.WithClientOptions(opts...),
 		),
+		getScenarios: connect.NewClient[v2.GetScenariosRequest, v2.GetScenariosResponse](
+			httpClient,
+			baseURL+TravelServiceV2GetScenariosProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("GetScenarios")),
+			connect.WithClientOptions(opts...),
+		),
+		promoteScenario: connect.NewClient[v2.PromoteScenarioRequest, v2.PromoteScenarioResponse](
+			httpClient,
+			baseURL+TravelServiceV2PromoteScenarioProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("PromoteScenario")),
+			connect.WithClientOptions(opts...),
+		),
+		compareScenarios: connect.NewClient[v2.CompareScenariosRequest, v2.CompareScenariosResponse](
+			httpClient,
+			baseURL+TravelServiceV2CompareScenariosProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("CompareScenarios")),
+			connect.WithClientOptions(opts...),
+		),
+		resumeWithScenario: connect.NewClient[v2.ResumeWithScenarioRequest, v2.ResumeWithScenarioResponse](
+			httpClient,
+			baseURL+TravelServiceV2ResumeWithScenarioProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("ResumeWithScenario")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // travelServiceV2Client implements TravelServiceV2Client.
 type travelServiceV2Client struct {
-	plan              *connect.Client[v2.PlanRequest, v2.PlanResponse]
-	resume            *connect.Client[v2.ResumeRequest, v2.ResumeResponse]
-	getVersionHistory *connect.Client[v2.GetVersionHistoryRequest, v2.GetVersionHistoryResponse]
-	revertToVersion   *connect.Client[v2.RevertToVersionRequest, v2.RevertToVersionResponse]
-	compareVersions   *connect.Client[v2.CompareVersionsRequest, v2.CompareVersionsResponse]
-	getDiff           *connect.Client[v2.GetDiffRequest, v2.GetDiffResponse]
-	markAsSeen        *connect.Client[v2.MarkAsSeenRequest, v2.MarkAsSeenResponse]
-	acquireLock       *connect.Client[v2.AcquireLockRequest, v2.AcquireLockResponse]
-	releaseLock       *connect.Client[v2.ReleaseLockRequest, v2.ReleaseLockResponse]
-	getLocks          *connect.Client[v2.GetLocksRequest, v2.GetLocksResponse]
+	plan               *connect.Client[v2.PlanRequest, v2.PlanResponse]
+	planMock           *connect.Client[v2.PlanRequest, v2.PlanResponse]
+	resume             *connect.Client[v2.ResumeRequest, v2.ResumeResponse]
+	getVersionHistory  *connect.Client[v2.GetVersionHistoryRequest, v2.GetVersionHistoryResponse]
+	revertToVersion    *connect.Client[v2.RevertToVersionRequest, v2.RevertToVersionResponse]
+	compareVersions    *connect.Client[v2.CompareVersionsRequest, v2.CompareVersionsResponse]
+	getDiff            *connect.Client[v2.GetDiffRequest, v2.GetDiffResponse]
+	markAsSeen         *connect.Client[v2.MarkAsSeenRequest, v2.MarkAsSeenResponse]
+	acquireLock        *connect.Client[v2.AcquireLockRequest, v2.AcquireLockResponse]
+	releaseLock        *connect.Client[v2.ReleaseLockRequest, v2.ReleaseLockResponse]
+	getLocks           *connect.Client[v2.GetLocksRequest, v2.GetLocksResponse]
+	getScenarios       *connect.Client[v2.GetScenariosRequest, v2.GetScenariosResponse]
+	promoteScenario    *connect.Client[v2.PromoteScenarioRequest, v2.PromoteScenarioResponse]
+	compareScenarios   *connect.Client[v2.CompareScenariosRequest, v2.CompareScenariosResponse]
+	resumeWithScenario *connect.Client[v2.ResumeWithScenarioRequest, v2.ResumeWithScenarioResponse]
 }
 
 // Plan calls travelingman.v2.TravelServiceV2.Plan.
 func (c *travelServiceV2Client) Plan(ctx context.Context, req *connect.Request[v2.PlanRequest]) (*connect.Response[v2.PlanResponse], error) {
 	return c.plan.CallUnary(ctx, req)
+}
+
+// PlanMock calls travelingman.v2.TravelServiceV2.PlanMock.
+func (c *travelServiceV2Client) PlanMock(ctx context.Context, req *connect.Request[v2.PlanRequest]) (*connect.Response[v2.PlanResponse], error) {
+	return c.planMock.CallUnary(ctx, req)
 }
 
 // Resume calls travelingman.v2.TravelServiceV2.Resume.
@@ -214,9 +275,30 @@ func (c *travelServiceV2Client) GetLocks(ctx context.Context, req *connect.Reque
 	return c.getLocks.CallUnary(ctx, req)
 }
 
+// GetScenarios calls travelingman.v2.TravelServiceV2.GetScenarios.
+func (c *travelServiceV2Client) GetScenarios(ctx context.Context, req *connect.Request[v2.GetScenariosRequest]) (*connect.Response[v2.GetScenariosResponse], error) {
+	return c.getScenarios.CallUnary(ctx, req)
+}
+
+// PromoteScenario calls travelingman.v2.TravelServiceV2.PromoteScenario.
+func (c *travelServiceV2Client) PromoteScenario(ctx context.Context, req *connect.Request[v2.PromoteScenarioRequest]) (*connect.Response[v2.PromoteScenarioResponse], error) {
+	return c.promoteScenario.CallUnary(ctx, req)
+}
+
+// CompareScenarios calls travelingman.v2.TravelServiceV2.CompareScenarios.
+func (c *travelServiceV2Client) CompareScenarios(ctx context.Context, req *connect.Request[v2.CompareScenariosRequest]) (*connect.Response[v2.CompareScenariosResponse], error) {
+	return c.compareScenarios.CallUnary(ctx, req)
+}
+
+// ResumeWithScenario calls travelingman.v2.TravelServiceV2.ResumeWithScenario.
+func (c *travelServiceV2Client) ResumeWithScenario(ctx context.Context, req *connect.Request[v2.ResumeWithScenarioRequest]) (*connect.Response[v2.ResumeWithScenarioResponse], error) {
+	return c.resumeWithScenario.CallUnary(ctx, req)
+}
+
 // TravelServiceV2Handler is an implementation of the travelingman.v2.TravelServiceV2 service.
 type TravelServiceV2Handler interface {
 	Plan(context.Context, *connect.Request[v2.PlanRequest]) (*connect.Response[v2.PlanResponse], error)
+	PlanMock(context.Context, *connect.Request[v2.PlanRequest]) (*connect.Response[v2.PlanResponse], error)
 	Resume(context.Context, *connect.Request[v2.ResumeRequest]) (*connect.Response[v2.ResumeResponse], error)
 	GetVersionHistory(context.Context, *connect.Request[v2.GetVersionHistoryRequest]) (*connect.Response[v2.GetVersionHistoryResponse], error)
 	RevertToVersion(context.Context, *connect.Request[v2.RevertToVersionRequest]) (*connect.Response[v2.RevertToVersionResponse], error)
@@ -226,6 +308,11 @@ type TravelServiceV2Handler interface {
 	AcquireLock(context.Context, *connect.Request[v2.AcquireLockRequest]) (*connect.Response[v2.AcquireLockResponse], error)
 	ReleaseLock(context.Context, *connect.Request[v2.ReleaseLockRequest]) (*connect.Response[v2.ReleaseLockResponse], error)
 	GetLocks(context.Context, *connect.Request[v2.GetLocksRequest]) (*connect.Response[v2.GetLocksResponse], error)
+	// Scenario Management
+	GetScenarios(context.Context, *connect.Request[v2.GetScenariosRequest]) (*connect.Response[v2.GetScenariosResponse], error)
+	PromoteScenario(context.Context, *connect.Request[v2.PromoteScenarioRequest]) (*connect.Response[v2.PromoteScenarioResponse], error)
+	CompareScenarios(context.Context, *connect.Request[v2.CompareScenariosRequest]) (*connect.Response[v2.CompareScenariosResponse], error)
+	ResumeWithScenario(context.Context, *connect.Request[v2.ResumeWithScenarioRequest]) (*connect.Response[v2.ResumeWithScenarioResponse], error)
 }
 
 // NewTravelServiceV2Handler builds an HTTP handler from the service implementation. It returns the
@@ -239,6 +326,12 @@ func NewTravelServiceV2Handler(svc TravelServiceV2Handler, opts ...connect.Handl
 		TravelServiceV2PlanProcedure,
 		svc.Plan,
 		connect.WithSchema(travelServiceV2Methods.ByName("Plan")),
+		connect.WithHandlerOptions(opts...),
+	)
+	travelServiceV2PlanMockHandler := connect.NewUnaryHandler(
+		TravelServiceV2PlanMockProcedure,
+		svc.PlanMock,
+		connect.WithSchema(travelServiceV2Methods.ByName("PlanMock")),
 		connect.WithHandlerOptions(opts...),
 	)
 	travelServiceV2ResumeHandler := connect.NewUnaryHandler(
@@ -295,10 +388,36 @@ func NewTravelServiceV2Handler(svc TravelServiceV2Handler, opts ...connect.Handl
 		connect.WithSchema(travelServiceV2Methods.ByName("GetLocks")),
 		connect.WithHandlerOptions(opts...),
 	)
+	travelServiceV2GetScenariosHandler := connect.NewUnaryHandler(
+		TravelServiceV2GetScenariosProcedure,
+		svc.GetScenarios,
+		connect.WithSchema(travelServiceV2Methods.ByName("GetScenarios")),
+		connect.WithHandlerOptions(opts...),
+	)
+	travelServiceV2PromoteScenarioHandler := connect.NewUnaryHandler(
+		TravelServiceV2PromoteScenarioProcedure,
+		svc.PromoteScenario,
+		connect.WithSchema(travelServiceV2Methods.ByName("PromoteScenario")),
+		connect.WithHandlerOptions(opts...),
+	)
+	travelServiceV2CompareScenariosHandler := connect.NewUnaryHandler(
+		TravelServiceV2CompareScenariosProcedure,
+		svc.CompareScenarios,
+		connect.WithSchema(travelServiceV2Methods.ByName("CompareScenarios")),
+		connect.WithHandlerOptions(opts...),
+	)
+	travelServiceV2ResumeWithScenarioHandler := connect.NewUnaryHandler(
+		TravelServiceV2ResumeWithScenarioProcedure,
+		svc.ResumeWithScenario,
+		connect.WithSchema(travelServiceV2Methods.ByName("ResumeWithScenario")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/travelingman.v2.TravelServiceV2/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case TravelServiceV2PlanProcedure:
 			travelServiceV2PlanHandler.ServeHTTP(w, r)
+		case TravelServiceV2PlanMockProcedure:
+			travelServiceV2PlanMockHandler.ServeHTTP(w, r)
 		case TravelServiceV2ResumeProcedure:
 			travelServiceV2ResumeHandler.ServeHTTP(w, r)
 		case TravelServiceV2GetVersionHistoryProcedure:
@@ -317,6 +436,14 @@ func NewTravelServiceV2Handler(svc TravelServiceV2Handler, opts ...connect.Handl
 			travelServiceV2ReleaseLockHandler.ServeHTTP(w, r)
 		case TravelServiceV2GetLocksProcedure:
 			travelServiceV2GetLocksHandler.ServeHTTP(w, r)
+		case TravelServiceV2GetScenariosProcedure:
+			travelServiceV2GetScenariosHandler.ServeHTTP(w, r)
+		case TravelServiceV2PromoteScenarioProcedure:
+			travelServiceV2PromoteScenarioHandler.ServeHTTP(w, r)
+		case TravelServiceV2CompareScenariosProcedure:
+			travelServiceV2CompareScenariosHandler.ServeHTTP(w, r)
+		case TravelServiceV2ResumeWithScenarioProcedure:
+			travelServiceV2ResumeWithScenarioHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -328,6 +455,10 @@ type UnimplementedTravelServiceV2Handler struct{}
 
 func (UnimplementedTravelServiceV2Handler) Plan(context.Context, *connect.Request[v2.PlanRequest]) (*connect.Response[v2.PlanResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.Plan is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) PlanMock(context.Context, *connect.Request[v2.PlanRequest]) (*connect.Response[v2.PlanResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.PlanMock is not implemented"))
 }
 
 func (UnimplementedTravelServiceV2Handler) Resume(context.Context, *connect.Request[v2.ResumeRequest]) (*connect.Response[v2.ResumeResponse], error) {
@@ -364,4 +495,20 @@ func (UnimplementedTravelServiceV2Handler) ReleaseLock(context.Context, *connect
 
 func (UnimplementedTravelServiceV2Handler) GetLocks(context.Context, *connect.Request[v2.GetLocksRequest]) (*connect.Response[v2.GetLocksResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.GetLocks is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) GetScenarios(context.Context, *connect.Request[v2.GetScenariosRequest]) (*connect.Response[v2.GetScenariosResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.GetScenarios is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) PromoteScenario(context.Context, *connect.Request[v2.PromoteScenarioRequest]) (*connect.Response[v2.PromoteScenarioResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.PromoteScenario is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) CompareScenarios(context.Context, *connect.Request[v2.CompareScenariosRequest]) (*connect.Response[v2.CompareScenariosResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.CompareScenarios is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) ResumeWithScenario(context.Context, *connect.Request[v2.ResumeWithScenarioRequest]) (*connect.Response[v2.ResumeWithScenarioResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.ResumeWithScenario is not implemented"))
 }

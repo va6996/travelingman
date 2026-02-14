@@ -207,13 +207,24 @@ func SetOutput(out io.Writer) {
 	Logger.SetOutput(out)
 }
 
-// Init initializes the logger with default settings
+// Init initializes the logger with default settings (level will be set separately via ConfigureLevel)
 func Init() {
 	Logger.SetFormatter(&CustomFormatter{
 		TimestampFormat: "2006-01-02 15:04:05",
 	})
 	// Caller reporting handled manually in Format
 	Logger.SetLevel(logrus.InfoLevel)
+}
+
+// ConfigureLevel sets the log level from a string (e.g., "debug", "info", "warn", "error")
+func ConfigureLevel(level string) {
+	logrusLevel, err := logrus.ParseLevel(level)
+	if err != nil {
+		Logger.Warnf("Invalid log level '%s', defaulting to info", level)
+		Logger.SetLevel(logrus.InfoLevel)
+		return
+	}
+	Logger.SetLevel(logrusLevel)
 }
 
 // WithFields creates a logger with predefined fields

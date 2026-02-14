@@ -12,7 +12,7 @@ ai:
     base_url: "http://localhost:11434"
 
   zai:
-    model: "glm-4.5"
+    model: "glm-4.7"
 
 planner:
   timeout: 220 # Seconds

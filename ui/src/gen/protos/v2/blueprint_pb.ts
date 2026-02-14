@@ -924,6 +924,29 @@ export class ExecutionContext extends Message<ExecutionContext> {
    */
   blockHistory: { [key: string]: BlockExecutionRecord } = {};
 
+  /**
+   * Multi-scenario support (Section 10): Tracks parallel execution branches
+   * List of all active scenario IDs (e.g., "primary", "scenario_A", "scenario_B")
+   *
+   * @generated from field: repeated string active_scenarios = 10;
+   */
+  activeScenarios: string[] = [];
+
+  /**
+   * The current scenario being executed
+   *
+   * @generated from field: string current_scenario = 11;
+   */
+  currentScenario = "";
+
+  /**
+   * Scenario metadata: tracks which blocks triggered scenario explosions
+   * Key: scenario_id, Value: block_id that created this scenario
+   *
+   * @generated from field: map<string, string> scenario_source_blocks = 12;
+   */
+  scenarioSourceBlocks: { [key: string]: string } = {};
+
   constructor(data?: PartialMessage<ExecutionContext>) {
     super();
     proto3.util.initPartial(data, this);
@@ -941,6 +964,9 @@ export class ExecutionContext extends Message<ExecutionContext> {
     { no: 7, name: "authorized_users", kind: "scalar", T: 9 /* ScalarType.STRING */, repeated: true },
     { no: 8, name: "user_selections", kind: "map", K: 9 /* ScalarType.STRING */, V: {kind: "scalar", T: 9 /* ScalarType.STRING */} },
     { no: 9, name: "block_history", kind: "map", K: 9 /* ScalarType.STRING */, V: {kind: "message", T: BlockExecutionRecord} },
+    { no: 10, name: "active_scenarios", kind: "scalar", T: 9 /* ScalarType.STRING */, repeated: true },
+    { no: 11, name: "current_scenario", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 12, name: "scenario_source_blocks", kind: "map", K: 9 /* ScalarType.STRING */, V: {kind: "scalar", T: 9 /* ScalarType.STRING */} },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ExecutionContext {

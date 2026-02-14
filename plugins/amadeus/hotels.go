@@ -239,8 +239,11 @@ func (c *Client) SearchHotelOffers(ctx context.Context, hotelIds []string, acc *
 	checkIn := acc.CheckIn.AsTime().Format("2006-01-02")
 	checkOut := acc.CheckOut.AsTime().Format("2006-01-02")
 
-	// INVARIANT 8: Currency is always set
-	currency := acc.Cost.Currency
+	// Get currency, default to USD if not set
+	currency := "USD"
+	if acc.Cost != nil && acc.Cost.Currency != "" {
+		currency = acc.Cost.Currency
+	}
 
 	// Amadeus API often has limits on the number of IDs (e.g. 50-100).
 	// We chunk them to be safe (e.g., 20).
@@ -351,10 +354,11 @@ func (c *Client) SearchHotelOffers(ctx context.Context, hotelIds []string, acc *
 		ttl := time.Duration(c.Config.CacheTTL.Hotel) * time.Hour
 		c.Cache.Set(cacheKey, batchAccommodations, ttl)
 
-		// INVARIANT: DB is always initialized
-		// Persist to DB
-		if b, err := json.Marshal(batchAccommodations); err == nil {
-			orm.SetCacheEntry(c.DB, cacheKey, b, 60*time.Minute)
+		// Persist to DB if available
+		if c.DB != nil {
+			if b, err := json.Marshal(batchAccommodations); err == nil {
+				orm.SetCacheEntry(c.DB, cacheKey, b, 60*time.Minute)
+			}
 		}
 
 		accommodations = append(accommodations, batchAccommodations...)
