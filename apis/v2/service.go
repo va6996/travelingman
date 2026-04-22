@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"connectrpc.com/connect"
@@ -22,6 +23,7 @@ import (
 
 type TravelServiceServer struct {
 	agent        agents_v2.TravelAgent
+	intentAgent  *agents_v2.IntentAgent
 	db           *gorm.DB
 	versionRepo  *orm.ItineraryVersionRepository
 	lastSeenRepo *orm.UserLastSeenRepository
@@ -31,6 +33,17 @@ type TravelServiceServer struct {
 func NewTravelServiceServer(agent agents_v2.TravelAgent, db *gorm.DB) *TravelServiceServer {
 	return &TravelServiceServer{
 		agent:        agent,
+		db:           db,
+		versionRepo:  orm.NewItineraryVersionRepository(db),
+		lastSeenRepo: orm.NewUserLastSeenRepository(db),
+		lockRepo:     orm.NewBlockLockRepository(db),
+	}
+}
+
+func NewIntentServiceServer(intentAgent *agents_v2.IntentAgent, db *gorm.DB) *TravelServiceServer {
+	return &TravelServiceServer{
+		intentAgent:  intentAgent,
+		agent:        intentAgent,
 		db:           db,
 		versionRepo:  orm.NewItineraryVersionRepository(db),
 		lastSeenRepo: orm.NewUserLastSeenRepository(db),
@@ -1147,7 +1160,295 @@ func variableValueToString(v *pb_v2.VariableValue) string {
 	case pb_v2.VariableType_VAR_TYPE_BOOL:
 		return fmt.Sprintf("%t", v.GetBoolVal())
 	default:
-		// For complex types, use proto text format
 		return fmt.Sprintf("%v", v)
 	}
+}
+
+func (s *TravelServiceServer) GenerateIntent(ctx context.Context, req *connect.Request[pb_v2.GenerateIntentRequest]) (*connect.Response[pb_v2.GenerateIntentResponse], error) {
+	log.Debugf(ctx, "GenerateIntent called with query: %s", req.Msg.Query)
+
+	if s.intentAgent == nil {
+		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("intent agent not configured"))
+	}
+
+	// Try to generate intent with potential clarification
+	result, err := s.intentAgent.GenerateWithClarification(ctx, req.Msg.Query)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+
+	// Return either intent or clarification needed
+	if result.ClarificationNeeded != nil {
+		log.Infof(ctx, "Returning clarification needed with %d questions", len(result.ClarificationNeeded.Questions))
+		return connect.NewResponse(&pb_v2.GenerateIntentResponse{
+			Result: &pb_v2.GenerateIntentResponse_ClarificationNeeded{
+				ClarificationNeeded: result.ClarificationNeeded,
+			},
+		}), nil
+	}
+
+	return connect.NewResponse(&pb_v2.GenerateIntentResponse{
+		Result: &pb_v2.GenerateIntentResponse_Intent{
+			Intent: result.Intent,
+		},
+	}), nil
+}
+
+func (s *TravelServiceServer) PreviewPlan(ctx context.Context, req *connect.Request[pb_v2.PreviewPlanRequest]) (*connect.Response[pb_v2.PreviewPlanResponse], error) {
+	log.Debugf(ctx, "PreviewPlan called for intent: %s", req.Msg.Intent.Name)
+
+	if s.intentAgent == nil {
+		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("intent agent not configured"))
+	}
+
+	blueprint, err := s.intentAgent.PreviewPlan(ctx, req.Msg.Intent)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+
+	preview := &pb_v2.IntentExecution{
+		ExecutionId: uuid.New().String(),
+		IntentId:    blueprint.Id,
+		State:       pb_v2.ExecutionState_EXECUTION_STATE_PENDING,
+	}
+
+	return connect.NewResponse(&pb_v2.PreviewPlanResponse{
+		Blueprint: blueprint,
+		Preview:   preview,
+	}), nil
+}
+
+func (s *TravelServiceServer) ExecuteIntent(ctx context.Context, req *connect.Request[pb_v2.ExecuteIntentRequest]) (*connect.Response[pb_v2.ExecuteIntentResponse], error) {
+	log.Debugf(ctx, "ExecuteIntent called for intent: %s", req.Msg.Intent.Name)
+
+	if s.intentAgent == nil {
+		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("intent agent not configured"))
+	}
+
+	execCtx, blueprint, err := s.intentAgent.ExecuteIntent(ctx, req.Msg.Intent)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+
+	bpBlob, err := proto.Marshal(blueprint)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to marshal blueprint: %w", err))
+	}
+
+	ctxBlob, err := proto.Marshal(execCtx)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to marshal context: %w", err))
+	}
+
+	session := &orm.Session{
+		ExecutionID:   execCtx.ExecutionId,
+		BlueprintID:   blueprint.Id,
+		BlueprintBlob: bpBlob,
+		ContextBlob:   ctxBlob,
+	}
+
+	if err := s.db.Create(session).Error; err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to save session: %w", err))
+	}
+
+	execution := &pb_v2.IntentExecution{
+		ExecutionId: execCtx.ExecutionId,
+		IntentId:    blueprint.Id,
+		State:       pb_v2.ExecutionState_EXECUTION_STATE_RUNNING,
+	}
+
+	if execCtx.IsPaused {
+		execution.State = pb_v2.ExecutionState_EXECUTION_STATE_PAUSED
+		execution.PauseReason = pb_v2.PauseReason(pb_v2.PauseReason_value[execCtx.PauseReason])
+	}
+
+	return connect.NewResponse(&pb_v2.ExecuteIntentResponse{
+		Blueprint: blueprint,
+		Execution: execution,
+	}), nil
+}
+
+func (s *TravelServiceServer) ContinueExecution(ctx context.Context, req *connect.Request[pb_v2.ContinueExecutionRequest]) (*connect.Response[pb_v2.ContinueExecutionResponse], error) {
+	log.Debugf(ctx, "ContinueExecution called for execution: %s", req.Msg.ExecutionId)
+
+	var session orm.Session
+	if err := s.db.First(&session, "execution_id = ?", req.Msg.ExecutionId).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("execution not found"))
+		}
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to retrieve session: %w", err))
+	}
+
+	bp := &pb_v2.Blueprint{}
+	if err := proto.Unmarshal(session.BlueprintBlob, bp); err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to unmarshal blueprint: %w", err))
+	}
+
+	prevCtx := &pb_v2.ExecutionContext{}
+	if err := proto.Unmarshal(session.ContextBlob, prevCtx); err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to unmarshal context: %w", err))
+	}
+
+	agent := s.agent
+	if s.intentAgent != nil {
+		agent = s.intentAgent
+	}
+
+	newCtx, err := agent.ResumeTrip(ctx, bp, prevCtx, req.Msg.Inputs)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+
+	newCtxBlob, err := proto.Marshal(newCtx)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to marshal context: %w", err))
+	}
+
+	session.ContextBlob = newCtxBlob
+	if err := s.db.Save(&session).Error; err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to update session: %w", err))
+	}
+
+	execution := &pb_v2.IntentExecution{
+		ExecutionId: newCtx.ExecutionId,
+		IntentId:    bp.Id,
+		State:       pb_v2.ExecutionState_EXECUTION_STATE_RUNNING,
+	}
+
+	if newCtx.IsPaused {
+		execution.State = pb_v2.ExecutionState_EXECUTION_STATE_PAUSED
+	}
+
+	return connect.NewResponse(&pb_v2.ContinueExecutionResponse{
+		Blueprint: bp,
+		Execution: execution,
+	}), nil
+}
+
+func (s *TravelServiceServer) UpdateIntentViaChat(ctx context.Context, req *connect.Request[pb_v2.ChatUpdateRequest]) (*connect.Response[pb_v2.ChatUpdateResponse], error) {
+	log.Debugf(ctx, "UpdateIntentViaChat called for execution: %s with message: %s", req.Msg.ExecutionId, req.Msg.Message)
+
+	if s.intentAgent == nil {
+		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("intent agent not configured"))
+	}
+
+	var session orm.Session
+	if err := s.db.First(&session, "execution_id = ?", req.Msg.ExecutionId).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("execution not found"))
+		}
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to retrieve session: %w", err))
+	}
+
+	bp := &pb_v2.Blueprint{}
+	if err := proto.Unmarshal(session.BlueprintBlob, bp); err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to unmarshal blueprint: %w", err))
+	}
+
+	prevCtx := &pb_v2.ExecutionContext{}
+	if err := proto.Unmarshal(session.ContextBlob, prevCtx); err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to unmarshal context: %w", err))
+	}
+
+	intent := s.reconstructIntentFromBlueprint(bp, prevCtx)
+
+	update := &pb_v2.IntentUpdate{
+		Update: &pb_v2.IntentUpdate_NaturalLanguage{
+			NaturalLanguage: req.Msg.Message,
+		},
+	}
+
+	updatedIntent, err := s.intentAgent.UpdateIntent(ctx, intent, update)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to update intent: %w", err))
+	}
+
+	newBlueprint, err := s.intentAgent.PreviewPlan(ctx, updatedIntent)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to compile updated intent: %w", err))
+	}
+
+	execCtx, err := s.intentAgent.ResumeTrip(ctx, newBlueprint, prevCtx, nil)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to execute updated intent: %w", err))
+	}
+
+	newCtxBlob, err := proto.Marshal(execCtx)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to marshal context: %w", err))
+	}
+
+	newBpBlob, err := proto.Marshal(newBlueprint)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to marshal blueprint: %w", err))
+	}
+
+	session.BlueprintBlob = newBpBlob
+	session.ContextBlob = newCtxBlob
+	if err := s.db.Save(&session).Error; err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("failed to update session: %w", err))
+	}
+
+	execution := &pb_v2.IntentExecution{
+		ExecutionId: execCtx.ExecutionId,
+		IntentId:    newBlueprint.Id,
+		State:       pb_v2.ExecutionState_EXECUTION_STATE_RUNNING,
+	}
+
+	return connect.NewResponse(&pb_v2.ChatUpdateResponse{
+		Intent:    updatedIntent,
+		Blueprint: newBlueprint,
+		Execution: execution,
+	}), nil
+}
+
+func (s *TravelServiceServer) reconstructIntentFromBlueprint(bp *pb_v2.Blueprint, execCtx *pb_v2.ExecutionContext) *pb_v2.Intent {
+	intent := &pb_v2.Intent{
+		Version:     "2.0",
+		Name:        bp.Name,
+		Preferences: &pb_v2.Preferences{},
+		Segments:    make(map[string]*pb_v2.Segment),
+	}
+
+	for _, block := range bp.Blocks {
+		switch block.Type {
+		case pb_v2.BlockType_BLOCK_TYPE_SEARCH_FLIGHT:
+			segName := strings.TrimPrefix(block.Id, "search_")
+			from := getLiteralInput(block, "origin")
+			to := getLiteralInput(block, "destination")
+			date := getLiteralInput(block, "date")
+			intent.Segments[segName] = &pb_v2.Segment{
+				Type: pb_v2.SegmentType_SEGMENT_TYPE_FLIGHT,
+				Details: &pb_v2.Segment_Flight{
+					Flight: &pb_v2.FlightSegment{
+						From: from,
+						To:   to,
+						Date: date,
+					},
+				},
+			}
+		case pb_v2.BlockType_BLOCK_TYPE_SEARCH_HOTEL:
+			segName := strings.TrimPrefix(block.Id, "search_")
+			location := getLiteralInput(block, "location")
+			intent.Segments[segName] = &pb_v2.Segment{
+				Type: pb_v2.SegmentType_SEGMENT_TYPE_HOTEL,
+				Details: &pb_v2.Segment_Hotel{
+					Hotel: &pb_v2.HotelSegment{
+						Location: location,
+					},
+				},
+			}
+		}
+	}
+
+	return intent
+}
+
+func getLiteralInput(block *pb_v2.Block, name string) string {
+	if arg, ok := block.Inputs[name]; ok {
+		if lit := arg.GetLiteral(); lit != "" {
+			return lit
+		}
+	}
+	return ""
 }

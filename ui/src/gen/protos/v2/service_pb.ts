@@ -6,6 +6,7 @@
 import type { BinaryReadOptions, FieldList, JsonReadOptions, JsonValue, PartialMessage, PlainMessage } from "@bufbuild/protobuf";
 import { Message, proto3, protoInt64 } from "@bufbuild/protobuf";
 import { Blueprint, ExecutionContext, VariableValue } from "./blueprint_pb.js";
+import { Intent, IntentExecution } from "./intent_pb.js";
 
 /**
  * @generated from message travelingman.v2.PlanRequest
@@ -84,6 +85,589 @@ export class PlanResponse extends Message<PlanResponse> {
 
   static equals(a: PlanResponse | PlainMessage<PlanResponse> | undefined, b: PlanResponse | PlainMessage<PlanResponse> | undefined): boolean {
     return proto3.util.equals(PlanResponse, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.GenerateIntentRequest
+ */
+export class GenerateIntentRequest extends Message<GenerateIntentRequest> {
+  /**
+   * @generated from field: string query = 1;
+   */
+  query = "";
+
+  /**
+   * Optional: previous context for follow-up queries
+   *
+   * @generated from field: string previous_context = 2;
+   */
+  previousContext = "";
+
+  constructor(data?: PartialMessage<GenerateIntentRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.GenerateIntentRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "query", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "previous_context", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GenerateIntentRequest {
+    return new GenerateIntentRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): GenerateIntentRequest {
+    return new GenerateIntentRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): GenerateIntentRequest {
+    return new GenerateIntentRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: GenerateIntentRequest | PlainMessage<GenerateIntentRequest> | undefined, b: GenerateIntentRequest | PlainMessage<GenerateIntentRequest> | undefined): boolean {
+    return proto3.util.equals(GenerateIntentRequest, a, b);
+  }
+}
+
+/**
+ * Clarification question for missing information
+ *
+ * @generated from message travelingman.v2.ClarificationQuestion
+ */
+export class ClarificationQuestion extends Message<ClarificationQuestion> {
+  /**
+   * e.g., "origin", "destination", "dates"
+   *
+   * @generated from field: string field_name = 1;
+   */
+  fieldName = "";
+
+  /**
+   * Human-readable question
+   *
+   * @generated from field: string question_text = 2;
+   */
+  questionText = "";
+
+  /**
+   * "text", "select", "date", "number"
+   *
+   * @generated from field: string field_type = 3;
+   */
+  fieldType = "";
+
+  /**
+   * For select type
+   *
+   * @generated from field: repeated string options = 4;
+   */
+  options: string[] = [];
+
+  /**
+   * Is this field required
+   *
+   * @generated from field: bool required = 5;
+   */
+  required = false;
+
+  /**
+   * Suggested default if any
+   *
+   * @generated from field: string default_value = 6;
+   */
+  defaultValue = "";
+
+  constructor(data?: PartialMessage<ClarificationQuestion>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.ClarificationQuestion";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "field_name", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "question_text", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "field_type", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "options", kind: "scalar", T: 9 /* ScalarType.STRING */, repeated: true },
+    { no: 5, name: "required", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
+    { no: 6, name: "default_value", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ClarificationQuestion {
+    return new ClarificationQuestion().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ClarificationQuestion {
+    return new ClarificationQuestion().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ClarificationQuestion {
+    return new ClarificationQuestion().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: ClarificationQuestion | PlainMessage<ClarificationQuestion> | undefined, b: ClarificationQuestion | PlainMessage<ClarificationQuestion> | undefined): boolean {
+    return proto3.util.equals(ClarificationQuestion, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.GenerateIntentResponse
+ */
+export class GenerateIntentResponse extends Message<GenerateIntentResponse> {
+  /**
+   * @generated from oneof travelingman.v2.GenerateIntentResponse.result
+   */
+  result: {
+    /**
+     * @generated from field: travelingman.v2.Intent intent = 1;
+     */
+    value: Intent;
+    case: "intent";
+  } | {
+    /**
+     * @generated from field: travelingman.v2.ClarificationNeeded clarification_needed = 2;
+     */
+    value: ClarificationNeeded;
+    case: "clarificationNeeded";
+  } | { case: undefined; value?: undefined } = { case: undefined };
+
+  constructor(data?: PartialMessage<GenerateIntentResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.GenerateIntentResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "intent", kind: "message", T: Intent, oneof: "result" },
+    { no: 2, name: "clarification_needed", kind: "message", T: ClarificationNeeded, oneof: "result" },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GenerateIntentResponse {
+    return new GenerateIntentResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): GenerateIntentResponse {
+    return new GenerateIntentResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): GenerateIntentResponse {
+    return new GenerateIntentResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: GenerateIntentResponse | PlainMessage<GenerateIntentResponse> | undefined, b: GenerateIntentResponse | PlainMessage<GenerateIntentResponse> | undefined): boolean {
+    return proto3.util.equals(GenerateIntentResponse, a, b);
+  }
+}
+
+/**
+ * When more information is needed from the user
+ *
+ * @generated from message travelingman.v2.ClarificationNeeded
+ */
+export class ClarificationNeeded extends Message<ClarificationNeeded> {
+  /**
+   * Friendly message explaining what's needed
+   *
+   * @generated from field: string message = 1;
+   */
+  message = "";
+
+  /**
+   * Fields to collect
+   *
+   * @generated from field: repeated travelingman.v2.ClarificationQuestion questions = 2;
+   */
+  questions: ClarificationQuestion[] = [];
+
+  /**
+   * What we already know
+   *
+   * @generated from field: map<string, string> partial_data = 3;
+   */
+  partialData: { [key: string]: string } = {};
+
+  constructor(data?: PartialMessage<ClarificationNeeded>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.ClarificationNeeded";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "message", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "questions", kind: "message", T: ClarificationQuestion, repeated: true },
+    { no: 3, name: "partial_data", kind: "map", K: 9 /* ScalarType.STRING */, V: {kind: "scalar", T: 9 /* ScalarType.STRING */} },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ClarificationNeeded {
+    return new ClarificationNeeded().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ClarificationNeeded {
+    return new ClarificationNeeded().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ClarificationNeeded {
+    return new ClarificationNeeded().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: ClarificationNeeded | PlainMessage<ClarificationNeeded> | undefined, b: ClarificationNeeded | PlainMessage<ClarificationNeeded> | undefined): boolean {
+    return proto3.util.equals(ClarificationNeeded, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.PreviewPlanRequest
+ */
+export class PreviewPlanRequest extends Message<PreviewPlanRequest> {
+  /**
+   * @generated from field: travelingman.v2.Intent intent = 1;
+   */
+  intent?: Intent;
+
+  constructor(data?: PartialMessage<PreviewPlanRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.PreviewPlanRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "intent", kind: "message", T: Intent },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): PreviewPlanRequest {
+    return new PreviewPlanRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): PreviewPlanRequest {
+    return new PreviewPlanRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): PreviewPlanRequest {
+    return new PreviewPlanRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: PreviewPlanRequest | PlainMessage<PreviewPlanRequest> | undefined, b: PreviewPlanRequest | PlainMessage<PreviewPlanRequest> | undefined): boolean {
+    return proto3.util.equals(PreviewPlanRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.PreviewPlanResponse
+ */
+export class PreviewPlanResponse extends Message<PreviewPlanResponse> {
+  /**
+   * @generated from field: travelingman.v2.Blueprint blueprint = 1;
+   */
+  blueprint?: Blueprint;
+
+  /**
+   * @generated from field: travelingman.v2.IntentExecution preview = 2;
+   */
+  preview?: IntentExecution;
+
+  constructor(data?: PartialMessage<PreviewPlanResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.PreviewPlanResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "blueprint", kind: "message", T: Blueprint },
+    { no: 2, name: "preview", kind: "message", T: IntentExecution },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): PreviewPlanResponse {
+    return new PreviewPlanResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): PreviewPlanResponse {
+    return new PreviewPlanResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): PreviewPlanResponse {
+    return new PreviewPlanResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: PreviewPlanResponse | PlainMessage<PreviewPlanResponse> | undefined, b: PreviewPlanResponse | PlainMessage<PreviewPlanResponse> | undefined): boolean {
+    return proto3.util.equals(PreviewPlanResponse, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.ExecuteIntentRequest
+ */
+export class ExecuteIntentRequest extends Message<ExecuteIntentRequest> {
+  /**
+   * @generated from field: travelingman.v2.Intent intent = 1;
+   */
+  intent?: Intent;
+
+  constructor(data?: PartialMessage<ExecuteIntentRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.ExecuteIntentRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "intent", kind: "message", T: Intent },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ExecuteIntentRequest {
+    return new ExecuteIntentRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ExecuteIntentRequest {
+    return new ExecuteIntentRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ExecuteIntentRequest {
+    return new ExecuteIntentRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: ExecuteIntentRequest | PlainMessage<ExecuteIntentRequest> | undefined, b: ExecuteIntentRequest | PlainMessage<ExecuteIntentRequest> | undefined): boolean {
+    return proto3.util.equals(ExecuteIntentRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.ExecuteIntentResponse
+ */
+export class ExecuteIntentResponse extends Message<ExecuteIntentResponse> {
+  /**
+   * @generated from field: travelingman.v2.Blueprint blueprint = 1;
+   */
+  blueprint?: Blueprint;
+
+  /**
+   * @generated from field: travelingman.v2.IntentExecution execution = 2;
+   */
+  execution?: IntentExecution;
+
+  constructor(data?: PartialMessage<ExecuteIntentResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.ExecuteIntentResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "blueprint", kind: "message", T: Blueprint },
+    { no: 2, name: "execution", kind: "message", T: IntentExecution },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ExecuteIntentResponse {
+    return new ExecuteIntentResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ExecuteIntentResponse {
+    return new ExecuteIntentResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ExecuteIntentResponse {
+    return new ExecuteIntentResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: ExecuteIntentResponse | PlainMessage<ExecuteIntentResponse> | undefined, b: ExecuteIntentResponse | PlainMessage<ExecuteIntentResponse> | undefined): boolean {
+    return proto3.util.equals(ExecuteIntentResponse, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.ContinueExecutionRequest
+ */
+export class ContinueExecutionRequest extends Message<ContinueExecutionRequest> {
+  /**
+   * @generated from field: string execution_id = 1;
+   */
+  executionId = "";
+
+  /**
+   * @generated from field: string decision = 2;
+   */
+  decision = "";
+
+  /**
+   * @generated from field: map<string, travelingman.v2.VariableValue> inputs = 3;
+   */
+  inputs: { [key: string]: VariableValue } = {};
+
+  constructor(data?: PartialMessage<ContinueExecutionRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.ContinueExecutionRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "execution_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "decision", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "inputs", kind: "map", K: 9 /* ScalarType.STRING */, V: {kind: "message", T: VariableValue} },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ContinueExecutionRequest {
+    return new ContinueExecutionRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ContinueExecutionRequest {
+    return new ContinueExecutionRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ContinueExecutionRequest {
+    return new ContinueExecutionRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: ContinueExecutionRequest | PlainMessage<ContinueExecutionRequest> | undefined, b: ContinueExecutionRequest | PlainMessage<ContinueExecutionRequest> | undefined): boolean {
+    return proto3.util.equals(ContinueExecutionRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.ContinueExecutionResponse
+ */
+export class ContinueExecutionResponse extends Message<ContinueExecutionResponse> {
+  /**
+   * @generated from field: travelingman.v2.Blueprint blueprint = 1;
+   */
+  blueprint?: Blueprint;
+
+  /**
+   * @generated from field: travelingman.v2.IntentExecution execution = 2;
+   */
+  execution?: IntentExecution;
+
+  constructor(data?: PartialMessage<ContinueExecutionResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.ContinueExecutionResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "blueprint", kind: "message", T: Blueprint },
+    { no: 2, name: "execution", kind: "message", T: IntentExecution },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ContinueExecutionResponse {
+    return new ContinueExecutionResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ContinueExecutionResponse {
+    return new ContinueExecutionResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ContinueExecutionResponse {
+    return new ContinueExecutionResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: ContinueExecutionResponse | PlainMessage<ContinueExecutionResponse> | undefined, b: ContinueExecutionResponse | PlainMessage<ContinueExecutionResponse> | undefined): boolean {
+    return proto3.util.equals(ContinueExecutionResponse, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.ChatUpdateRequest
+ */
+export class ChatUpdateRequest extends Message<ChatUpdateRequest> {
+  /**
+   * @generated from field: string execution_id = 1;
+   */
+  executionId = "";
+
+  /**
+   * @generated from field: string message = 2;
+   */
+  message = "";
+
+  /**
+   * @generated from field: string user_id = 3;
+   */
+  userId = "";
+
+  constructor(data?: PartialMessage<ChatUpdateRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.ChatUpdateRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "execution_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "message", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "user_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ChatUpdateRequest {
+    return new ChatUpdateRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ChatUpdateRequest {
+    return new ChatUpdateRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ChatUpdateRequest {
+    return new ChatUpdateRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: ChatUpdateRequest | PlainMessage<ChatUpdateRequest> | undefined, b: ChatUpdateRequest | PlainMessage<ChatUpdateRequest> | undefined): boolean {
+    return proto3.util.equals(ChatUpdateRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.v2.ChatUpdateResponse
+ */
+export class ChatUpdateResponse extends Message<ChatUpdateResponse> {
+  /**
+   * @generated from field: travelingman.v2.Intent intent = 1;
+   */
+  intent?: Intent;
+
+  /**
+   * @generated from field: travelingman.v2.Blueprint blueprint = 2;
+   */
+  blueprint?: Blueprint;
+
+  /**
+   * @generated from field: travelingman.v2.IntentExecution execution = 3;
+   */
+  execution?: IntentExecution;
+
+  constructor(data?: PartialMessage<ChatUpdateResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.v2.ChatUpdateResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "intent", kind: "message", T: Intent },
+    { no: 2, name: "blueprint", kind: "message", T: Blueprint },
+    { no: 3, name: "execution", kind: "message", T: IntentExecution },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ChatUpdateResponse {
+    return new ChatUpdateResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ChatUpdateResponse {
+    return new ChatUpdateResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ChatUpdateResponse {
+    return new ChatUpdateResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: ChatUpdateResponse | PlainMessage<ChatUpdateResponse> | undefined, b: ChatUpdateResponse | PlainMessage<ChatUpdateResponse> | undefined): boolean {
+    return proto3.util.equals(ChatUpdateResponse, a, b);
   }
 }
 

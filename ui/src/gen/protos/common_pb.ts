@@ -4,7 +4,7 @@
 // @ts-nocheck
 
 import type { BinaryReadOptions, FieldList, JsonReadOptions, JsonValue, PartialMessage, PlainMessage } from "@bufbuild/protobuf";
-import { Message, proto3 } from "@bufbuild/protobuf";
+import { Message, proto3, protoInt64, Timestamp } from "@bufbuild/protobuf";
 
 /**
  * @generated from message travelingman.Cost
@@ -16,8 +16,6 @@ export class Cost extends Message<Cost> {
   value = 0;
 
   /**
-   * ISO 4217, e.g. USD, EUR
-   *
    * @generated from field: string currency = 2;
    */
   currency = "";
@@ -133,6 +131,152 @@ export class Location extends Message<Location> {
 
   static equals(a: Location | PlainMessage<Location> | undefined, b: Location | PlainMessage<Location> | undefined): boolean {
     return proto3.util.equals(Location, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.User
+ */
+export class User extends Message<User> {
+  /**
+   * @generated from field: int64 id = 1;
+   */
+  id = protoInt64.zero;
+
+  /**
+   * @generated from field: string full_name = 2;
+   */
+  fullName = "";
+
+  /**
+   * @generated from field: string email = 3;
+   */
+  email = "";
+
+  /**
+   * @generated from field: string phone = 4;
+   */
+  phone = "";
+
+  /**
+   * @generated from field: string gender = 5;
+   */
+  gender = "";
+
+  /**
+   * @generated from field: google.protobuf.Timestamp date_of_birth = 6;
+   */
+  dateOfBirth?: Timestamp;
+
+  /**
+   * @generated from field: repeated travelingman.Passport passports = 7;
+   */
+  passports: Passport[] = [];
+
+  constructor(data?: PartialMessage<User>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.User";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "id", kind: "scalar", T: 3 /* ScalarType.INT64 */ },
+    { no: 2, name: "full_name", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "email", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "phone", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 5, name: "gender", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 6, name: "date_of_birth", kind: "message", T: Timestamp },
+    { no: 7, name: "passports", kind: "message", T: Passport, repeated: true },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): User {
+    return new User().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): User {
+    return new User().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): User {
+    return new User().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: User | PlainMessage<User> | undefined, b: User | PlainMessage<User> | undefined): boolean {
+    return proto3.util.equals(User, a, b);
+  }
+}
+
+/**
+ * @generated from message travelingman.Passport
+ */
+export class Passport extends Message<Passport> {
+  /**
+   * @generated from field: string number = 1;
+   */
+  number = "";
+
+  /**
+   * @generated from field: string nationality = 2;
+   */
+  nationality = "";
+
+  /**
+   * @generated from field: string issuing_country = 3;
+   */
+  issuingCountry = "";
+
+  /**
+   * @generated from field: google.protobuf.Timestamp expiry_date = 4;
+   */
+  expiryDate?: Timestamp;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp issuance_date = 5;
+   */
+  issuanceDate?: Timestamp;
+
+  /**
+   * @generated from field: string issuance_location = 6;
+   */
+  issuanceLocation = "";
+
+  /**
+   * @generated from field: string birth_place = 7;
+   */
+  birthPlace = "";
+
+  constructor(data?: PartialMessage<Passport>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "travelingman.Passport";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "number", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "nationality", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "issuing_country", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "expiry_date", kind: "message", T: Timestamp },
+    { no: 5, name: "issuance_date", kind: "message", T: Timestamp },
+    { no: 6, name: "issuance_location", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 7, name: "birth_place", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): Passport {
+    return new Passport().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): Passport {
+    return new Passport().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): Passport {
+    return new Passport().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: Passport | PlainMessage<Passport> | undefined, b: Passport | PlainMessage<Passport> | undefined): boolean {
+    return proto3.util.equals(Passport, a, b);
   }
 }
 

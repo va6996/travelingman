@@ -1,0 +1,331 @@
+syntax = "proto3";
+
+package travelingman.v2;
+
+option go_package = "github.com/va6996/travelingman/pb/v2";
+
+import "protos/common.proto";
+
+// Intent represents a declarative travel plan description
+// This is the high-level input from LLM that gets compiled to Blueprint
+message Intent {
+  string version = 1;  // "2.0"
+  string name = 2;     // Human-readable trip name
+  string description = 3;  // Optional description
+  
+  // Locale information (auto-detected or user-specified)
+  Locale locale = 4;
+  
+  // User preferences and constraints
+  Preferences preferences = 5;
+  
+  // Trip segments (flights, hotels, etc.)
+  // Key: segment name (e.g., "outbound_flight", "hotel_sf")
+  map<string, Segment> segments = 6;
+  
+  // Calculated outputs
+  map<string, OutputExpression> outputs = 7;
+}
+
+// Locale contains location-specific settings
+message Locale {
+  string country = 1;      // e.g., "US"
+  string currency = 2;     // e.g., "USD"
+  string timezone = 3;     // e.g., "America/New_York"
+  string language = 4;     // e.g., "en-US"
+}
+
+// Preferences contains user preferences and constraints
+message Preferences {
+  // Budget constraint
+  int64 budget = 1;  // In smallest currency unit (cents)
+  
+  // Number of travelers
+  int32 travelers = 2;  // Default: 1
+  
+  // Global filters
+  Filters filters = 3;
+  
+  // Scoring preferences (internal use)
+  ScoringPreferences scoring = 4;
+}
+
+// Filters define constraints for different segment types
+message Filters {
+  FlightFilters flight = 1;
+  HotelFilters hotel = 2;
+}
+
+// Flight-specific filters
+message FlightFilters {
+  int32 max_layovers = 1;           // Maximum number of layovers
+  bool direct_only = 2;             // Direct flights only
+  string departure_time = 3;        // "morning", "afternoon", "evening"
+  repeated string preferred_airlines = 4;
+  string travel_class = 5;          // "economy", "business", "first"
+}
+
+// Hotel-specific filters
+message HotelFilters {
+  int32 min_rating = 1;             // Minimum star rating
+  int32 max_rating = 2;             // Maximum star rating
+  repeated string amenities = 3;    // e.g., ["wifi", "pool"]
+  string room_type = 4;             // e.g., "suite", "standard"
+}
+
+// ScoringPreferences defines how to rank options
+message ScoringPreferences {
+  // Weights for different factors (must sum to 1.0)
+  double price_weight = 1;      // Default: 0.5
+  double duration_weight = 2;   // Default: 0.3
+  double comfort_weight = 3;    // Default: 0.2
+}
+
+// Segment represents a single part of the trip
+message Segment {
+  // Segment type determines the block type
+  SegmentType type = 1;
+  
+  // Segment-specific fields (oneof based on type)
+  oneof details {
+    FlightSegment flight = 10;
+    HotelSegment hotel = 11;
+    // Future: ActivitySegment, CarRentalSegment, etc.
+  }
+  
+  // Segment-specific preferences (override global)
+  Preferences segment_preferences = 20;
+}
+
+// SegmentType defines the type of trip segment
+enum SegmentType {
+  SEGMENT_TYPE_UNSPECIFIED = 0;
+  SEGMENT_TYPE_FLIGHT = 1;
+  SEGMENT_TYPE_HOTEL = 2;
+  // Future: ACTIVITY, CAR_RENTAL, TRAIN, etc.
+}
+
+// FlightSegment defines a flight search
+message FlightSegment {
+  string from = 1;           // Origin (IATA code or city name) - keep for backward compatibility
+  string to = 2;             // Destination (IATA code or city name) - keep for backward compatibility
+  string date = 3;           // Departure date (YYYY-MM-DD) - keep for backward compatibility
+  int32 travelers = 4;       // Override global travelers
+
+  // Reference to another segment's end_time for connecting flights
+  // If set, date is ignored
+  SegmentReference depart_after = 5;
+
+  // New fields for resolution tracking
+  string from_query = 6;     // Original user query for origin
+  string to_query = 7;       // Original user query for destination
+  string date_query = 8;     // Original date query (if relative)
+
+  // Alternative: use the new message types
+  LocationInput from_location = 9;
+  LocationInput to_location = 10;
+  DateInput departure_date = 11;
+}
+
+// HotelSegment defines a hotel search
+message HotelSegment {
+  string location = 1;       // City or area name - keep for backward compatibility
+
+  // Check-in date - can be literal or reference
+  oneof check_in_source {
+    string check_in_date = 2;    // YYYY-MM-DD
+    SegmentReference check_in_ref = 3;  // Reference to flight arrival, etc.
+  }
+
+  // Duration
+  int32 nights = 4;          // Number of nights
+
+  // Alternative: check-out date (if nights not specified)
+  oneof check_out_source {
+    string check_out_date = 5;
+    SegmentReference check_out_ref = 6;
+  }
+
+  int32 travelers = 7;       // Override global travelers
+
+  // New fields for resolution tracking
+  string location_query = 8;  // Original user query
+  LocationInput location_input = 9;  // Full location input
+}
+
+// SegmentReference points to a field in another segment
+message SegmentReference {
+  string segment = 1;        // Segment name
+  string field = 2;          // Field name (e.g., "end_time", "cost")
+}
+
+// OutputExpression defines calculated outputs
+message OutputExpression {
+  oneof expression {
+    SegmentReference ref = 1;
+    SumExpression sum = 2;
+    // Future: min, max, average, etc.
+  }
+}
+
+// SumExpression sums multiple values
+message SumExpression {
+  repeated SegmentReference values = 1;
+}
+
+// IntentExecution represents the execution of an intent
+message IntentExecution {
+  string execution_id = 1;
+  string intent_id = 2;
+  
+  // Current state
+  ExecutionState state = 3;
+  
+  // Completed segments
+  repeated string completed_segments = 4;
+  
+  // Current segment being executed
+  string current_segment = 5;
+  
+  // If paused, the reason and decision point
+  PauseReason pause_reason = 6;
+  DecisionPoint pending_decision = 7;
+  
+  // Execution results so far
+  map<string, SegmentResult> results = 8;
+  
+  // Total cost so far
+  int64 current_total_cost = 9;
+  
+  // Warnings (e.g., budget exceeded)
+  repeated string warnings = 10;
+}
+
+// ExecutionState defines the current execution state
+enum ExecutionState {
+  EXECUTION_STATE_UNSPECIFIED = 0;
+  EXECUTION_STATE_PENDING = 1;      // Waiting to start
+  EXECUTION_STATE_RUNNING = 2;      // Currently executing
+  EXECUTION_STATE_PAUSED = 3;       // Paused for user input
+  EXECUTION_STATE_COMPLETED = 4;    // Successfully completed
+  EXECUTION_STATE_FAILED = 5;       // Execution failed
+  EXECUTION_STATE_CANCELLED = 6;    // User cancelled
+}
+
+// PauseReason explains why execution paused
+enum PauseReason {
+  PAUSE_REASON_UNSPECIFIED = 0;
+  PAUSE_REASON_NO_RESULTS = 1;          // Search returned no results
+  PAUSE_REASON_BUDGET_EXCEEDED = 2;     // Min cost > budget
+  PAUSE_REASON_LONG_LAYOVER = 3;        // Overnight layover detected
+  PAUSE_REASON_ERROR = 4;               // API or system error
+  PAUSE_REASON_USER_REQUEST = 5;        // User asked to pause
+}
+
+// DecisionPoint represents a choice the user must make
+message DecisionPoint {
+  string segment = 1;           // Which segment needs decision
+  string message = 2;           // Message to show user
+  
+  // Available options (if applicable)
+  repeated Option options = 3;
+  
+  // Default/recommended option
+  string default_option = 4;
+  
+  // Whether this requires explicit user confirmation
+  bool requires_confirmation = 5;
+}
+
+// Option represents a selectable option
+message Option {
+  string id = 1;
+  string summary = 2;           // Short description
+  string details = 3;           // Full details
+  int64 cost = 4;               // Cost in cents
+  double score = 5;             // Auto-selection score (0-1)
+  bool recommended = 6;         // Whether this is the auto-selected option
+}
+
+// SegmentResult contains the result of executing a segment
+message SegmentResult {
+  string segment_name = 1;
+  SegmentType type = 2;
+  bool success = 3;
+  string error_message = 4;
+  
+  // Selected option
+  Option selected = 10;
+  
+  // All available options (if user wants to change)
+  repeated Option all_options = 11;
+  
+  // Timing
+  string start_time = 20;      // ISO timestamp
+  string end_time = 21;        // ISO timestamp
+  
+  // Cost
+  int64 cost = 30;             // In cents
+  string currency = 31;
+  
+  // Layover info (for flights)
+  repeated Layover layovers = 40;
+  
+  // Location info
+  string from_location = 50;
+  string to_location = 51;
+}
+
+// Layover information for flights
+message Layover {
+  string airport = 1;          // IATA code
+  string arrival_time = 2;     // When flight arrives at layover
+  string departure_time = 3;   // When next flight departs
+  int64 duration_minutes = 4;  // Layover duration
+  bool overnight = 5;          // Whether layover is overnight
+  bool hotel_suggested = 6;    // Whether we suggest adding a hotel
+  bool hotel_added = 7;        // Whether user approved hotel
+}
+
+// IntentUpdate represents a user update to an intent
+message IntentUpdate {
+  oneof update {
+    // Update preferences
+    Preferences new_preferences = 1;
+    
+    // Update specific segment
+    SegmentUpdate segment_update = 2;
+    
+    // Add new segment
+    Segment new_segment = 3;
+    
+    // Remove segment
+    string remove_segment = 4;
+    
+    // Natural language update (parsed by LLM)
+    string natural_language = 5;
+  }
+}
+
+// SegmentUpdate modifies an existing segment
+message SegmentUpdate {
+  string segment_name = 1;
+  Segment new_segment = 2;
+}
+
+// LocationInput represents a location that may need resolution
+message LocationInput {
+  oneof source {
+    string query = 1;        // Original user query (e.g., "Orlando", "HOME")
+    travelingman.Location resolved = 2;  // Fully resolved location with IATA codes
+  }
+  string resolved_code = 3;  // Resolved IATA/city code for quick access
+}
+
+// DateInput represents a date that may need resolution
+message DateInput {
+  oneof source {
+    string query = 1;        // Original date query (e.g., "next weekend")
+    string date = 2;         // Resolved concrete date (YYYY-MM-DD)
+  }
+}

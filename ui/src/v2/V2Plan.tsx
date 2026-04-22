@@ -23,6 +23,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { MdSend, MdAutoAwesome, MdEdit, MdLightbulb } from 'react-icons/md';
 import { useV2 } from './context/V2Context';
+import { ClarificationForm } from './components/ClarificationForm';
 
 export const V2Plan = () => {
     const [query, setQuery] = useState('');
@@ -32,7 +33,14 @@ export const V2Plan = () => {
         dates: '',
         travelers: '1',
     });
-    const { aiModeEnabled, startExecution, isLoading } = useV2();
+    const { 
+        aiModeEnabled, 
+        startExecution, 
+        submitClarification,
+        cancelClarification,
+        isLoading, 
+        clarification 
+    } = useV2();
     const navigate = useNavigate();
     const toast = useToast();
 
@@ -55,16 +63,38 @@ export const V2Plan = () => {
             return;
         }
 
+        const planQuery = aiModeEnabled
+            ? query
+            : `Trip from ${manualInputs.origin} to ${manualInputs.destination} for ${manualInputs.travelers} traveler(s) on ${manualInputs.dates}`;
+
         try {
-            const planQuery = aiModeEnabled 
-                ? query 
-                : `Trip from ${manualInputs.origin} to ${manualInputs.destination} for ${manualInputs.travelers} traveler(s) on ${manualInputs.dates}`;
-            
-            await startExecution(planQuery);
-            navigate('/v2/plan/executing');
+            const success = await startExecution(planQuery);
+            // Only navigate if execution actually started (not if clarification needed)
+            if (success) {
+                navigate('/v2/plan/executing');
+            }
         } catch (err) {
+            console.error('V2Plan: Error in handleSubmit:', err);
             // Error is handled by context and shown in toast via AppV2
         }
+    };
+
+    const handleClarificationSubmit = async (answers: Record<string, string>) => {
+        try {
+            const success = await submitClarification(answers);
+            // Only navigate if execution actually started (not if clarification still needed)
+            if (success) {
+                navigate('/v2/plan/executing');
+            }
+        } catch (err) {
+            // Error is handled by context
+        }
+    };
+
+    const handleClarificationCancel = () => {
+        cancelClarification();
+        // Reset the query so user can try again
+        setQuery('');
     };
 
     const exampleQueries = [
@@ -106,7 +136,28 @@ export const V2Plan = () => {
                     </Box>
                 </Alert>
 
+                {/* Debug: Show clarification state */}
+                {clarification.needed && (
+                    <div style={{ padding: '10px', background: '#ffeb3b', margin: '10px 0' }}>
+                        <strong>Debug:</strong> Clarification needed: {clarification.needed ? 'YES' : 'NO'}<br/>
+                        Data: {clarification.data ? 'PRESENT' : 'NULL'}<br/>
+                        Questions: {clarification.data?.questions?.length || 0}<br/>
+                        Message: {clarification.data?.message?.substring(0, 100)}...
+                    </div>
+                )}
+
+                {/* Clarification Form */}
+                {clarification.needed && clarification.data && (
+                    <ClarificationForm
+                        clarification={clarification.data}
+                        onSubmit={handleClarificationSubmit}
+                        onCancel={handleClarificationCancel}
+                        isLoading={isLoading}
+                    />
+                )}
+
                 {/* Input Section */}
+                {!clarification.needed && (
                 <Card variant="outline" borderWidth={2} borderColor="blue.200">
                     <CardBody p={8}>
                         <VStack spacing={6} align="stretch">
@@ -216,6 +267,7 @@ export const V2Plan = () => {
                         </VStack>
                     </CardBody>
                 </Card>
+                )}
 
                 {/* Tips Section */}
                 <SimpleGrid columns={{ base: 1, md: 2 }} spacing={6}>

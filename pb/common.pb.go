@@ -9,6 +9,7 @@ package pb
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -24,7 +25,7 @@ const (
 type Cost struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Value         float64                `protobuf:"fixed64,1,opt,name=value,proto3" json:"value,omitempty"`
-	Currency      string                 `protobuf:"bytes,2,opt,name=currency,proto3" json:"currency,omitempty"` // ISO 4217, e.g. USD, EUR
+	Currency      string                 `protobuf:"bytes,2,opt,name=currency,proto3" json:"currency,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -181,11 +182,195 @@ func (x *Location) GetAddress() string {
 	return ""
 }
 
+type User struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	FullName      string                 `protobuf:"bytes,2,opt,name=full_name,json=fullName,proto3" json:"full_name,omitempty"`
+	Email         string                 `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
+	Phone         string                 `protobuf:"bytes,4,opt,name=phone,proto3" json:"phone,omitempty"`
+	Gender        string                 `protobuf:"bytes,5,opt,name=gender,proto3" json:"gender,omitempty"`
+	DateOfBirth   *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=date_of_birth,json=dateOfBirth,proto3" json:"date_of_birth,omitempty"`
+	Passports     []*Passport            `protobuf:"bytes,7,rep,name=passports,proto3" json:"passports,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *User) Reset() {
+	*x = User{}
+	mi := &file_protos_common_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *User) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*User) ProtoMessage() {}
+
+func (x *User) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_common_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use User.ProtoReflect.Descriptor instead.
+func (*User) Descriptor() ([]byte, []int) {
+	return file_protos_common_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *User) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *User) GetFullName() string {
+	if x != nil {
+		return x.FullName
+	}
+	return ""
+}
+
+func (x *User) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *User) GetPhone() string {
+	if x != nil {
+		return x.Phone
+	}
+	return ""
+}
+
+func (x *User) GetGender() string {
+	if x != nil {
+		return x.Gender
+	}
+	return ""
+}
+
+func (x *User) GetDateOfBirth() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DateOfBirth
+	}
+	return nil
+}
+
+func (x *User) GetPassports() []*Passport {
+	if x != nil {
+		return x.Passports
+	}
+	return nil
+}
+
+type Passport struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Number           string                 `protobuf:"bytes,1,opt,name=number,proto3" json:"number,omitempty"`
+	Nationality      string                 `protobuf:"bytes,2,opt,name=nationality,proto3" json:"nationality,omitempty"`
+	IssuingCountry   string                 `protobuf:"bytes,3,opt,name=issuing_country,json=issuingCountry,proto3" json:"issuing_country,omitempty"`
+	ExpiryDate       *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expiry_date,json=expiryDate,proto3" json:"expiry_date,omitempty"`
+	IssuanceDate     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=issuance_date,json=issuanceDate,proto3" json:"issuance_date,omitempty"`
+	IssuanceLocation string                 `protobuf:"bytes,6,opt,name=issuance_location,json=issuanceLocation,proto3" json:"issuance_location,omitempty"`
+	BirthPlace       string                 `protobuf:"bytes,7,opt,name=birth_place,json=birthPlace,proto3" json:"birth_place,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *Passport) Reset() {
+	*x = Passport{}
+	mi := &file_protos_common_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Passport) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Passport) ProtoMessage() {}
+
+func (x *Passport) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_common_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Passport.ProtoReflect.Descriptor instead.
+func (*Passport) Descriptor() ([]byte, []int) {
+	return file_protos_common_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *Passport) GetNumber() string {
+	if x != nil {
+		return x.Number
+	}
+	return ""
+}
+
+func (x *Passport) GetNationality() string {
+	if x != nil {
+		return x.Nationality
+	}
+	return ""
+}
+
+func (x *Passport) GetIssuingCountry() string {
+	if x != nil {
+		return x.IssuingCountry
+	}
+	return ""
+}
+
+func (x *Passport) GetExpiryDate() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiryDate
+	}
+	return nil
+}
+
+func (x *Passport) GetIssuanceDate() *timestamppb.Timestamp {
+	if x != nil {
+		return x.IssuanceDate
+	}
+	return nil
+}
+
+func (x *Passport) GetIssuanceLocation() string {
+	if x != nil {
+		return x.IssuanceLocation
+	}
+	return ""
+}
+
+func (x *Passport) GetBirthPlace() string {
+	if x != nil {
+		return x.BirthPlace
+	}
+	return ""
+}
+
 var File_protos_common_proto protoreflect.FileDescriptor
 
 const file_protos_common_proto_rawDesc = "" +
 	"\n" +
-	"\x13protos/common.proto\x12\ftravelingman\"8\n" +
+	"\x13protos/common.proto\x12\ftravelingman\x1a\x1fgoogle/protobuf/timestamp.proto\"8\n" +
 	"\x04Cost\x12\x14\n" +
 	"\x05value\x18\x01 \x01(\x01R\x05value\x12\x1a\n" +
 	"\bcurrency\x18\x02 \x01(\tR\bcurrency\"\xe2\x01\n" +
@@ -199,7 +384,25 @@ const file_protos_common_proto_rawDesc = "" +
 	"\ageocode\x18\x06 \x01(\tR\ageocode\x12\x10\n" +
 	"\x03zip\x18\a \x01(\tR\x03zip\x12\x12\n" +
 	"\x04name\x18\b \x01(\tR\x04name\x12\x18\n" +
-	"\aaddress\x18\t \x01(\tR\aaddressB#Z!github.com/va6996/travelingman/pbb\x06proto3"
+	"\aaddress\x18\t \x01(\tR\aaddress\"\xed\x01\n" +
+	"\x04User\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1b\n" +
+	"\tfull_name\x18\x02 \x01(\tR\bfullName\x12\x14\n" +
+	"\x05email\x18\x03 \x01(\tR\x05email\x12\x14\n" +
+	"\x05phone\x18\x04 \x01(\tR\x05phone\x12\x16\n" +
+	"\x06gender\x18\x05 \x01(\tR\x06gender\x12>\n" +
+	"\rdate_of_birth\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\vdateOfBirth\x124\n" +
+	"\tpassports\x18\a \x03(\v2\x16.travelingman.PassportR\tpassports\"\xb9\x02\n" +
+	"\bPassport\x12\x16\n" +
+	"\x06number\x18\x01 \x01(\tR\x06number\x12 \n" +
+	"\vnationality\x18\x02 \x01(\tR\vnationality\x12'\n" +
+	"\x0fissuing_country\x18\x03 \x01(\tR\x0eissuingCountry\x12;\n" +
+	"\vexpiry_date\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"expiryDate\x12?\n" +
+	"\rissuance_date\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\fissuanceDate\x12+\n" +
+	"\x11issuance_location\x18\x06 \x01(\tR\x10issuanceLocation\x12\x1f\n" +
+	"\vbirth_place\x18\a \x01(\tR\n" +
+	"birthPlaceB#Z!github.com/va6996/travelingman/pbb\x06proto3"
 
 var (
 	file_protos_common_proto_rawDescOnce sync.Once
@@ -213,17 +416,24 @@ func file_protos_common_proto_rawDescGZIP() []byte {
 	return file_protos_common_proto_rawDescData
 }
 
-var file_protos_common_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_protos_common_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_protos_common_proto_goTypes = []any{
-	(*Cost)(nil),     // 0: travelingman.Cost
-	(*Location)(nil), // 1: travelingman.Location
+	(*Cost)(nil),                  // 0: travelingman.Cost
+	(*Location)(nil),              // 1: travelingman.Location
+	(*User)(nil),                  // 2: travelingman.User
+	(*Passport)(nil),              // 3: travelingman.Passport
+	(*timestamppb.Timestamp)(nil), // 4: google.protobuf.Timestamp
 }
 var file_protos_common_proto_depIdxs = []int32{
-	0, // [0:0] is the sub-list for method output_type
-	0, // [0:0] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	4, // 0: travelingman.User.date_of_birth:type_name -> google.protobuf.Timestamp
+	3, // 1: travelingman.User.passports:type_name -> travelingman.Passport
+	4, // 2: travelingman.Passport.expiry_date:type_name -> google.protobuf.Timestamp
+	4, // 3: travelingman.Passport.issuance_date:type_name -> google.protobuf.Timestamp
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_protos_common_proto_init() }
@@ -237,7 +447,7 @@ func file_protos_common_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_protos_common_proto_rawDesc), len(file_protos_common_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

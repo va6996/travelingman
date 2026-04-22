@@ -1,0 +1,11 @@
+{
+  "$schema": "https://playwright.dev/schemas/mcp-config.json",
+  "browser": {
+    "type": "chromium"
+  },
+  "capabilities": {
+    "vision": false
+  },
+  "outputDir": "./ui/e2e",
+  "isolated": true
+}

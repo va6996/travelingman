@@ -109,6 +109,16 @@ export const V2Landing = () => {
                             >
                                 Browse Templates
                             </Button>
+                            <Button
+                                as={RouterLink}
+                                to="/playground"
+                                size="lg"
+                                variant="ghost"
+                                colorScheme="purple"
+                                leftIcon={<Icon as={MdAutoAwesome} />}
+                            >
+                                Playground
+                            </Button>
                         </HStack>
 
                         {/* Mode Indicator */}

@@ -90,20 +90,37 @@ export const V2Execution = () => {
         );
     }
 
-    // No execution found
+    // No execution found - show helpful message instead of redirecting
     if (!currentExecution) {
         return (
             <Container maxW="container.lg" py={8}>
-                <Alert status="warning" borderRadius="md" mb={6}>
+                <Alert status="info" borderRadius="md" mb={6}>
                     <AlertIcon />
-                    No active execution found
+                    <Box>
+                        <Text fontWeight="bold">Setting up your trip plan...</Text>
+                        <Text fontSize="sm" mt={1}>
+                            Execution ID: {executionId}
+                        </Text>
+                        <Text fontSize="sm" color="gray.600" mt={2}>
+                            If this persists, please go back and try again.
+                        </Text>
+                    </Box>
                 </Alert>
-                <Button
-                    leftIcon={<MdArrowBack />}
-                    onClick={() => navigate('/v2/plan')}
-                >
-                    Start New Plan
-                </Button>
+                <HStack spacing={3}>
+                    <Button
+                        leftIcon={<MdArrowBack />}
+                        onClick={() => navigate('/v2/plan')}
+                    >
+                        Back to Planning
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        leftIcon={<MdRefresh />}
+                        onClick={() => window.location.reload()}
+                    >
+                        Refresh
+                    </Button>
+                </HStack>
             </Container>
         );
     }

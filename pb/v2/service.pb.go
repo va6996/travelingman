@@ -117,6 +117,711 @@ func (x *PlanResponse) GetContext() *ExecutionContext {
 	return nil
 }
 
+type GenerateIntentRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Query string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	// Optional: previous context for follow-up queries
+	PreviousContext string `protobuf:"bytes,2,opt,name=previous_context,json=previousContext,proto3" json:"previous_context,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *GenerateIntentRequest) Reset() {
+	*x = GenerateIntentRequest{}
+	mi := &file_protos_v2_service_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GenerateIntentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GenerateIntentRequest) ProtoMessage() {}
+
+func (x *GenerateIntentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GenerateIntentRequest.ProtoReflect.Descriptor instead.
+func (*GenerateIntentRequest) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *GenerateIntentRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *GenerateIntentRequest) GetPreviousContext() string {
+	if x != nil {
+		return x.PreviousContext
+	}
+	return ""
+}
+
+// Clarification question for missing information
+type ClarificationQuestion struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FieldName     string                 `protobuf:"bytes,1,opt,name=field_name,json=fieldName,proto3" json:"field_name,omitempty"`          // e.g., "origin", "destination", "dates"
+	QuestionText  string                 `protobuf:"bytes,2,opt,name=question_text,json=questionText,proto3" json:"question_text,omitempty"` // Human-readable question
+	FieldType     string                 `protobuf:"bytes,3,opt,name=field_type,json=fieldType,proto3" json:"field_type,omitempty"`          // "text", "select", "date", "number"
+	Options       []string               `protobuf:"bytes,4,rep,name=options,proto3" json:"options,omitempty"`                               // For select type
+	Required      bool                   `protobuf:"varint,5,opt,name=required,proto3" json:"required,omitempty"`                            // Is this field required
+	DefaultValue  string                 `protobuf:"bytes,6,opt,name=default_value,json=defaultValue,proto3" json:"default_value,omitempty"` // Suggested default if any
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClarificationQuestion) Reset() {
+	*x = ClarificationQuestion{}
+	mi := &file_protos_v2_service_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClarificationQuestion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClarificationQuestion) ProtoMessage() {}
+
+func (x *ClarificationQuestion) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClarificationQuestion.ProtoReflect.Descriptor instead.
+func (*ClarificationQuestion) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ClarificationQuestion) GetFieldName() string {
+	if x != nil {
+		return x.FieldName
+	}
+	return ""
+}
+
+func (x *ClarificationQuestion) GetQuestionText() string {
+	if x != nil {
+		return x.QuestionText
+	}
+	return ""
+}
+
+func (x *ClarificationQuestion) GetFieldType() string {
+	if x != nil {
+		return x.FieldType
+	}
+	return ""
+}
+
+func (x *ClarificationQuestion) GetOptions() []string {
+	if x != nil {
+		return x.Options
+	}
+	return nil
+}
+
+func (x *ClarificationQuestion) GetRequired() bool {
+	if x != nil {
+		return x.Required
+	}
+	return false
+}
+
+func (x *ClarificationQuestion) GetDefaultValue() string {
+	if x != nil {
+		return x.DefaultValue
+	}
+	return ""
+}
+
+type GenerateIntentResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Result:
+	//
+	//	*GenerateIntentResponse_Intent
+	//	*GenerateIntentResponse_ClarificationNeeded
+	Result        isGenerateIntentResponse_Result `protobuf_oneof:"result"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GenerateIntentResponse) Reset() {
+	*x = GenerateIntentResponse{}
+	mi := &file_protos_v2_service_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GenerateIntentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GenerateIntentResponse) ProtoMessage() {}
+
+func (x *GenerateIntentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GenerateIntentResponse.ProtoReflect.Descriptor instead.
+func (*GenerateIntentResponse) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *GenerateIntentResponse) GetResult() isGenerateIntentResponse_Result {
+	if x != nil {
+		return x.Result
+	}
+	return nil
+}
+
+func (x *GenerateIntentResponse) GetIntent() *Intent {
+	if x != nil {
+		if x, ok := x.Result.(*GenerateIntentResponse_Intent); ok {
+			return x.Intent
+		}
+	}
+	return nil
+}
+
+func (x *GenerateIntentResponse) GetClarificationNeeded() *ClarificationNeeded {
+	if x != nil {
+		if x, ok := x.Result.(*GenerateIntentResponse_ClarificationNeeded); ok {
+			return x.ClarificationNeeded
+		}
+	}
+	return nil
+}
+
+type isGenerateIntentResponse_Result interface {
+	isGenerateIntentResponse_Result()
+}
+
+type GenerateIntentResponse_Intent struct {
+	Intent *Intent `protobuf:"bytes,1,opt,name=intent,proto3,oneof"`
+}
+
+type GenerateIntentResponse_ClarificationNeeded struct {
+	ClarificationNeeded *ClarificationNeeded `protobuf:"bytes,2,opt,name=clarification_needed,json=clarificationNeeded,proto3,oneof"`
+}
+
+func (*GenerateIntentResponse_Intent) isGenerateIntentResponse_Result() {}
+
+func (*GenerateIntentResponse_ClarificationNeeded) isGenerateIntentResponse_Result() {}
+
+// When more information is needed from the user
+type ClarificationNeeded struct {
+	state         protoimpl.MessageState   `protogen:"open.v1"`
+	Message       string                   `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`                                                                                                      // Friendly message explaining what's needed
+	Questions     []*ClarificationQuestion `protobuf:"bytes,2,rep,name=questions,proto3" json:"questions,omitempty"`                                                                                                  // Fields to collect
+	PartialData   map[string]string        `protobuf:"bytes,3,rep,name=partial_data,json=partialData,proto3" json:"partial_data,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // What we already know
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClarificationNeeded) Reset() {
+	*x = ClarificationNeeded{}
+	mi := &file_protos_v2_service_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClarificationNeeded) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClarificationNeeded) ProtoMessage() {}
+
+func (x *ClarificationNeeded) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClarificationNeeded.ProtoReflect.Descriptor instead.
+func (*ClarificationNeeded) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ClarificationNeeded) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *ClarificationNeeded) GetQuestions() []*ClarificationQuestion {
+	if x != nil {
+		return x.Questions
+	}
+	return nil
+}
+
+func (x *ClarificationNeeded) GetPartialData() map[string]string {
+	if x != nil {
+		return x.PartialData
+	}
+	return nil
+}
+
+type PreviewPlanRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Intent        *Intent                `protobuf:"bytes,1,opt,name=intent,proto3" json:"intent,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewPlanRequest) Reset() {
+	*x = PreviewPlanRequest{}
+	mi := &file_protos_v2_service_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewPlanRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewPlanRequest) ProtoMessage() {}
+
+func (x *PreviewPlanRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewPlanRequest.ProtoReflect.Descriptor instead.
+func (*PreviewPlanRequest) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *PreviewPlanRequest) GetIntent() *Intent {
+	if x != nil {
+		return x.Intent
+	}
+	return nil
+}
+
+type PreviewPlanResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Blueprint     *Blueprint             `protobuf:"bytes,1,opt,name=blueprint,proto3" json:"blueprint,omitempty"`
+	Preview       *IntentExecution       `protobuf:"bytes,2,opt,name=preview,proto3" json:"preview,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewPlanResponse) Reset() {
+	*x = PreviewPlanResponse{}
+	mi := &file_protos_v2_service_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewPlanResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewPlanResponse) ProtoMessage() {}
+
+func (x *PreviewPlanResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewPlanResponse.ProtoReflect.Descriptor instead.
+func (*PreviewPlanResponse) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *PreviewPlanResponse) GetBlueprint() *Blueprint {
+	if x != nil {
+		return x.Blueprint
+	}
+	return nil
+}
+
+func (x *PreviewPlanResponse) GetPreview() *IntentExecution {
+	if x != nil {
+		return x.Preview
+	}
+	return nil
+}
+
+type ExecuteIntentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Intent        *Intent                `protobuf:"bytes,1,opt,name=intent,proto3" json:"intent,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExecuteIntentRequest) Reset() {
+	*x = ExecuteIntentRequest{}
+	mi := &file_protos_v2_service_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExecuteIntentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExecuteIntentRequest) ProtoMessage() {}
+
+func (x *ExecuteIntentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExecuteIntentRequest.ProtoReflect.Descriptor instead.
+func (*ExecuteIntentRequest) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ExecuteIntentRequest) GetIntent() *Intent {
+	if x != nil {
+		return x.Intent
+	}
+	return nil
+}
+
+type ExecuteIntentResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Blueprint     *Blueprint             `protobuf:"bytes,1,opt,name=blueprint,proto3" json:"blueprint,omitempty"`
+	Execution     *IntentExecution       `protobuf:"bytes,2,opt,name=execution,proto3" json:"execution,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExecuteIntentResponse) Reset() {
+	*x = ExecuteIntentResponse{}
+	mi := &file_protos_v2_service_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExecuteIntentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExecuteIntentResponse) ProtoMessage() {}
+
+func (x *ExecuteIntentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExecuteIntentResponse.ProtoReflect.Descriptor instead.
+func (*ExecuteIntentResponse) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *ExecuteIntentResponse) GetBlueprint() *Blueprint {
+	if x != nil {
+		return x.Blueprint
+	}
+	return nil
+}
+
+func (x *ExecuteIntentResponse) GetExecution() *IntentExecution {
+	if x != nil {
+		return x.Execution
+	}
+	return nil
+}
+
+type ContinueExecutionRequest struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	ExecutionId   string                    `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	Decision      string                    `protobuf:"bytes,2,opt,name=decision,proto3" json:"decision,omitempty"`
+	Inputs        map[string]*VariableValue `protobuf:"bytes,3,rep,name=inputs,proto3" json:"inputs,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ContinueExecutionRequest) Reset() {
+	*x = ContinueExecutionRequest{}
+	mi := &file_protos_v2_service_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ContinueExecutionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ContinueExecutionRequest) ProtoMessage() {}
+
+func (x *ContinueExecutionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ContinueExecutionRequest.ProtoReflect.Descriptor instead.
+func (*ContinueExecutionRequest) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ContinueExecutionRequest) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
+func (x *ContinueExecutionRequest) GetDecision() string {
+	if x != nil {
+		return x.Decision
+	}
+	return ""
+}
+
+func (x *ContinueExecutionRequest) GetInputs() map[string]*VariableValue {
+	if x != nil {
+		return x.Inputs
+	}
+	return nil
+}
+
+type ContinueExecutionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Blueprint     *Blueprint             `protobuf:"bytes,1,opt,name=blueprint,proto3" json:"blueprint,omitempty"`
+	Execution     *IntentExecution       `protobuf:"bytes,2,opt,name=execution,proto3" json:"execution,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ContinueExecutionResponse) Reset() {
+	*x = ContinueExecutionResponse{}
+	mi := &file_protos_v2_service_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ContinueExecutionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ContinueExecutionResponse) ProtoMessage() {}
+
+func (x *ContinueExecutionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ContinueExecutionResponse.ProtoReflect.Descriptor instead.
+func (*ContinueExecutionResponse) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *ContinueExecutionResponse) GetBlueprint() *Blueprint {
+	if x != nil {
+		return x.Blueprint
+	}
+	return nil
+}
+
+func (x *ContinueExecutionResponse) GetExecution() *IntentExecution {
+	if x != nil {
+		return x.Execution
+	}
+	return nil
+}
+
+type ChatUpdateRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExecutionId   string                 `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	UserId        string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChatUpdateRequest) Reset() {
+	*x = ChatUpdateRequest{}
+	mi := &file_protos_v2_service_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChatUpdateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChatUpdateRequest) ProtoMessage() {}
+
+func (x *ChatUpdateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChatUpdateRequest.ProtoReflect.Descriptor instead.
+func (*ChatUpdateRequest) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *ChatUpdateRequest) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
+func (x *ChatUpdateRequest) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *ChatUpdateRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type ChatUpdateResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Intent        *Intent                `protobuf:"bytes,1,opt,name=intent,proto3" json:"intent,omitempty"`
+	Blueprint     *Blueprint             `protobuf:"bytes,2,opt,name=blueprint,proto3" json:"blueprint,omitempty"`
+	Execution     *IntentExecution       `protobuf:"bytes,3,opt,name=execution,proto3" json:"execution,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChatUpdateResponse) Reset() {
+	*x = ChatUpdateResponse{}
+	mi := &file_protos_v2_service_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChatUpdateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChatUpdateResponse) ProtoMessage() {}
+
+func (x *ChatUpdateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protos_v2_service_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChatUpdateResponse.ProtoReflect.Descriptor instead.
+func (*ChatUpdateResponse) Descriptor() ([]byte, []int) {
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ChatUpdateResponse) GetIntent() *Intent {
+	if x != nil {
+		return x.Intent
+	}
+	return nil
+}
+
+func (x *ChatUpdateResponse) GetBlueprint() *Blueprint {
+	if x != nil {
+		return x.Blueprint
+	}
+	return nil
+}
+
+func (x *ChatUpdateResponse) GetExecution() *IntentExecution {
+	if x != nil {
+		return x.Execution
+	}
+	return nil
+}
+
 type ResumeRequest struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	ExecutionId string                 `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
@@ -133,7 +838,7 @@ type ResumeRequest struct {
 
 func (x *ResumeRequest) Reset() {
 	*x = ResumeRequest{}
-	mi := &file_protos_v2_service_proto_msgTypes[2]
+	mi := &file_protos_v2_service_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -145,7 +850,7 @@ func (x *ResumeRequest) String() string {
 func (*ResumeRequest) ProtoMessage() {}
 
 func (x *ResumeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[2]
+	mi := &file_protos_v2_service_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -158,7 +863,7 @@ func (x *ResumeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResumeRequest.ProtoReflect.Descriptor instead.
 func (*ResumeRequest) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{2}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ResumeRequest) GetExecutionId() string {
@@ -206,7 +911,7 @@ type ResumeResponse struct {
 
 func (x *ResumeResponse) Reset() {
 	*x = ResumeResponse{}
-	mi := &file_protos_v2_service_proto_msgTypes[3]
+	mi := &file_protos_v2_service_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -218,7 +923,7 @@ func (x *ResumeResponse) String() string {
 func (*ResumeResponse) ProtoMessage() {}
 
 func (x *ResumeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[3]
+	mi := &file_protos_v2_service_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -231,7 +936,7 @@ func (x *ResumeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResumeResponse.ProtoReflect.Descriptor instead.
 func (*ResumeResponse) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{3}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ResumeResponse) GetBlueprint() *Blueprint {
@@ -257,7 +962,7 @@ type GetVersionHistoryRequest struct {
 
 func (x *GetVersionHistoryRequest) Reset() {
 	*x = GetVersionHistoryRequest{}
-	mi := &file_protos_v2_service_proto_msgTypes[4]
+	mi := &file_protos_v2_service_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -269,7 +974,7 @@ func (x *GetVersionHistoryRequest) String() string {
 func (*GetVersionHistoryRequest) ProtoMessage() {}
 
 func (x *GetVersionHistoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[4]
+	mi := &file_protos_v2_service_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -282,7 +987,7 @@ func (x *GetVersionHistoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetVersionHistoryRequest.ProtoReflect.Descriptor instead.
 func (*GetVersionHistoryRequest) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{4}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetVersionHistoryRequest) GetExecutionId() string {
@@ -304,7 +1009,7 @@ type ItineraryVersion struct {
 
 func (x *ItineraryVersion) Reset() {
 	*x = ItineraryVersion{}
-	mi := &file_protos_v2_service_proto_msgTypes[5]
+	mi := &file_protos_v2_service_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -316,7 +1021,7 @@ func (x *ItineraryVersion) String() string {
 func (*ItineraryVersion) ProtoMessage() {}
 
 func (x *ItineraryVersion) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[5]
+	mi := &file_protos_v2_service_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -329,7 +1034,7 @@ func (x *ItineraryVersion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ItineraryVersion.ProtoReflect.Descriptor instead.
 func (*ItineraryVersion) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{5}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ItineraryVersion) GetVersionId() string {
@@ -369,7 +1074,7 @@ type GetVersionHistoryResponse struct {
 
 func (x *GetVersionHistoryResponse) Reset() {
 	*x = GetVersionHistoryResponse{}
-	mi := &file_protos_v2_service_proto_msgTypes[6]
+	mi := &file_protos_v2_service_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -381,7 +1086,7 @@ func (x *GetVersionHistoryResponse) String() string {
 func (*GetVersionHistoryResponse) ProtoMessage() {}
 
 func (x *GetVersionHistoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[6]
+	mi := &file_protos_v2_service_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -394,7 +1099,7 @@ func (x *GetVersionHistoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetVersionHistoryResponse.ProtoReflect.Descriptor instead.
 func (*GetVersionHistoryResponse) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{6}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GetVersionHistoryResponse) GetVersions() []*ItineraryVersion {
@@ -414,7 +1119,7 @@ type RevertToVersionRequest struct {
 
 func (x *RevertToVersionRequest) Reset() {
 	*x = RevertToVersionRequest{}
-	mi := &file_protos_v2_service_proto_msgTypes[7]
+	mi := &file_protos_v2_service_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -426,7 +1131,7 @@ func (x *RevertToVersionRequest) String() string {
 func (*RevertToVersionRequest) ProtoMessage() {}
 
 func (x *RevertToVersionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[7]
+	mi := &file_protos_v2_service_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -439,7 +1144,7 @@ func (x *RevertToVersionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevertToVersionRequest.ProtoReflect.Descriptor instead.
 func (*RevertToVersionRequest) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{7}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *RevertToVersionRequest) GetExecutionId() string {
@@ -466,7 +1171,7 @@ type RevertToVersionResponse struct {
 
 func (x *RevertToVersionResponse) Reset() {
 	*x = RevertToVersionResponse{}
-	mi := &file_protos_v2_service_proto_msgTypes[8]
+	mi := &file_protos_v2_service_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -478,7 +1183,7 @@ func (x *RevertToVersionResponse) String() string {
 func (*RevertToVersionResponse) ProtoMessage() {}
 
 func (x *RevertToVersionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[8]
+	mi := &file_protos_v2_service_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -491,7 +1196,7 @@ func (x *RevertToVersionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevertToVersionResponse.ProtoReflect.Descriptor instead.
 func (*RevertToVersionResponse) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{8}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *RevertToVersionResponse) GetBlueprint() *Blueprint {
@@ -519,7 +1224,7 @@ type CompareVersionsRequest struct {
 
 func (x *CompareVersionsRequest) Reset() {
 	*x = CompareVersionsRequest{}
-	mi := &file_protos_v2_service_proto_msgTypes[9]
+	mi := &file_protos_v2_service_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -531,7 +1236,7 @@ func (x *CompareVersionsRequest) String() string {
 func (*CompareVersionsRequest) ProtoMessage() {}
 
 func (x *CompareVersionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[9]
+	mi := &file_protos_v2_service_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -544,7 +1249,7 @@ func (x *CompareVersionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompareVersionsRequest.ProtoReflect.Descriptor instead.
 func (*CompareVersionsRequest) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{9}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *CompareVersionsRequest) GetExecutionId() string {
@@ -579,7 +1284,7 @@ type FieldDiff struct {
 
 func (x *FieldDiff) Reset() {
 	*x = FieldDiff{}
-	mi := &file_protos_v2_service_proto_msgTypes[10]
+	mi := &file_protos_v2_service_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -591,7 +1296,7 @@ func (x *FieldDiff) String() string {
 func (*FieldDiff) ProtoMessage() {}
 
 func (x *FieldDiff) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[10]
+	mi := &file_protos_v2_service_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -604,7 +1309,7 @@ func (x *FieldDiff) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FieldDiff.ProtoReflect.Descriptor instead.
 func (*FieldDiff) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{10}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *FieldDiff) GetPath() string {
@@ -639,7 +1344,7 @@ type NodeDiff struct {
 
 func (x *NodeDiff) Reset() {
 	*x = NodeDiff{}
-	mi := &file_protos_v2_service_proto_msgTypes[11]
+	mi := &file_protos_v2_service_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -651,7 +1356,7 @@ func (x *NodeDiff) String() string {
 func (*NodeDiff) ProtoMessage() {}
 
 func (x *NodeDiff) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[11]
+	mi := &file_protos_v2_service_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -664,7 +1369,7 @@ func (x *NodeDiff) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeDiff.ProtoReflect.Descriptor instead.
 func (*NodeDiff) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{11}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *NodeDiff) GetNodeId() string {
@@ -700,7 +1405,7 @@ type RippleEffect struct {
 
 func (x *RippleEffect) Reset() {
 	*x = RippleEffect{}
-	mi := &file_protos_v2_service_proto_msgTypes[12]
+	mi := &file_protos_v2_service_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -712,7 +1417,7 @@ func (x *RippleEffect) String() string {
 func (*RippleEffect) ProtoMessage() {}
 
 func (x *RippleEffect) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[12]
+	mi := &file_protos_v2_service_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -725,7 +1430,7 @@ func (x *RippleEffect) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RippleEffect.ProtoReflect.Descriptor instead.
 func (*RippleEffect) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{12}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *RippleEffect) GetRootNodeId() string {
@@ -766,7 +1471,7 @@ type CompareVersionsResponse struct {
 
 func (x *CompareVersionsResponse) Reset() {
 	*x = CompareVersionsResponse{}
-	mi := &file_protos_v2_service_proto_msgTypes[13]
+	mi := &file_protos_v2_service_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -778,7 +1483,7 @@ func (x *CompareVersionsResponse) String() string {
 func (*CompareVersionsResponse) ProtoMessage() {}
 
 func (x *CompareVersionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[13]
+	mi := &file_protos_v2_service_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -791,7 +1496,7 @@ func (x *CompareVersionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompareVersionsResponse.ProtoReflect.Descriptor instead.
 func (*CompareVersionsResponse) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{13}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *CompareVersionsResponse) GetDiffs() []*NodeDiff {
@@ -821,7 +1526,7 @@ type GetDiffRequest struct {
 
 func (x *GetDiffRequest) Reset() {
 	*x = GetDiffRequest{}
-	mi := &file_protos_v2_service_proto_msgTypes[14]
+	mi := &file_protos_v2_service_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -833,7 +1538,7 @@ func (x *GetDiffRequest) String() string {
 func (*GetDiffRequest) ProtoMessage() {}
 
 func (x *GetDiffRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[14]
+	mi := &file_protos_v2_service_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -846,7 +1551,7 @@ func (x *GetDiffRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDiffRequest.ProtoReflect.Descriptor instead.
 func (*GetDiffRequest) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{14}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *GetDiffRequest) GetExecutionId() string {
@@ -888,7 +1593,7 @@ type GetDiffResponse struct {
 
 func (x *GetDiffResponse) Reset() {
 	*x = GetDiffResponse{}
-	mi := &file_protos_v2_service_proto_msgTypes[15]
+	mi := &file_protos_v2_service_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -900,7 +1605,7 @@ func (x *GetDiffResponse) String() string {
 func (*GetDiffResponse) ProtoMessage() {}
 
 func (x *GetDiffResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[15]
+	mi := &file_protos_v2_service_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -913,7 +1618,7 @@ func (x *GetDiffResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDiffResponse.ProtoReflect.Descriptor instead.
 func (*GetDiffResponse) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{15}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *GetDiffResponse) GetDiffs() []*NodeDiff {
@@ -948,7 +1653,7 @@ type MarkAsSeenRequest struct {
 
 func (x *MarkAsSeenRequest) Reset() {
 	*x = MarkAsSeenRequest{}
-	mi := &file_protos_v2_service_proto_msgTypes[16]
+	mi := &file_protos_v2_service_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -960,7 +1665,7 @@ func (x *MarkAsSeenRequest) String() string {
 func (*MarkAsSeenRequest) ProtoMessage() {}
 
 func (x *MarkAsSeenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[16]
+	mi := &file_protos_v2_service_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -973,7 +1678,7 @@ func (x *MarkAsSeenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MarkAsSeenRequest.ProtoReflect.Descriptor instead.
 func (*MarkAsSeenRequest) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{16}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *MarkAsSeenRequest) GetExecutionId() string {
@@ -1006,7 +1711,7 @@ type MarkAsSeenResponse struct {
 
 func (x *MarkAsSeenResponse) Reset() {
 	*x = MarkAsSeenResponse{}
-	mi := &file_protos_v2_service_proto_msgTypes[17]
+	mi := &file_protos_v2_service_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1018,7 +1723,7 @@ func (x *MarkAsSeenResponse) String() string {
 func (*MarkAsSeenResponse) ProtoMessage() {}
 
 func (x *MarkAsSeenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[17]
+	mi := &file_protos_v2_service_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1031,7 +1736,7 @@ func (x *MarkAsSeenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MarkAsSeenResponse.ProtoReflect.Descriptor instead.
 func (*MarkAsSeenResponse) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{17}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *MarkAsSeenResponse) GetSuccess() bool {
@@ -1053,7 +1758,7 @@ type AcquireLockRequest struct {
 
 func (x *AcquireLockRequest) Reset() {
 	*x = AcquireLockRequest{}
-	mi := &file_protos_v2_service_proto_msgTypes[18]
+	mi := &file_protos_v2_service_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1065,7 +1770,7 @@ func (x *AcquireLockRequest) String() string {
 func (*AcquireLockRequest) ProtoMessage() {}
 
 func (x *AcquireLockRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[18]
+	mi := &file_protos_v2_service_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1078,7 +1783,7 @@ func (x *AcquireLockRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AcquireLockRequest.ProtoReflect.Descriptor instead.
 func (*AcquireLockRequest) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{18}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *AcquireLockRequest) GetExecutionId() string {
@@ -1114,7 +1819,7 @@ type AcquireLockResponse struct {
 
 func (x *AcquireLockResponse) Reset() {
 	*x = AcquireLockResponse{}
-	mi := &file_protos_v2_service_proto_msgTypes[19]
+	mi := &file_protos_v2_service_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1126,7 +1831,7 @@ func (x *AcquireLockResponse) String() string {
 func (*AcquireLockResponse) ProtoMessage() {}
 
 func (x *AcquireLockResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[19]
+	mi := &file_protos_v2_service_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1139,7 +1844,7 @@ func (x *AcquireLockResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AcquireLockResponse.ProtoReflect.Descriptor instead.
 func (*AcquireLockResponse) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{19}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *AcquireLockResponse) GetSuccess() bool {
@@ -1181,7 +1886,7 @@ type ReleaseLockRequest struct {
 
 func (x *ReleaseLockRequest) Reset() {
 	*x = ReleaseLockRequest{}
-	mi := &file_protos_v2_service_proto_msgTypes[20]
+	mi := &file_protos_v2_service_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1193,7 +1898,7 @@ func (x *ReleaseLockRequest) String() string {
 func (*ReleaseLockRequest) ProtoMessage() {}
 
 func (x *ReleaseLockRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[20]
+	mi := &file_protos_v2_service_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1206,7 +1911,7 @@ func (x *ReleaseLockRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseLockRequest.ProtoReflect.Descriptor instead.
 func (*ReleaseLockRequest) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{20}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ReleaseLockRequest) GetExecutionId() string {
@@ -1239,7 +1944,7 @@ type ReleaseLockResponse struct {
 
 func (x *ReleaseLockResponse) Reset() {
 	*x = ReleaseLockResponse{}
-	mi := &file_protos_v2_service_proto_msgTypes[21]
+	mi := &file_protos_v2_service_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1251,7 +1956,7 @@ func (x *ReleaseLockResponse) String() string {
 func (*ReleaseLockResponse) ProtoMessage() {}
 
 func (x *ReleaseLockResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[21]
+	mi := &file_protos_v2_service_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1264,7 +1969,7 @@ func (x *ReleaseLockResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseLockResponse.ProtoReflect.Descriptor instead.
 func (*ReleaseLockResponse) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{21}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ReleaseLockResponse) GetSuccess() bool {
@@ -1283,7 +1988,7 @@ type GetLocksRequest struct {
 
 func (x *GetLocksRequest) Reset() {
 	*x = GetLocksRequest{}
-	mi := &file_protos_v2_service_proto_msgTypes[22]
+	mi := &file_protos_v2_service_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1295,7 +2000,7 @@ func (x *GetLocksRequest) String() string {
 func (*GetLocksRequest) ProtoMessage() {}
 
 func (x *GetLocksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[22]
+	mi := &file_protos_v2_service_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1308,7 +2013,7 @@ func (x *GetLocksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLocksRequest.ProtoReflect.Descriptor instead.
 func (*GetLocksRequest) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{22}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *GetLocksRequest) GetExecutionId() string {
@@ -1330,7 +2035,7 @@ type BlockLockInfo struct {
 
 func (x *BlockLockInfo) Reset() {
 	*x = BlockLockInfo{}
-	mi := &file_protos_v2_service_proto_msgTypes[23]
+	mi := &file_protos_v2_service_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1342,7 +2047,7 @@ func (x *BlockLockInfo) String() string {
 func (*BlockLockInfo) ProtoMessage() {}
 
 func (x *BlockLockInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[23]
+	mi := &file_protos_v2_service_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1355,7 +2060,7 @@ func (x *BlockLockInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BlockLockInfo.ProtoReflect.Descriptor instead.
 func (*BlockLockInfo) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{23}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *BlockLockInfo) GetLockId() string {
@@ -1395,7 +2100,7 @@ type GetLocksResponse struct {
 
 func (x *GetLocksResponse) Reset() {
 	*x = GetLocksResponse{}
-	mi := &file_protos_v2_service_proto_msgTypes[24]
+	mi := &file_protos_v2_service_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1407,7 +2112,7 @@ func (x *GetLocksResponse) String() string {
 func (*GetLocksResponse) ProtoMessage() {}
 
 func (x *GetLocksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[24]
+	mi := &file_protos_v2_service_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1420,7 +2125,7 @@ func (x *GetLocksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLocksResponse.ProtoReflect.Descriptor instead.
 func (*GetLocksResponse) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{24}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *GetLocksResponse) GetLocks() []*BlockLockInfo {
@@ -1448,7 +2153,7 @@ type ScenarioInfo struct {
 
 func (x *ScenarioInfo) Reset() {
 	*x = ScenarioInfo{}
-	mi := &file_protos_v2_service_proto_msgTypes[25]
+	mi := &file_protos_v2_service_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1460,7 +2165,7 @@ func (x *ScenarioInfo) String() string {
 func (*ScenarioInfo) ProtoMessage() {}
 
 func (x *ScenarioInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[25]
+	mi := &file_protos_v2_service_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1473,7 +2178,7 @@ func (x *ScenarioInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScenarioInfo.ProtoReflect.Descriptor instead.
 func (*ScenarioInfo) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{25}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ScenarioInfo) GetScenarioId() string {
@@ -1534,7 +2239,7 @@ type GetScenariosRequest struct {
 
 func (x *GetScenariosRequest) Reset() {
 	*x = GetScenariosRequest{}
-	mi := &file_protos_v2_service_proto_msgTypes[26]
+	mi := &file_protos_v2_service_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1546,7 +2251,7 @@ func (x *GetScenariosRequest) String() string {
 func (*GetScenariosRequest) ProtoMessage() {}
 
 func (x *GetScenariosRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[26]
+	mi := &file_protos_v2_service_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1559,7 +2264,7 @@ func (x *GetScenariosRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetScenariosRequest.ProtoReflect.Descriptor instead.
 func (*GetScenariosRequest) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{26}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *GetScenariosRequest) GetExecutionId() string {
@@ -1579,7 +2284,7 @@ type GetScenariosResponse struct {
 
 func (x *GetScenariosResponse) Reset() {
 	*x = GetScenariosResponse{}
-	mi := &file_protos_v2_service_proto_msgTypes[27]
+	mi := &file_protos_v2_service_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1591,7 +2296,7 @@ func (x *GetScenariosResponse) String() string {
 func (*GetScenariosResponse) ProtoMessage() {}
 
 func (x *GetScenariosResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[27]
+	mi := &file_protos_v2_service_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1604,7 +2309,7 @@ func (x *GetScenariosResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetScenariosResponse.ProtoReflect.Descriptor instead.
 func (*GetScenariosResponse) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{27}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *GetScenariosResponse) GetScenarios() []*ScenarioInfo {
@@ -1631,7 +2336,7 @@ type PromoteScenarioRequest struct {
 
 func (x *PromoteScenarioRequest) Reset() {
 	*x = PromoteScenarioRequest{}
-	mi := &file_protos_v2_service_proto_msgTypes[28]
+	mi := &file_protos_v2_service_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1643,7 +2348,7 @@ func (x *PromoteScenarioRequest) String() string {
 func (*PromoteScenarioRequest) ProtoMessage() {}
 
 func (x *PromoteScenarioRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[28]
+	mi := &file_protos_v2_service_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1656,7 +2361,7 @@ func (x *PromoteScenarioRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PromoteScenarioRequest.ProtoReflect.Descriptor instead.
 func (*PromoteScenarioRequest) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{28}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *PromoteScenarioRequest) GetExecutionId() string {
@@ -1684,7 +2389,7 @@ type PromoteScenarioResponse struct {
 
 func (x *PromoteScenarioResponse) Reset() {
 	*x = PromoteScenarioResponse{}
-	mi := &file_protos_v2_service_proto_msgTypes[29]
+	mi := &file_protos_v2_service_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1696,7 +2401,7 @@ func (x *PromoteScenarioResponse) String() string {
 func (*PromoteScenarioResponse) ProtoMessage() {}
 
 func (x *PromoteScenarioResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[29]
+	mi := &file_protos_v2_service_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1709,7 +2414,7 @@ func (x *PromoteScenarioResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PromoteScenarioResponse.ProtoReflect.Descriptor instead.
 func (*PromoteScenarioResponse) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{29}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *PromoteScenarioResponse) GetBlueprint() *Blueprint {
@@ -1743,7 +2448,7 @@ type CompareScenariosRequest struct {
 
 func (x *CompareScenariosRequest) Reset() {
 	*x = CompareScenariosRequest{}
-	mi := &file_protos_v2_service_proto_msgTypes[30]
+	mi := &file_protos_v2_service_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1755,7 +2460,7 @@ func (x *CompareScenariosRequest) String() string {
 func (*CompareScenariosRequest) ProtoMessage() {}
 
 func (x *CompareScenariosRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[30]
+	mi := &file_protos_v2_service_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1768,7 +2473,7 @@ func (x *CompareScenariosRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompareScenariosRequest.ProtoReflect.Descriptor instead.
 func (*CompareScenariosRequest) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{30}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *CompareScenariosRequest) GetExecutionId() string {
@@ -1797,7 +2502,7 @@ type ScenarioComparison struct {
 
 func (x *ScenarioComparison) Reset() {
 	*x = ScenarioComparison{}
-	mi := &file_protos_v2_service_proto_msgTypes[31]
+	mi := &file_protos_v2_service_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1809,7 +2514,7 @@ func (x *ScenarioComparison) String() string {
 func (*ScenarioComparison) ProtoMessage() {}
 
 func (x *ScenarioComparison) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[31]
+	mi := &file_protos_v2_service_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1822,7 +2527,7 @@ func (x *ScenarioComparison) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScenarioComparison.ProtoReflect.Descriptor instead.
 func (*ScenarioComparison) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{31}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *ScenarioComparison) GetScenarioId() string {
@@ -1863,7 +2568,7 @@ type CompareScenariosResponse struct {
 
 func (x *CompareScenariosResponse) Reset() {
 	*x = CompareScenariosResponse{}
-	mi := &file_protos_v2_service_proto_msgTypes[32]
+	mi := &file_protos_v2_service_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1875,7 +2580,7 @@ func (x *CompareScenariosResponse) String() string {
 func (*CompareScenariosResponse) ProtoMessage() {}
 
 func (x *CompareScenariosResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[32]
+	mi := &file_protos_v2_service_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1888,7 +2593,7 @@ func (x *CompareScenariosResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompareScenariosResponse.ProtoReflect.Descriptor instead.
 func (*CompareScenariosResponse) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{32}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *CompareScenariosResponse) GetScenarios() []*ScenarioComparison {
@@ -1919,7 +2624,7 @@ type ResumeWithScenarioRequest struct {
 
 func (x *ResumeWithScenarioRequest) Reset() {
 	*x = ResumeWithScenarioRequest{}
-	mi := &file_protos_v2_service_proto_msgTypes[33]
+	mi := &file_protos_v2_service_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1931,7 +2636,7 @@ func (x *ResumeWithScenarioRequest) String() string {
 func (*ResumeWithScenarioRequest) ProtoMessage() {}
 
 func (x *ResumeWithScenarioRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[33]
+	mi := &file_protos_v2_service_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1944,7 +2649,7 @@ func (x *ResumeWithScenarioRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResumeWithScenarioRequest.ProtoReflect.Descriptor instead.
 func (*ResumeWithScenarioRequest) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{33}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ResumeWithScenarioRequest) GetExecutionId() string {
@@ -1992,7 +2697,7 @@ type ResumeWithScenarioResponse struct {
 
 func (x *ResumeWithScenarioResponse) Reset() {
 	*x = ResumeWithScenarioResponse{}
-	mi := &file_protos_v2_service_proto_msgTypes[34]
+	mi := &file_protos_v2_service_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2004,7 +2709,7 @@ func (x *ResumeWithScenarioResponse) String() string {
 func (*ResumeWithScenarioResponse) ProtoMessage() {}
 
 func (x *ResumeWithScenarioResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protos_v2_service_proto_msgTypes[34]
+	mi := &file_protos_v2_service_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2017,7 +2722,7 @@ func (x *ResumeWithScenarioResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResumeWithScenarioResponse.ProtoReflect.Descriptor instead.
 func (*ResumeWithScenarioResponse) Descriptor() ([]byte, []int) {
-	return file_protos_v2_service_proto_rawDescGZIP(), []int{34}
+	return file_protos_v2_service_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *ResumeWithScenarioResponse) GetBlueprint() *Blueprint {
@@ -2038,12 +2743,63 @@ var File_protos_v2_service_proto protoreflect.FileDescriptor
 
 const file_protos_v2_service_proto_rawDesc = "" +
 	"\n" +
-	"\x17protos/v2/service.proto\x12\x0ftravelingman.v2\x1a\x19protos/v2/blueprint.proto\"#\n" +
+	"\x17protos/v2/service.proto\x12\x0ftravelingman.v2\x1a\x19protos/v2/blueprint.proto\x1a\x16protos/v2/intent.proto\"#\n" +
 	"\vPlanRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\"\x85\x01\n" +
 	"\fPlanResponse\x128\n" +
 	"\tblueprint\x18\x01 \x01(\v2\x1a.travelingman.v2.BlueprintR\tblueprint\x12;\n" +
-	"\acontext\x18\x02 \x01(\v2!.travelingman.v2.ExecutionContextR\acontext\"\xbb\x02\n" +
+	"\acontext\x18\x02 \x01(\v2!.travelingman.v2.ExecutionContextR\acontext\"X\n" +
+	"\x15GenerateIntentRequest\x12\x14\n" +
+	"\x05query\x18\x01 \x01(\tR\x05query\x12)\n" +
+	"\x10previous_context\x18\x02 \x01(\tR\x0fpreviousContext\"\xd5\x01\n" +
+	"\x15ClarificationQuestion\x12\x1d\n" +
+	"\n" +
+	"field_name\x18\x01 \x01(\tR\tfieldName\x12#\n" +
+	"\rquestion_text\x18\x02 \x01(\tR\fquestionText\x12\x1d\n" +
+	"\n" +
+	"field_type\x18\x03 \x01(\tR\tfieldType\x12\x18\n" +
+	"\aoptions\x18\x04 \x03(\tR\aoptions\x12\x1a\n" +
+	"\brequired\x18\x05 \x01(\bR\brequired\x12#\n" +
+	"\rdefault_value\x18\x06 \x01(\tR\fdefaultValue\"\xb0\x01\n" +
+	"\x16GenerateIntentResponse\x121\n" +
+	"\x06intent\x18\x01 \x01(\v2\x17.travelingman.v2.IntentH\x00R\x06intent\x12Y\n" +
+	"\x14clarification_needed\x18\x02 \x01(\v2$.travelingman.v2.ClarificationNeededH\x00R\x13clarificationNeededB\b\n" +
+	"\x06result\"\x8f\x02\n" +
+	"\x13ClarificationNeeded\x12\x18\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage\x12D\n" +
+	"\tquestions\x18\x02 \x03(\v2&.travelingman.v2.ClarificationQuestionR\tquestions\x12X\n" +
+	"\fpartial_data\x18\x03 \x03(\v25.travelingman.v2.ClarificationNeeded.PartialDataEntryR\vpartialData\x1a>\n" +
+	"\x10PartialDataEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"E\n" +
+	"\x12PreviewPlanRequest\x12/\n" +
+	"\x06intent\x18\x01 \x01(\v2\x17.travelingman.v2.IntentR\x06intent\"\x8b\x01\n" +
+	"\x13PreviewPlanResponse\x128\n" +
+	"\tblueprint\x18\x01 \x01(\v2\x1a.travelingman.v2.BlueprintR\tblueprint\x12:\n" +
+	"\apreview\x18\x02 \x01(\v2 .travelingman.v2.IntentExecutionR\apreview\"G\n" +
+	"\x14ExecuteIntentRequest\x12/\n" +
+	"\x06intent\x18\x01 \x01(\v2\x17.travelingman.v2.IntentR\x06intent\"\x91\x01\n" +
+	"\x15ExecuteIntentResponse\x128\n" +
+	"\tblueprint\x18\x01 \x01(\v2\x1a.travelingman.v2.BlueprintR\tblueprint\x12>\n" +
+	"\texecution\x18\x02 \x01(\v2 .travelingman.v2.IntentExecutionR\texecution\"\x83\x02\n" +
+	"\x18ContinueExecutionRequest\x12!\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\x12\x1a\n" +
+	"\bdecision\x18\x02 \x01(\tR\bdecision\x12M\n" +
+	"\x06inputs\x18\x03 \x03(\v25.travelingman.v2.ContinueExecutionRequest.InputsEntryR\x06inputs\x1aY\n" +
+	"\vInputsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x124\n" +
+	"\x05value\x18\x02 \x01(\v2\x1e.travelingman.v2.VariableValueR\x05value:\x028\x01\"\x95\x01\n" +
+	"\x19ContinueExecutionResponse\x128\n" +
+	"\tblueprint\x18\x01 \x01(\v2\x1a.travelingman.v2.BlueprintR\tblueprint\x12>\n" +
+	"\texecution\x18\x02 \x01(\v2 .travelingman.v2.IntentExecutionR\texecution\"i\n" +
+	"\x11ChatUpdateRequest\x12!\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12\x17\n" +
+	"\auser_id\x18\x03 \x01(\tR\x06userId\"\xbf\x01\n" +
+	"\x12ChatUpdateResponse\x12/\n" +
+	"\x06intent\x18\x01 \x01(\v2\x17.travelingman.v2.IntentR\x06intent\x128\n" +
+	"\tblueprint\x18\x02 \x01(\v2\x1a.travelingman.v2.BlueprintR\tblueprint\x12>\n" +
+	"\texecution\x18\x03 \x01(\v2 .travelingman.v2.IntentExecutionR\texecution\"\xbb\x02\n" +
 	"\rResumeRequest\x12!\n" +
 	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\x12\x19\n" +
 	"\bblock_id\x18\x02 \x01(\tR\ablockId\x124\n" +
@@ -2197,8 +2953,7 @@ const file_protos_v2_service_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\v2\x1e.travelingman.v2.VariableValueR\x05value:\x028\x01\"\x93\x01\n" +
 	"\x1aResumeWithScenarioResponse\x128\n" +
 	"\tblueprint\x18\x01 \x01(\v2\x1a.travelingman.v2.BlueprintR\tblueprint\x12;\n" +
-	"\acontext\x18\x02 \x01(\v2!.travelingman.v2.ExecutionContextR\acontext2\xe7\n" +
-	"\n" +
+	"\acontext\x18\x02 \x01(\v2!.travelingman.v2.ExecutionContextR\acontext2\xd0\x0e\n" +
 	"\x0fTravelServiceV2\x12C\n" +
 	"\x04Plan\x12\x1c.travelingman.v2.PlanRequest\x1a\x1d.travelingman.v2.PlanResponse\x12G\n" +
 	"\bPlanMock\x12\x1c.travelingman.v2.PlanRequest\x1a\x1d.travelingman.v2.PlanResponse\x12I\n" +
@@ -2215,7 +2970,12 @@ const file_protos_v2_service_proto_rawDesc = "" +
 	"\fGetScenarios\x12$.travelingman.v2.GetScenariosRequest\x1a%.travelingman.v2.GetScenariosResponse\x12d\n" +
 	"\x0fPromoteScenario\x12'.travelingman.v2.PromoteScenarioRequest\x1a(.travelingman.v2.PromoteScenarioResponse\x12g\n" +
 	"\x10CompareScenarios\x12(.travelingman.v2.CompareScenariosRequest\x1a).travelingman.v2.CompareScenariosResponse\x12m\n" +
-	"\x12ResumeWithScenario\x12*.travelingman.v2.ResumeWithScenarioRequest\x1a+.travelingman.v2.ResumeWithScenarioResponseB&Z$github.com/va6996/travelingman/pb/v2b\x06proto3"
+	"\x12ResumeWithScenario\x12*.travelingman.v2.ResumeWithScenarioRequest\x1a+.travelingman.v2.ResumeWithScenarioResponse\x12a\n" +
+	"\x0eGenerateIntent\x12&.travelingman.v2.GenerateIntentRequest\x1a'.travelingman.v2.GenerateIntentResponse\x12X\n" +
+	"\vPreviewPlan\x12#.travelingman.v2.PreviewPlanRequest\x1a$.travelingman.v2.PreviewPlanResponse\x12^\n" +
+	"\rExecuteIntent\x12%.travelingman.v2.ExecuteIntentRequest\x1a&.travelingman.v2.ExecuteIntentResponse\x12j\n" +
+	"\x11ContinueExecution\x12).travelingman.v2.ContinueExecutionRequest\x1a*.travelingman.v2.ContinueExecutionResponse\x12^\n" +
+	"\x13UpdateIntentViaChat\x12\".travelingman.v2.ChatUpdateRequest\x1a#.travelingman.v2.ChatUpdateResponseB&Z$github.com/va6996/travelingman/pb/v2b\x06proto3"
 
 var (
 	file_protos_v2_service_proto_rawDescOnce sync.Once
@@ -2229,114 +2989,157 @@ func file_protos_v2_service_proto_rawDescGZIP() []byte {
 	return file_protos_v2_service_proto_rawDescData
 }
 
-var file_protos_v2_service_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
+var file_protos_v2_service_proto_msgTypes = make([]protoimpl.MessageInfo, 53)
 var file_protos_v2_service_proto_goTypes = []any{
 	(*PlanRequest)(nil),                // 0: travelingman.v2.PlanRequest
 	(*PlanResponse)(nil),               // 1: travelingman.v2.PlanResponse
-	(*ResumeRequest)(nil),              // 2: travelingman.v2.ResumeRequest
-	(*ResumeResponse)(nil),             // 3: travelingman.v2.ResumeResponse
-	(*GetVersionHistoryRequest)(nil),   // 4: travelingman.v2.GetVersionHistoryRequest
-	(*ItineraryVersion)(nil),           // 5: travelingman.v2.ItineraryVersion
-	(*GetVersionHistoryResponse)(nil),  // 6: travelingman.v2.GetVersionHistoryResponse
-	(*RevertToVersionRequest)(nil),     // 7: travelingman.v2.RevertToVersionRequest
-	(*RevertToVersionResponse)(nil),    // 8: travelingman.v2.RevertToVersionResponse
-	(*CompareVersionsRequest)(nil),     // 9: travelingman.v2.CompareVersionsRequest
-	(*FieldDiff)(nil),                  // 10: travelingman.v2.FieldDiff
-	(*NodeDiff)(nil),                   // 11: travelingman.v2.NodeDiff
-	(*RippleEffect)(nil),               // 12: travelingman.v2.RippleEffect
-	(*CompareVersionsResponse)(nil),    // 13: travelingman.v2.CompareVersionsResponse
-	(*GetDiffRequest)(nil),             // 14: travelingman.v2.GetDiffRequest
-	(*GetDiffResponse)(nil),            // 15: travelingman.v2.GetDiffResponse
-	(*MarkAsSeenRequest)(nil),          // 16: travelingman.v2.MarkAsSeenRequest
-	(*MarkAsSeenResponse)(nil),         // 17: travelingman.v2.MarkAsSeenResponse
-	(*AcquireLockRequest)(nil),         // 18: travelingman.v2.AcquireLockRequest
-	(*AcquireLockResponse)(nil),        // 19: travelingman.v2.AcquireLockResponse
-	(*ReleaseLockRequest)(nil),         // 20: travelingman.v2.ReleaseLockRequest
-	(*ReleaseLockResponse)(nil),        // 21: travelingman.v2.ReleaseLockResponse
-	(*GetLocksRequest)(nil),            // 22: travelingman.v2.GetLocksRequest
-	(*BlockLockInfo)(nil),              // 23: travelingman.v2.BlockLockInfo
-	(*GetLocksResponse)(nil),           // 24: travelingman.v2.GetLocksResponse
-	(*ScenarioInfo)(nil),               // 25: travelingman.v2.ScenarioInfo
-	(*GetScenariosRequest)(nil),        // 26: travelingman.v2.GetScenariosRequest
-	(*GetScenariosResponse)(nil),       // 27: travelingman.v2.GetScenariosResponse
-	(*PromoteScenarioRequest)(nil),     // 28: travelingman.v2.PromoteScenarioRequest
-	(*PromoteScenarioResponse)(nil),    // 29: travelingman.v2.PromoteScenarioResponse
-	(*CompareScenariosRequest)(nil),    // 30: travelingman.v2.CompareScenariosRequest
-	(*ScenarioComparison)(nil),         // 31: travelingman.v2.ScenarioComparison
-	(*CompareScenariosResponse)(nil),   // 32: travelingman.v2.CompareScenariosResponse
-	(*ResumeWithScenarioRequest)(nil),  // 33: travelingman.v2.ResumeWithScenarioRequest
-	(*ResumeWithScenarioResponse)(nil), // 34: travelingman.v2.ResumeWithScenarioResponse
-	nil,                                // 35: travelingman.v2.ResumeRequest.InputsEntry
-	nil,                                // 36: travelingman.v2.ScenarioInfo.SummaryEntry
-	nil,                                // 37: travelingman.v2.ScenarioComparison.VariablesEntry
-	nil,                                // 38: travelingman.v2.ResumeWithScenarioRequest.InputsEntry
-	(*Blueprint)(nil),                  // 39: travelingman.v2.Blueprint
-	(*ExecutionContext)(nil),           // 40: travelingman.v2.ExecutionContext
-	(*VariableValue)(nil),              // 41: travelingman.v2.VariableValue
+	(*GenerateIntentRequest)(nil),      // 2: travelingman.v2.GenerateIntentRequest
+	(*ClarificationQuestion)(nil),      // 3: travelingman.v2.ClarificationQuestion
+	(*GenerateIntentResponse)(nil),     // 4: travelingman.v2.GenerateIntentResponse
+	(*ClarificationNeeded)(nil),        // 5: travelingman.v2.ClarificationNeeded
+	(*PreviewPlanRequest)(nil),         // 6: travelingman.v2.PreviewPlanRequest
+	(*PreviewPlanResponse)(nil),        // 7: travelingman.v2.PreviewPlanResponse
+	(*ExecuteIntentRequest)(nil),       // 8: travelingman.v2.ExecuteIntentRequest
+	(*ExecuteIntentResponse)(nil),      // 9: travelingman.v2.ExecuteIntentResponse
+	(*ContinueExecutionRequest)(nil),   // 10: travelingman.v2.ContinueExecutionRequest
+	(*ContinueExecutionResponse)(nil),  // 11: travelingman.v2.ContinueExecutionResponse
+	(*ChatUpdateRequest)(nil),          // 12: travelingman.v2.ChatUpdateRequest
+	(*ChatUpdateResponse)(nil),         // 13: travelingman.v2.ChatUpdateResponse
+	(*ResumeRequest)(nil),              // 14: travelingman.v2.ResumeRequest
+	(*ResumeResponse)(nil),             // 15: travelingman.v2.ResumeResponse
+	(*GetVersionHistoryRequest)(nil),   // 16: travelingman.v2.GetVersionHistoryRequest
+	(*ItineraryVersion)(nil),           // 17: travelingman.v2.ItineraryVersion
+	(*GetVersionHistoryResponse)(nil),  // 18: travelingman.v2.GetVersionHistoryResponse
+	(*RevertToVersionRequest)(nil),     // 19: travelingman.v2.RevertToVersionRequest
+	(*RevertToVersionResponse)(nil),    // 20: travelingman.v2.RevertToVersionResponse
+	(*CompareVersionsRequest)(nil),     // 21: travelingman.v2.CompareVersionsRequest
+	(*FieldDiff)(nil),                  // 22: travelingman.v2.FieldDiff
+	(*NodeDiff)(nil),                   // 23: travelingman.v2.NodeDiff
+	(*RippleEffect)(nil),               // 24: travelingman.v2.RippleEffect
+	(*CompareVersionsResponse)(nil),    // 25: travelingman.v2.CompareVersionsResponse
+	(*GetDiffRequest)(nil),             // 26: travelingman.v2.GetDiffRequest
+	(*GetDiffResponse)(nil),            // 27: travelingman.v2.GetDiffResponse
+	(*MarkAsSeenRequest)(nil),          // 28: travelingman.v2.MarkAsSeenRequest
+	(*MarkAsSeenResponse)(nil),         // 29: travelingman.v2.MarkAsSeenResponse
+	(*AcquireLockRequest)(nil),         // 30: travelingman.v2.AcquireLockRequest
+	(*AcquireLockResponse)(nil),        // 31: travelingman.v2.AcquireLockResponse
+	(*ReleaseLockRequest)(nil),         // 32: travelingman.v2.ReleaseLockRequest
+	(*ReleaseLockResponse)(nil),        // 33: travelingman.v2.ReleaseLockResponse
+	(*GetLocksRequest)(nil),            // 34: travelingman.v2.GetLocksRequest
+	(*BlockLockInfo)(nil),              // 35: travelingman.v2.BlockLockInfo
+	(*GetLocksResponse)(nil),           // 36: travelingman.v2.GetLocksResponse
+	(*ScenarioInfo)(nil),               // 37: travelingman.v2.ScenarioInfo
+	(*GetScenariosRequest)(nil),        // 38: travelingman.v2.GetScenariosRequest
+	(*GetScenariosResponse)(nil),       // 39: travelingman.v2.GetScenariosResponse
+	(*PromoteScenarioRequest)(nil),     // 40: travelingman.v2.PromoteScenarioRequest
+	(*PromoteScenarioResponse)(nil),    // 41: travelingman.v2.PromoteScenarioResponse
+	(*CompareScenariosRequest)(nil),    // 42: travelingman.v2.CompareScenariosRequest
+	(*ScenarioComparison)(nil),         // 43: travelingman.v2.ScenarioComparison
+	(*CompareScenariosResponse)(nil),   // 44: travelingman.v2.CompareScenariosResponse
+	(*ResumeWithScenarioRequest)(nil),  // 45: travelingman.v2.ResumeWithScenarioRequest
+	(*ResumeWithScenarioResponse)(nil), // 46: travelingman.v2.ResumeWithScenarioResponse
+	nil,                                // 47: travelingman.v2.ClarificationNeeded.PartialDataEntry
+	nil,                                // 48: travelingman.v2.ContinueExecutionRequest.InputsEntry
+	nil,                                // 49: travelingman.v2.ResumeRequest.InputsEntry
+	nil,                                // 50: travelingman.v2.ScenarioInfo.SummaryEntry
+	nil,                                // 51: travelingman.v2.ScenarioComparison.VariablesEntry
+	nil,                                // 52: travelingman.v2.ResumeWithScenarioRequest.InputsEntry
+	(*Blueprint)(nil),                  // 53: travelingman.v2.Blueprint
+	(*ExecutionContext)(nil),           // 54: travelingman.v2.ExecutionContext
+	(*Intent)(nil),                     // 55: travelingman.v2.Intent
+	(*IntentExecution)(nil),            // 56: travelingman.v2.IntentExecution
+	(*VariableValue)(nil),              // 57: travelingman.v2.VariableValue
 }
 var file_protos_v2_service_proto_depIdxs = []int32{
-	39, // 0: travelingman.v2.PlanResponse.blueprint:type_name -> travelingman.v2.Blueprint
-	40, // 1: travelingman.v2.PlanResponse.context:type_name -> travelingman.v2.ExecutionContext
-	41, // 2: travelingman.v2.ResumeRequest.input:type_name -> travelingman.v2.VariableValue
-	35, // 3: travelingman.v2.ResumeRequest.inputs:type_name -> travelingman.v2.ResumeRequest.InputsEntry
-	39, // 4: travelingman.v2.ResumeResponse.blueprint:type_name -> travelingman.v2.Blueprint
-	40, // 5: travelingman.v2.ResumeResponse.context:type_name -> travelingman.v2.ExecutionContext
-	5,  // 6: travelingman.v2.GetVersionHistoryResponse.versions:type_name -> travelingman.v2.ItineraryVersion
-	39, // 7: travelingman.v2.RevertToVersionResponse.blueprint:type_name -> travelingman.v2.Blueprint
-	40, // 8: travelingman.v2.RevertToVersionResponse.context:type_name -> travelingman.v2.ExecutionContext
-	10, // 9: travelingman.v2.NodeDiff.fields:type_name -> travelingman.v2.FieldDiff
-	11, // 10: travelingman.v2.CompareVersionsResponse.diffs:type_name -> travelingman.v2.NodeDiff
-	12, // 11: travelingman.v2.CompareVersionsResponse.ripple_effects:type_name -> travelingman.v2.RippleEffect
-	11, // 12: travelingman.v2.GetDiffResponse.diffs:type_name -> travelingman.v2.NodeDiff
-	12, // 13: travelingman.v2.GetDiffResponse.ripple_effects:type_name -> travelingman.v2.RippleEffect
-	23, // 14: travelingman.v2.GetLocksResponse.locks:type_name -> travelingman.v2.BlockLockInfo
-	36, // 15: travelingman.v2.ScenarioInfo.summary:type_name -> travelingman.v2.ScenarioInfo.SummaryEntry
-	25, // 16: travelingman.v2.GetScenariosResponse.scenarios:type_name -> travelingman.v2.ScenarioInfo
-	39, // 17: travelingman.v2.PromoteScenarioResponse.blueprint:type_name -> travelingman.v2.Blueprint
-	40, // 18: travelingman.v2.PromoteScenarioResponse.context:type_name -> travelingman.v2.ExecutionContext
-	37, // 19: travelingman.v2.ScenarioComparison.variables:type_name -> travelingman.v2.ScenarioComparison.VariablesEntry
-	31, // 20: travelingman.v2.CompareScenariosResponse.scenarios:type_name -> travelingman.v2.ScenarioComparison
-	38, // 21: travelingman.v2.ResumeWithScenarioRequest.inputs:type_name -> travelingman.v2.ResumeWithScenarioRequest.InputsEntry
-	39, // 22: travelingman.v2.ResumeWithScenarioResponse.blueprint:type_name -> travelingman.v2.Blueprint
-	40, // 23: travelingman.v2.ResumeWithScenarioResponse.context:type_name -> travelingman.v2.ExecutionContext
-	41, // 24: travelingman.v2.ResumeRequest.InputsEntry.value:type_name -> travelingman.v2.VariableValue
-	41, // 25: travelingman.v2.ScenarioComparison.VariablesEntry.value:type_name -> travelingman.v2.VariableValue
-	41, // 26: travelingman.v2.ResumeWithScenarioRequest.InputsEntry.value:type_name -> travelingman.v2.VariableValue
-	0,  // 27: travelingman.v2.TravelServiceV2.Plan:input_type -> travelingman.v2.PlanRequest
-	0,  // 28: travelingman.v2.TravelServiceV2.PlanMock:input_type -> travelingman.v2.PlanRequest
-	2,  // 29: travelingman.v2.TravelServiceV2.Resume:input_type -> travelingman.v2.ResumeRequest
-	4,  // 30: travelingman.v2.TravelServiceV2.GetVersionHistory:input_type -> travelingman.v2.GetVersionHistoryRequest
-	7,  // 31: travelingman.v2.TravelServiceV2.RevertToVersion:input_type -> travelingman.v2.RevertToVersionRequest
-	9,  // 32: travelingman.v2.TravelServiceV2.CompareVersions:input_type -> travelingman.v2.CompareVersionsRequest
-	14, // 33: travelingman.v2.TravelServiceV2.GetDiff:input_type -> travelingman.v2.GetDiffRequest
-	16, // 34: travelingman.v2.TravelServiceV2.MarkAsSeen:input_type -> travelingman.v2.MarkAsSeenRequest
-	18, // 35: travelingman.v2.TravelServiceV2.AcquireLock:input_type -> travelingman.v2.AcquireLockRequest
-	20, // 36: travelingman.v2.TravelServiceV2.ReleaseLock:input_type -> travelingman.v2.ReleaseLockRequest
-	22, // 37: travelingman.v2.TravelServiceV2.GetLocks:input_type -> travelingman.v2.GetLocksRequest
-	26, // 38: travelingman.v2.TravelServiceV2.GetScenarios:input_type -> travelingman.v2.GetScenariosRequest
-	28, // 39: travelingman.v2.TravelServiceV2.PromoteScenario:input_type -> travelingman.v2.PromoteScenarioRequest
-	30, // 40: travelingman.v2.TravelServiceV2.CompareScenarios:input_type -> travelingman.v2.CompareScenariosRequest
-	33, // 41: travelingman.v2.TravelServiceV2.ResumeWithScenario:input_type -> travelingman.v2.ResumeWithScenarioRequest
-	1,  // 42: travelingman.v2.TravelServiceV2.Plan:output_type -> travelingman.v2.PlanResponse
-	1,  // 43: travelingman.v2.TravelServiceV2.PlanMock:output_type -> travelingman.v2.PlanResponse
-	3,  // 44: travelingman.v2.TravelServiceV2.Resume:output_type -> travelingman.v2.ResumeResponse
-	6,  // 45: travelingman.v2.TravelServiceV2.GetVersionHistory:output_type -> travelingman.v2.GetVersionHistoryResponse
-	8,  // 46: travelingman.v2.TravelServiceV2.RevertToVersion:output_type -> travelingman.v2.RevertToVersionResponse
-	13, // 47: travelingman.v2.TravelServiceV2.CompareVersions:output_type -> travelingman.v2.CompareVersionsResponse
-	15, // 48: travelingman.v2.TravelServiceV2.GetDiff:output_type -> travelingman.v2.GetDiffResponse
-	17, // 49: travelingman.v2.TravelServiceV2.MarkAsSeen:output_type -> travelingman.v2.MarkAsSeenResponse
-	19, // 50: travelingman.v2.TravelServiceV2.AcquireLock:output_type -> travelingman.v2.AcquireLockResponse
-	21, // 51: travelingman.v2.TravelServiceV2.ReleaseLock:output_type -> travelingman.v2.ReleaseLockResponse
-	24, // 52: travelingman.v2.TravelServiceV2.GetLocks:output_type -> travelingman.v2.GetLocksResponse
-	27, // 53: travelingman.v2.TravelServiceV2.GetScenarios:output_type -> travelingman.v2.GetScenariosResponse
-	29, // 54: travelingman.v2.TravelServiceV2.PromoteScenario:output_type -> travelingman.v2.PromoteScenarioResponse
-	32, // 55: travelingman.v2.TravelServiceV2.CompareScenarios:output_type -> travelingman.v2.CompareScenariosResponse
-	34, // 56: travelingman.v2.TravelServiceV2.ResumeWithScenario:output_type -> travelingman.v2.ResumeWithScenarioResponse
-	42, // [42:57] is the sub-list for method output_type
-	27, // [27:42] is the sub-list for method input_type
-	27, // [27:27] is the sub-list for extension type_name
-	27, // [27:27] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	53, // 0: travelingman.v2.PlanResponse.blueprint:type_name -> travelingman.v2.Blueprint
+	54, // 1: travelingman.v2.PlanResponse.context:type_name -> travelingman.v2.ExecutionContext
+	55, // 2: travelingman.v2.GenerateIntentResponse.intent:type_name -> travelingman.v2.Intent
+	5,  // 3: travelingman.v2.GenerateIntentResponse.clarification_needed:type_name -> travelingman.v2.ClarificationNeeded
+	3,  // 4: travelingman.v2.ClarificationNeeded.questions:type_name -> travelingman.v2.ClarificationQuestion
+	47, // 5: travelingman.v2.ClarificationNeeded.partial_data:type_name -> travelingman.v2.ClarificationNeeded.PartialDataEntry
+	55, // 6: travelingman.v2.PreviewPlanRequest.intent:type_name -> travelingman.v2.Intent
+	53, // 7: travelingman.v2.PreviewPlanResponse.blueprint:type_name -> travelingman.v2.Blueprint
+	56, // 8: travelingman.v2.PreviewPlanResponse.preview:type_name -> travelingman.v2.IntentExecution
+	55, // 9: travelingman.v2.ExecuteIntentRequest.intent:type_name -> travelingman.v2.Intent
+	53, // 10: travelingman.v2.ExecuteIntentResponse.blueprint:type_name -> travelingman.v2.Blueprint
+	56, // 11: travelingman.v2.ExecuteIntentResponse.execution:type_name -> travelingman.v2.IntentExecution
+	48, // 12: travelingman.v2.ContinueExecutionRequest.inputs:type_name -> travelingman.v2.ContinueExecutionRequest.InputsEntry
+	53, // 13: travelingman.v2.ContinueExecutionResponse.blueprint:type_name -> travelingman.v2.Blueprint
+	56, // 14: travelingman.v2.ContinueExecutionResponse.execution:type_name -> travelingman.v2.IntentExecution
+	55, // 15: travelingman.v2.ChatUpdateResponse.intent:type_name -> travelingman.v2.Intent
+	53, // 16: travelingman.v2.ChatUpdateResponse.blueprint:type_name -> travelingman.v2.Blueprint
+	56, // 17: travelingman.v2.ChatUpdateResponse.execution:type_name -> travelingman.v2.IntentExecution
+	57, // 18: travelingman.v2.ResumeRequest.input:type_name -> travelingman.v2.VariableValue
+	49, // 19: travelingman.v2.ResumeRequest.inputs:type_name -> travelingman.v2.ResumeRequest.InputsEntry
+	53, // 20: travelingman.v2.ResumeResponse.blueprint:type_name -> travelingman.v2.Blueprint
+	54, // 21: travelingman.v2.ResumeResponse.context:type_name -> travelingman.v2.ExecutionContext
+	17, // 22: travelingman.v2.GetVersionHistoryResponse.versions:type_name -> travelingman.v2.ItineraryVersion
+	53, // 23: travelingman.v2.RevertToVersionResponse.blueprint:type_name -> travelingman.v2.Blueprint
+	54, // 24: travelingman.v2.RevertToVersionResponse.context:type_name -> travelingman.v2.ExecutionContext
+	22, // 25: travelingman.v2.NodeDiff.fields:type_name -> travelingman.v2.FieldDiff
+	23, // 26: travelingman.v2.CompareVersionsResponse.diffs:type_name -> travelingman.v2.NodeDiff
+	24, // 27: travelingman.v2.CompareVersionsResponse.ripple_effects:type_name -> travelingman.v2.RippleEffect
+	23, // 28: travelingman.v2.GetDiffResponse.diffs:type_name -> travelingman.v2.NodeDiff
+	24, // 29: travelingman.v2.GetDiffResponse.ripple_effects:type_name -> travelingman.v2.RippleEffect
+	35, // 30: travelingman.v2.GetLocksResponse.locks:type_name -> travelingman.v2.BlockLockInfo
+	50, // 31: travelingman.v2.ScenarioInfo.summary:type_name -> travelingman.v2.ScenarioInfo.SummaryEntry
+	37, // 32: travelingman.v2.GetScenariosResponse.scenarios:type_name -> travelingman.v2.ScenarioInfo
+	53, // 33: travelingman.v2.PromoteScenarioResponse.blueprint:type_name -> travelingman.v2.Blueprint
+	54, // 34: travelingman.v2.PromoteScenarioResponse.context:type_name -> travelingman.v2.ExecutionContext
+	51, // 35: travelingman.v2.ScenarioComparison.variables:type_name -> travelingman.v2.ScenarioComparison.VariablesEntry
+	43, // 36: travelingman.v2.CompareScenariosResponse.scenarios:type_name -> travelingman.v2.ScenarioComparison
+	52, // 37: travelingman.v2.ResumeWithScenarioRequest.inputs:type_name -> travelingman.v2.ResumeWithScenarioRequest.InputsEntry
+	53, // 38: travelingman.v2.ResumeWithScenarioResponse.blueprint:type_name -> travelingman.v2.Blueprint
+	54, // 39: travelingman.v2.ResumeWithScenarioResponse.context:type_name -> travelingman.v2.ExecutionContext
+	57, // 40: travelingman.v2.ContinueExecutionRequest.InputsEntry.value:type_name -> travelingman.v2.VariableValue
+	57, // 41: travelingman.v2.ResumeRequest.InputsEntry.value:type_name -> travelingman.v2.VariableValue
+	57, // 42: travelingman.v2.ScenarioComparison.VariablesEntry.value:type_name -> travelingman.v2.VariableValue
+	57, // 43: travelingman.v2.ResumeWithScenarioRequest.InputsEntry.value:type_name -> travelingman.v2.VariableValue
+	0,  // 44: travelingman.v2.TravelServiceV2.Plan:input_type -> travelingman.v2.PlanRequest
+	0,  // 45: travelingman.v2.TravelServiceV2.PlanMock:input_type -> travelingman.v2.PlanRequest
+	14, // 46: travelingman.v2.TravelServiceV2.Resume:input_type -> travelingman.v2.ResumeRequest
+	16, // 47: travelingman.v2.TravelServiceV2.GetVersionHistory:input_type -> travelingman.v2.GetVersionHistoryRequest
+	19, // 48: travelingman.v2.TravelServiceV2.RevertToVersion:input_type -> travelingman.v2.RevertToVersionRequest
+	21, // 49: travelingman.v2.TravelServiceV2.CompareVersions:input_type -> travelingman.v2.CompareVersionsRequest
+	26, // 50: travelingman.v2.TravelServiceV2.GetDiff:input_type -> travelingman.v2.GetDiffRequest
+	28, // 51: travelingman.v2.TravelServiceV2.MarkAsSeen:input_type -> travelingman.v2.MarkAsSeenRequest
+	30, // 52: travelingman.v2.TravelServiceV2.AcquireLock:input_type -> travelingman.v2.AcquireLockRequest
+	32, // 53: travelingman.v2.TravelServiceV2.ReleaseLock:input_type -> travelingman.v2.ReleaseLockRequest
+	34, // 54: travelingman.v2.TravelServiceV2.GetLocks:input_type -> travelingman.v2.GetLocksRequest
+	38, // 55: travelingman.v2.TravelServiceV2.GetScenarios:input_type -> travelingman.v2.GetScenariosRequest
+	40, // 56: travelingman.v2.TravelServiceV2.PromoteScenario:input_type -> travelingman.v2.PromoteScenarioRequest
+	42, // 57: travelingman.v2.TravelServiceV2.CompareScenarios:input_type -> travelingman.v2.CompareScenariosRequest
+	45, // 58: travelingman.v2.TravelServiceV2.ResumeWithScenario:input_type -> travelingman.v2.ResumeWithScenarioRequest
+	2,  // 59: travelingman.v2.TravelServiceV2.GenerateIntent:input_type -> travelingman.v2.GenerateIntentRequest
+	6,  // 60: travelingman.v2.TravelServiceV2.PreviewPlan:input_type -> travelingman.v2.PreviewPlanRequest
+	8,  // 61: travelingman.v2.TravelServiceV2.ExecuteIntent:input_type -> travelingman.v2.ExecuteIntentRequest
+	10, // 62: travelingman.v2.TravelServiceV2.ContinueExecution:input_type -> travelingman.v2.ContinueExecutionRequest
+	12, // 63: travelingman.v2.TravelServiceV2.UpdateIntentViaChat:input_type -> travelingman.v2.ChatUpdateRequest
+	1,  // 64: travelingman.v2.TravelServiceV2.Plan:output_type -> travelingman.v2.PlanResponse
+	1,  // 65: travelingman.v2.TravelServiceV2.PlanMock:output_type -> travelingman.v2.PlanResponse
+	15, // 66: travelingman.v2.TravelServiceV2.Resume:output_type -> travelingman.v2.ResumeResponse
+	18, // 67: travelingman.v2.TravelServiceV2.GetVersionHistory:output_type -> travelingman.v2.GetVersionHistoryResponse
+	20, // 68: travelingman.v2.TravelServiceV2.RevertToVersion:output_type -> travelingman.v2.RevertToVersionResponse
+	25, // 69: travelingman.v2.TravelServiceV2.CompareVersions:output_type -> travelingman.v2.CompareVersionsResponse
+	27, // 70: travelingman.v2.TravelServiceV2.GetDiff:output_type -> travelingman.v2.GetDiffResponse
+	29, // 71: travelingman.v2.TravelServiceV2.MarkAsSeen:output_type -> travelingman.v2.MarkAsSeenResponse
+	31, // 72: travelingman.v2.TravelServiceV2.AcquireLock:output_type -> travelingman.v2.AcquireLockResponse
+	33, // 73: travelingman.v2.TravelServiceV2.ReleaseLock:output_type -> travelingman.v2.ReleaseLockResponse
+	36, // 74: travelingman.v2.TravelServiceV2.GetLocks:output_type -> travelingman.v2.GetLocksResponse
+	39, // 75: travelingman.v2.TravelServiceV2.GetScenarios:output_type -> travelingman.v2.GetScenariosResponse
+	41, // 76: travelingman.v2.TravelServiceV2.PromoteScenario:output_type -> travelingman.v2.PromoteScenarioResponse
+	44, // 77: travelingman.v2.TravelServiceV2.CompareScenarios:output_type -> travelingman.v2.CompareScenariosResponse
+	46, // 78: travelingman.v2.TravelServiceV2.ResumeWithScenario:output_type -> travelingman.v2.ResumeWithScenarioResponse
+	4,  // 79: travelingman.v2.TravelServiceV2.GenerateIntent:output_type -> travelingman.v2.GenerateIntentResponse
+	7,  // 80: travelingman.v2.TravelServiceV2.PreviewPlan:output_type -> travelingman.v2.PreviewPlanResponse
+	9,  // 81: travelingman.v2.TravelServiceV2.ExecuteIntent:output_type -> travelingman.v2.ExecuteIntentResponse
+	11, // 82: travelingman.v2.TravelServiceV2.ContinueExecution:output_type -> travelingman.v2.ContinueExecutionResponse
+	13, // 83: travelingman.v2.TravelServiceV2.UpdateIntentViaChat:output_type -> travelingman.v2.ChatUpdateResponse
+	64, // [64:84] is the sub-list for method output_type
+	44, // [44:64] is the sub-list for method input_type
+	44, // [44:44] is the sub-list for extension type_name
+	44, // [44:44] is the sub-list for extension extendee
+	0,  // [0:44] is the sub-list for field type_name
 }
 
 func init() { file_protos_v2_service_proto_init() }
@@ -2345,13 +3148,18 @@ func file_protos_v2_service_proto_init() {
 		return
 	}
 	file_protos_v2_blueprint_proto_init()
+	file_protos_v2_intent_proto_init()
+	file_protos_v2_service_proto_msgTypes[4].OneofWrappers = []any{
+		(*GenerateIntentResponse_Intent)(nil),
+		(*GenerateIntentResponse_ClarificationNeeded)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_protos_v2_service_proto_rawDesc), len(file_protos_v2_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   39,
+			NumMessages:   53,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

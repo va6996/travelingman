@@ -459,6 +459,12 @@ func (e *Engine) executeScenarioFromBlock(ctx context.Context, blueprint *pb.Blu
 
 		// Check for explosion trigger: list input where scalar expected
 		explosionTriggered, listVal, _ := e.checkExplosionTrigger(block, inputs)
+
+		// Skip explosion for SELECT blocks - they should pause for user input
+		if block.Type == pb.BlockType_BLOCK_TYPE_SELECT {
+			explosionTriggered = false
+		}
+
 		if explosionTriggered {
 			log.Infof(ctx, "Triggering explosion at block %s", block.Id)
 

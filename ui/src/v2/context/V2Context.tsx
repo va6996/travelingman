@@ -7,6 +7,7 @@ import {
     VariableValue
 } from "../../gen/protos/v2/blueprint_pb";
 import { TemplateInfo } from "../../gen/protos/v2/template_pb";
+import { ClarificationNeeded } from "../../gen/protos/v2/service_pb";
 
 // Execution history entry
 interface ExecutionHistoryEntry {
@@ -33,6 +34,13 @@ interface TemplateConfig {
     tags: string[];
 }
 
+// Clarification state
+interface ClarificationState {
+    needed: boolean;
+    data: ClarificationNeeded | null;
+    partialQuery: string;
+}
+
 // V2 State interface
 interface V2State {
     // Current execution
@@ -57,12 +65,18 @@ interface V2State {
     // Loading states
     isLoading: boolean;
     error: Error | null;
+    
+    // Clarification state
+    clarification: ClarificationState;
 }
 
 // V2 Context interface
 interface V2ContextType extends V2State {
     // Actions
-    startExecution: (query: string) => Promise<void>;
+    startExecution: (query: string) => Promise<boolean>; // Returns true if execution started, false if clarification needed
+    startExecutionFromBlueprint: (blueprintJson: string) => Promise<boolean>; // Start execution from blueprint JSON directly
+    submitClarification: (answers: Record<string, string>) => Promise<boolean>; // Returns true if execution started, false if clarification needed
+    cancelClarification: () => void;
     resumeExecution: (blockId: string, input: VariableValue) => Promise<void>;
     loadExecution: (executionId: string) => Promise<void>;
     exportAsTemplate: (executionId: string, config: TemplateConfig) => Promise<string>;
@@ -94,43 +108,86 @@ export const V2Provider: React.FC<V2ProviderProps> = ({ children, client }) => {
         aiModeEnabled: true,
         isLoading: false,
         error: null,
+        clarification: {
+            needed: false,
+            data: null,
+            partialQuery: '',
+        },
     });
 
     // Start new execution from natural language query
     const startExecution = useCallback(async (query: string) => {
-        setState(prev => ({ ...prev, isLoading: true, error: null }));
+        setState(prev => ({ 
+            ...prev, 
+            isLoading: true, 
+            error: null,
+            clarification: { needed: false, data: null, partialQuery: '' },
+        }));
         
         try {
-            let response;
-            if (state.aiModeEnabled) {
-                response = await client.plan({ query });
-            } else {
-                console.log('V2Context: Using mock Plan endpoint (AI mode disabled)');
-                response = await client.planMock({ query });
-            }
+            const response = await client.generateIntent({ query });
+            console.log('GenerateIntent response:', response);
+            console.log('Response result case:', response.result.case);
+            console.log('Response result value:', response.result.value);
             
-            if (response.context && response.blueprint) {
-                const newExecution = {
-                    executionId: response.context.executionId,
-                    blueprint: response.blueprint,
-                    context: response.context,
-                };
-                
+            // Check if clarification is needed
+            if (response.result.case === 'clarificationNeeded' && response.result.value) {
+                const clarificationData = response.result.value as ClarificationNeeded;
+                console.log('Clarification data:', clarificationData);
+                console.log('Questions:', clarificationData.questions);
                 setState(prev => ({
                     ...prev,
-                    currentExecution: newExecution,
-                    executionHistory: [
-                        {
-                            executionId: response.context!.executionId,
-                            blueprintName: response.blueprint!.name,
-                            createdAt: new Date(),
-                            status: response.context!.isPaused ? 'paused' : 'running',
-                        },
-                        ...prev.executionHistory,
-                    ],
                     isLoading: false,
+                    clarification: {
+                        needed: true,
+                        data: clarificationData,
+                        partialQuery: query,
+                    },
                 }));
+                return false; // Clarification needed
             }
+            
+            // We have an intent, now execute it
+            if (response.result.case === 'intent' && response.result.value) {
+                console.log('Calling client.plan with query:', query);
+                const planResponse = await client.plan({ query });
+                console.log('Plan response:', planResponse);
+                
+                if (planResponse.context && planResponse.blueprint) {
+                    const newExecution = {
+                        executionId: planResponse.context.executionId,
+                        blueprint: planResponse.blueprint,
+                        context: planResponse.context,
+                    };
+                    
+                    setState(prev => ({
+                        ...prev,
+                        currentExecution: newExecution,
+                        executionHistory: [
+                            {
+                                executionId: planResponse.context!.executionId,
+                                blueprintName: planResponse.blueprint!.name,
+                                createdAt: new Date(),
+                                status: planResponse.context!.isPaused ? 'paused' : 'running',
+                            },
+                            ...prev.executionHistory,
+                        ],
+                        isLoading: false,
+                    }));
+                    console.log('Execution set in context, returning true');
+                    return true; // Execution started successfully
+                } else {
+                    console.error('Plan response missing context or blueprint:', planResponse);
+                    setState(prev => ({
+                        ...prev,
+                        isLoading: false,
+                        error: new Error('Invalid plan response from server'),
+                    }));
+                    return false;
+                }
+            }
+            console.log('No intent in response, returning false');
+            return false;
         } catch (err) {
             setState(prev => ({
                 ...prev,
@@ -139,7 +196,130 @@ export const V2Provider: React.FC<V2ProviderProps> = ({ children, client }) => {
             }));
             throw err;
         }
-    }, [client, state.aiModeEnabled]);
+    }, [client]);
+
+    // Start execution from blueprint JSON directly (skipping generateIntent)
+    const startExecutionFromBlueprint = useCallback(async (blueprintJson: string) => {
+        setState(prev => ({ 
+            ...prev, 
+            isLoading: true, 
+            error: null,
+        }));
+        
+        try {
+            const planResponse = await client.plan({ query: blueprintJson });
+            
+            if (planResponse.context && planResponse.blueprint) {
+                const newExecution = {
+                    executionId: planResponse.context.executionId,
+                    blueprint: planResponse.blueprint,
+                    context: planResponse.context,
+                };
+                
+                setState(prev => ({
+                    ...prev,
+                    currentExecution: newExecution,
+                    executionHistory: [
+                        {
+                            executionId: planResponse.context!.executionId,
+                            blueprintName: planResponse.blueprint!.name,
+                            createdAt: new Date(),
+                            status: planResponse.context!.isPaused ? 'paused' : 'running',
+                        },
+                        ...prev.executionHistory,
+                    ],
+                    isLoading: false,
+                }));
+                return true;
+            }
+            return false;
+        } catch (err) {
+            setState(prev => ({
+                ...prev,
+                isLoading: false,
+                error: err instanceof Error ? err : new Error('Failed to start execution'),
+            }));
+            throw err;
+        }
+    }, [client]);
+
+    // Submit enhanced query and retry
+    const submitClarification = useCallback(async (answers: Record<string, string>) => {
+        const enhancedQuery = answers.enhanced_query || answers.query;
+        if (!enhancedQuery) return false;
+        
+        setState(prev => ({ 
+            ...prev, 
+            isLoading: true, 
+            error: null,
+            clarification: { needed: false, data: null, partialQuery: '' },
+        }));
+        
+        try {
+            // Simply reprocess the enhanced query as a fresh request
+            const response = await client.generateIntent({ query: enhancedQuery });
+            
+            // Check if still needs clarification
+            if (response.result.case === 'clarificationNeeded' && response.result.value) {
+                setState(prev => ({
+                    ...prev,
+                    isLoading: false,
+                    clarification: {
+                        needed: true,
+                        data: response.result.value as ClarificationNeeded,
+                        partialQuery: enhancedQuery,
+                    },
+                }));
+                return false; // Clarification still needed
+            }
+
+            // We have an intent, now execute it
+            if (response.result.case === 'intent' && response.result.value) {
+                const planResponse = await client.plan({ query: enhancedQuery });
+
+                if (planResponse.context && planResponse.blueprint) {
+                    const newExecution = {
+                        executionId: planResponse.context.executionId,
+                        blueprint: planResponse.blueprint,
+                        context: planResponse.context,
+                    };
+
+                    setState(prev => ({
+                        ...prev,
+                        currentExecution: newExecution,
+                        clarification: { needed: false, data: null, partialQuery: '' },
+                        executionHistory: [
+                            {
+                                executionId: planResponse.context!.executionId,
+                                blueprintName: planResponse.blueprint!.name,
+                                createdAt: new Date(),
+                                status: planResponse.context!.isPaused ? 'paused' : 'running',
+                            },
+                            ...prev.executionHistory,
+                        ],
+                        isLoading: false,
+                    }));
+                    return true; // Execution started successfully
+                }
+            }
+            return false;
+        } catch (err) {
+            setState(prev => ({
+                ...prev,
+                isLoading: false,
+                error: err instanceof Error ? err : new Error('Failed to submit clarification'),
+            }));
+            throw err;
+        }
+    }, [client, state.clarification]);
+
+    // Cancel clarification
+    const cancelClarification = useCallback(() => {
+        setState(prev => ({
+            ...prev,
+            clarification: { needed: false, data: null, partialQuery: '' },
+        }));
+    }, []);
 
     // Resume paused execution
     const resumeExecution = useCallback(async (blockId: string, input: VariableValue) => {
@@ -292,6 +472,9 @@ export const V2Provider: React.FC<V2ProviderProps> = ({ children, client }) => {
     const contextValue: V2ContextType = {
         ...state,
         startExecution,
+        startExecutionFromBlueprint,
+        submitClarification,
+        cancelClarification,
         resumeExecution,
         loadExecution,
         exportAsTemplate,
@@ -323,4 +506,4 @@ export const useV2Safe = (): V2ContextType | null => {
     return useContext(V2Context) || null;
 };
 
-export type { ExecutionHistoryEntry, TemplateFilters, TemplateConfig };
+export type { ExecutionHistoryEntry, TemplateFilters, TemplateConfig, ClarificationState };

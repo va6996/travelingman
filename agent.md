@@ -75,3 +75,31 @@ The project uses SQLite (`travelingman.db`). The database is automatically initi
 5. Add Swagger annotations.
 6. Run `swag init`.
 7. Add Tests.
+
+## UI Testing with Playwright MCP
+
+The project is configured with Playwright MCP for AI-driven browser automation and UI testing.
+
+### Setup
+- MCP config: `.cursor/mcp.json`
+- Playwright config: `.playwright-mcp.json`
+- E2E tests: `ui/e2e/`
+- Skill: `.agent/skills/playwright-ui-testing/`
+
+### Running E2E Tests
+```bash
+cd ui
+npm run test:e2e        # Run all tests
+npm run test:e2e:ui     # Interactive UI mode
+npm run test:e2e:debug  # Debug with Inspector
+```
+
+### AI Agent Testing
+The AI agent can use Playwright MCP tools to:
+1. Navigate to the UI at http://localhost:5173
+2. Take accessibility snapshots to understand page structure
+3. Click, type, and interact with elements
+4. Verify UI behavior and state changes
+5. Generate permanent E2E tests based on interactions
+
+To test UI, ask the agent: "Test the [feature] page using Playwright MCP"

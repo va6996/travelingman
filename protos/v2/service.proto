@@ -5,6 +5,7 @@ package travelingman.v2;
 option go_package = "github.com/va6996/travelingman/pb/v2";
 
 import "protos/v2/blueprint.proto";
+import "protos/v2/intent.proto";
 
 message PlanRequest {
     string query = 1;
@@ -13,6 +14,77 @@ message PlanRequest {
 message PlanResponse {
     Blueprint blueprint = 1;
     ExecutionContext context = 2;
+}
+
+message GenerateIntentRequest {
+    string query = 1;
+    // Optional: previous context for follow-up queries
+    string previous_context = 2;
+}
+
+// Clarification question for missing information
+message ClarificationQuestion {
+    string field_name = 1;        // e.g., "origin", "destination", "dates"
+    string question_text = 2;     // Human-readable question
+    string field_type = 3;        // "text", "select", "date", "number"
+    repeated string options = 4;  // For select type
+    bool required = 5;            // Is this field required
+    string default_value = 6;     // Suggested default if any
+}
+
+message GenerateIntentResponse {
+    oneof result {
+        Intent intent = 1;
+        ClarificationNeeded clarification_needed = 2;
+    }
+}
+
+// When more information is needed from the user
+message ClarificationNeeded {
+    string message = 1;                           // Friendly message explaining what's needed
+    repeated ClarificationQuestion questions = 2; // Fields to collect
+    map<string, string> partial_data = 3;         // What we already know
+}
+
+message PreviewPlanRequest {
+    Intent intent = 1;
+}
+
+message PreviewPlanResponse {
+    Blueprint blueprint = 1;
+    IntentExecution preview = 2;
+}
+
+message ExecuteIntentRequest {
+    Intent intent = 1;
+}
+
+message ExecuteIntentResponse {
+    Blueprint blueprint = 1;
+    IntentExecution execution = 2;
+}
+
+message ContinueExecutionRequest {
+    string execution_id = 1;
+    string decision = 2;
+    map<string, VariableValue> inputs = 3;
+}
+
+message ContinueExecutionResponse {
+    Blueprint blueprint = 1;
+    IntentExecution execution = 2;
+}
+
+message ChatUpdateRequest {
+    string execution_id = 1;
+    string message = 2;
+    string user_id = 3;
+}
+
+message ChatUpdateResponse {
+    Intent intent = 1;
+    Blueprint blueprint = 2;
+    IntentExecution execution = 3;
 }
 
 message ResumeRequest {
@@ -236,4 +308,11 @@ service TravelServiceV2 {
     rpc PromoteScenario(PromoteScenarioRequest) returns (PromoteScenarioResponse);
     rpc CompareScenarios(CompareScenariosRequest) returns (CompareScenariosResponse);
     rpc ResumeWithScenario(ResumeWithScenarioRequest) returns (ResumeWithScenarioResponse);
+
+    // Intent-based API (V2 Declarative Intent)
+    rpc GenerateIntent(GenerateIntentRequest) returns (GenerateIntentResponse);
+    rpc PreviewPlan(PreviewPlanRequest) returns (PreviewPlanResponse);
+    rpc ExecuteIntent(ExecuteIntentRequest) returns (ExecuteIntentResponse);
+    rpc ContinueExecution(ContinueExecutionRequest) returns (ContinueExecutionResponse);
+    rpc UpdateIntentViaChat(ChatUpdateRequest) returns (ChatUpdateResponse);
 }

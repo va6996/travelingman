@@ -3,7 +3,7 @@
 /* eslint-disable */
 // @ts-nocheck
 
-import { AcquireLockRequest, AcquireLockResponse, CompareScenariosRequest, CompareScenariosResponse, CompareVersionsRequest, CompareVersionsResponse, GetDiffRequest, GetDiffResponse, GetLocksRequest, GetLocksResponse, GetScenariosRequest, GetScenariosResponse, GetVersionHistoryRequest, GetVersionHistoryResponse, MarkAsSeenRequest, MarkAsSeenResponse, PlanRequest, PlanResponse, PromoteScenarioRequest, PromoteScenarioResponse, ReleaseLockRequest, ReleaseLockResponse, ResumeRequest, ResumeResponse, ResumeWithScenarioRequest, ResumeWithScenarioResponse, RevertToVersionRequest, RevertToVersionResponse } from "./service_pb.js";
+import { AcquireLockRequest, AcquireLockResponse, ChatUpdateRequest, ChatUpdateResponse, CompareScenariosRequest, CompareScenariosResponse, CompareVersionsRequest, CompareVersionsResponse, ContinueExecutionRequest, ContinueExecutionResponse, ExecuteIntentRequest, ExecuteIntentResponse, GenerateIntentRequest, GenerateIntentResponse, GetDiffRequest, GetDiffResponse, GetLocksRequest, GetLocksResponse, GetScenariosRequest, GetScenariosResponse, GetVersionHistoryRequest, GetVersionHistoryResponse, MarkAsSeenRequest, MarkAsSeenResponse, PlanRequest, PlanResponse, PreviewPlanRequest, PreviewPlanResponse, PromoteScenarioRequest, PromoteScenarioResponse, ReleaseLockRequest, ReleaseLockResponse, ResumeRequest, ResumeResponse, ResumeWithScenarioRequest, ResumeWithScenarioResponse, RevertToVersionRequest, RevertToVersionResponse } from "./service_pb.js";
 import { MethodKind } from "@bufbuild/protobuf";
 
 /**
@@ -149,6 +149,53 @@ export const TravelServiceV2 = {
       name: "ResumeWithScenario",
       I: ResumeWithScenarioRequest,
       O: ResumeWithScenarioResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * Intent-based API (V2 Declarative Intent)
+     *
+     * @generated from rpc travelingman.v2.TravelServiceV2.GenerateIntent
+     */
+    generateIntent: {
+      name: "GenerateIntent",
+      I: GenerateIntentRequest,
+      O: GenerateIntentResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * @generated from rpc travelingman.v2.TravelServiceV2.PreviewPlan
+     */
+    previewPlan: {
+      name: "PreviewPlan",
+      I: PreviewPlanRequest,
+      O: PreviewPlanResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * @generated from rpc travelingman.v2.TravelServiceV2.ExecuteIntent
+     */
+    executeIntent: {
+      name: "ExecuteIntent",
+      I: ExecuteIntentRequest,
+      O: ExecuteIntentResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * @generated from rpc travelingman.v2.TravelServiceV2.ContinueExecution
+     */
+    continueExecution: {
+      name: "ContinueExecution",
+      I: ContinueExecutionRequest,
+      O: ContinueExecutionResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * @generated from rpc travelingman.v2.TravelServiceV2.UpdateIntentViaChat
+     */
+    updateIntentViaChat: {
+      name: "UpdateIntentViaChat",
+      I: ChatUpdateRequest,
+      O: ChatUpdateResponse,
       kind: MethodKind.Unary,
     },
   }

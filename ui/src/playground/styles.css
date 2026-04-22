@@ -1,0 +1,54 @@
+.blockly-workspace {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 400px;
+}
+
+.blockly-workspace .blocklySvg {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.blocklyToolboxFlyout {
+  display: block !important;
+}
+
+.blocklyFlyout {
+  display: block !important;
+}
+
+.blocklyToolboxCategory[aria-expanded="true"] + .blocklyToolboxFlyout,
+.blocklyFlyout[style*="display: block"] {
+  display: block !important;
+}
+
+.blocklyFlyoutButton {
+  display: block !important;
+}
+
+/* Fix flyout cutoff - add padding at bottom */
+.blocklyFlyout .blocklyWorkspace {
+  padding-bottom: 80px !important;
+}
+
+.blocklyFlyout .blocklyBlockCanvas {
+  transform: translate(0, 0) !important;
+}
+
+/* Ensure scrollbars are visible */
+.blocklyFlyout::-webkit-scrollbar {
+  width: 8px;
+}
+
+.blocklyFlyout::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.blocklyFlyout::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+.blocklyFlyout::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}

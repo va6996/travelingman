@@ -75,6 +75,21 @@ const (
 	// TravelServiceV2ResumeWithScenarioProcedure is the fully-qualified name of the TravelServiceV2's
 	// ResumeWithScenario RPC.
 	TravelServiceV2ResumeWithScenarioProcedure = "/travelingman.v2.TravelServiceV2/ResumeWithScenario"
+	// TravelServiceV2GenerateIntentProcedure is the fully-qualified name of the TravelServiceV2's
+	// GenerateIntent RPC.
+	TravelServiceV2GenerateIntentProcedure = "/travelingman.v2.TravelServiceV2/GenerateIntent"
+	// TravelServiceV2PreviewPlanProcedure is the fully-qualified name of the TravelServiceV2's
+	// PreviewPlan RPC.
+	TravelServiceV2PreviewPlanProcedure = "/travelingman.v2.TravelServiceV2/PreviewPlan"
+	// TravelServiceV2ExecuteIntentProcedure is the fully-qualified name of the TravelServiceV2's
+	// ExecuteIntent RPC.
+	TravelServiceV2ExecuteIntentProcedure = "/travelingman.v2.TravelServiceV2/ExecuteIntent"
+	// TravelServiceV2ContinueExecutionProcedure is the fully-qualified name of the TravelServiceV2's
+	// ContinueExecution RPC.
+	TravelServiceV2ContinueExecutionProcedure = "/travelingman.v2.TravelServiceV2/ContinueExecution"
+	// TravelServiceV2UpdateIntentViaChatProcedure is the fully-qualified name of the TravelServiceV2's
+	// UpdateIntentViaChat RPC.
+	TravelServiceV2UpdateIntentViaChatProcedure = "/travelingman.v2.TravelServiceV2/UpdateIntentViaChat"
 )
 
 // TravelServiceV2Client is a client for the travelingman.v2.TravelServiceV2 service.
@@ -95,6 +110,12 @@ type TravelServiceV2Client interface {
 	PromoteScenario(context.Context, *connect.Request[v2.PromoteScenarioRequest]) (*connect.Response[v2.PromoteScenarioResponse], error)
 	CompareScenarios(context.Context, *connect.Request[v2.CompareScenariosRequest]) (*connect.Response[v2.CompareScenariosResponse], error)
 	ResumeWithScenario(context.Context, *connect.Request[v2.ResumeWithScenarioRequest]) (*connect.Response[v2.ResumeWithScenarioResponse], error)
+	// Intent-based API (V2 Declarative Intent)
+	GenerateIntent(context.Context, *connect.Request[v2.GenerateIntentRequest]) (*connect.Response[v2.GenerateIntentResponse], error)
+	PreviewPlan(context.Context, *connect.Request[v2.PreviewPlanRequest]) (*connect.Response[v2.PreviewPlanResponse], error)
+	ExecuteIntent(context.Context, *connect.Request[v2.ExecuteIntentRequest]) (*connect.Response[v2.ExecuteIntentResponse], error)
+	ContinueExecution(context.Context, *connect.Request[v2.ContinueExecutionRequest]) (*connect.Response[v2.ContinueExecutionResponse], error)
+	UpdateIntentViaChat(context.Context, *connect.Request[v2.ChatUpdateRequest]) (*connect.Response[v2.ChatUpdateResponse], error)
 }
 
 // NewTravelServiceV2Client constructs a client for the travelingman.v2.TravelServiceV2 service. By
@@ -198,26 +219,61 @@ func NewTravelServiceV2Client(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(travelServiceV2Methods.ByName("ResumeWithScenario")),
 			connect.WithClientOptions(opts...),
 		),
+		generateIntent: connect.NewClient[v2.GenerateIntentRequest, v2.GenerateIntentResponse](
+			httpClient,
+			baseURL+TravelServiceV2GenerateIntentProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("GenerateIntent")),
+			connect.WithClientOptions(opts...),
+		),
+		previewPlan: connect.NewClient[v2.PreviewPlanRequest, v2.PreviewPlanResponse](
+			httpClient,
+			baseURL+TravelServiceV2PreviewPlanProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("PreviewPlan")),
+			connect.WithClientOptions(opts...),
+		),
+		executeIntent: connect.NewClient[v2.ExecuteIntentRequest, v2.ExecuteIntentResponse](
+			httpClient,
+			baseURL+TravelServiceV2ExecuteIntentProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("ExecuteIntent")),
+			connect.WithClientOptions(opts...),
+		),
+		continueExecution: connect.NewClient[v2.ContinueExecutionRequest, v2.ContinueExecutionResponse](
+			httpClient,
+			baseURL+TravelServiceV2ContinueExecutionProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("ContinueExecution")),
+			connect.WithClientOptions(opts...),
+		),
+		updateIntentViaChat: connect.NewClient[v2.ChatUpdateRequest, v2.ChatUpdateResponse](
+			httpClient,
+			baseURL+TravelServiceV2UpdateIntentViaChatProcedure,
+			connect.WithSchema(travelServiceV2Methods.ByName("UpdateIntentViaChat")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // travelServiceV2Client implements TravelServiceV2Client.
 type travelServiceV2Client struct {
-	plan               *connect.Client[v2.PlanRequest, v2.PlanResponse]
-	planMock           *connect.Client[v2.PlanRequest, v2.PlanResponse]
-	resume             *connect.Client[v2.ResumeRequest, v2.ResumeResponse]
-	getVersionHistory  *connect.Client[v2.GetVersionHistoryRequest, v2.GetVersionHistoryResponse]
-	revertToVersion    *connect.Client[v2.RevertToVersionRequest, v2.RevertToVersionResponse]
-	compareVersions    *connect.Client[v2.CompareVersionsRequest, v2.CompareVersionsResponse]
-	getDiff            *connect.Client[v2.GetDiffRequest, v2.GetDiffResponse]
-	markAsSeen         *connect.Client[v2.MarkAsSeenRequest, v2.MarkAsSeenResponse]
-	acquireLock        *connect.Client[v2.AcquireLockRequest, v2.AcquireLockResponse]
-	releaseLock        *connect.Client[v2.ReleaseLockRequest, v2.ReleaseLockResponse]
-	getLocks           *connect.Client[v2.GetLocksRequest, v2.GetLocksResponse]
-	getScenarios       *connect.Client[v2.GetScenariosRequest, v2.GetScenariosResponse]
-	promoteScenario    *connect.Client[v2.PromoteScenarioRequest, v2.PromoteScenarioResponse]
-	compareScenarios   *connect.Client[v2.CompareScenariosRequest, v2.CompareScenariosResponse]
-	resumeWithScenario *connect.Client[v2.ResumeWithScenarioRequest, v2.ResumeWithScenarioResponse]
+	plan                *connect.Client[v2.PlanRequest, v2.PlanResponse]
+	planMock            *connect.Client[v2.PlanRequest, v2.PlanResponse]
+	resume              *connect.Client[v2.ResumeRequest, v2.ResumeResponse]
+	getVersionHistory   *connect.Client[v2.GetVersionHistoryRequest, v2.GetVersionHistoryResponse]
+	revertToVersion     *connect.Client[v2.RevertToVersionRequest, v2.RevertToVersionResponse]
+	compareVersions     *connect.Client[v2.CompareVersionsRequest, v2.CompareVersionsResponse]
+	getDiff             *connect.Client[v2.GetDiffRequest, v2.GetDiffResponse]
+	markAsSeen          *connect.Client[v2.MarkAsSeenRequest, v2.MarkAsSeenResponse]
+	acquireLock         *connect.Client[v2.AcquireLockRequest, v2.AcquireLockResponse]
+	releaseLock         *connect.Client[v2.ReleaseLockRequest, v2.ReleaseLockResponse]
+	getLocks            *connect.Client[v2.GetLocksRequest, v2.GetLocksResponse]
+	getScenarios        *connect.Client[v2.GetScenariosRequest, v2.GetScenariosResponse]
+	promoteScenario     *connect.Client[v2.PromoteScenarioRequest, v2.PromoteScenarioResponse]
+	compareScenarios    *connect.Client[v2.CompareScenariosRequest, v2.CompareScenariosResponse]
+	resumeWithScenario  *connect.Client[v2.ResumeWithScenarioRequest, v2.ResumeWithScenarioResponse]
+	generateIntent      *connect.Client[v2.GenerateIntentRequest, v2.GenerateIntentResponse]
+	previewPlan         *connect.Client[v2.PreviewPlanRequest, v2.PreviewPlanResponse]
+	executeIntent       *connect.Client[v2.ExecuteIntentRequest, v2.ExecuteIntentResponse]
+	continueExecution   *connect.Client[v2.ContinueExecutionRequest, v2.ContinueExecutionResponse]
+	updateIntentViaChat *connect.Client[v2.ChatUpdateRequest, v2.ChatUpdateResponse]
 }
 
 // Plan calls travelingman.v2.TravelServiceV2.Plan.
@@ -295,6 +351,31 @@ func (c *travelServiceV2Client) ResumeWithScenario(ctx context.Context, req *con
 	return c.resumeWithScenario.CallUnary(ctx, req)
 }
 
+// GenerateIntent calls travelingman.v2.TravelServiceV2.GenerateIntent.
+func (c *travelServiceV2Client) GenerateIntent(ctx context.Context, req *connect.Request[v2.GenerateIntentRequest]) (*connect.Response[v2.GenerateIntentResponse], error) {
+	return c.generateIntent.CallUnary(ctx, req)
+}
+
+// PreviewPlan calls travelingman.v2.TravelServiceV2.PreviewPlan.
+func (c *travelServiceV2Client) PreviewPlan(ctx context.Context, req *connect.Request[v2.PreviewPlanRequest]) (*connect.Response[v2.PreviewPlanResponse], error) {
+	return c.previewPlan.CallUnary(ctx, req)
+}
+
+// ExecuteIntent calls travelingman.v2.TravelServiceV2.ExecuteIntent.
+func (c *travelServiceV2Client) ExecuteIntent(ctx context.Context, req *connect.Request[v2.ExecuteIntentRequest]) (*connect.Response[v2.ExecuteIntentResponse], error) {
+	return c.executeIntent.CallUnary(ctx, req)
+}
+
+// ContinueExecution calls travelingman.v2.TravelServiceV2.ContinueExecution.
+func (c *travelServiceV2Client) ContinueExecution(ctx context.Context, req *connect.Request[v2.ContinueExecutionRequest]) (*connect.Response[v2.ContinueExecutionResponse], error) {
+	return c.continueExecution.CallUnary(ctx, req)
+}
+
+// UpdateIntentViaChat calls travelingman.v2.TravelServiceV2.UpdateIntentViaChat.
+func (c *travelServiceV2Client) UpdateIntentViaChat(ctx context.Context, req *connect.Request[v2.ChatUpdateRequest]) (*connect.Response[v2.ChatUpdateResponse], error) {
+	return c.updateIntentViaChat.CallUnary(ctx, req)
+}
+
 // TravelServiceV2Handler is an implementation of the travelingman.v2.TravelServiceV2 service.
 type TravelServiceV2Handler interface {
 	Plan(context.Context, *connect.Request[v2.PlanRequest]) (*connect.Response[v2.PlanResponse], error)
@@ -313,6 +394,12 @@ type TravelServiceV2Handler interface {
 	PromoteScenario(context.Context, *connect.Request[v2.PromoteScenarioRequest]) (*connect.Response[v2.PromoteScenarioResponse], error)
 	CompareScenarios(context.Context, *connect.Request[v2.CompareScenariosRequest]) (*connect.Response[v2.CompareScenariosResponse], error)
 	ResumeWithScenario(context.Context, *connect.Request[v2.ResumeWithScenarioRequest]) (*connect.Response[v2.ResumeWithScenarioResponse], error)
+	// Intent-based API (V2 Declarative Intent)
+	GenerateIntent(context.Context, *connect.Request[v2.GenerateIntentRequest]) (*connect.Response[v2.GenerateIntentResponse], error)
+	PreviewPlan(context.Context, *connect.Request[v2.PreviewPlanRequest]) (*connect.Response[v2.PreviewPlanResponse], error)
+	ExecuteIntent(context.Context, *connect.Request[v2.ExecuteIntentRequest]) (*connect.Response[v2.ExecuteIntentResponse], error)
+	ContinueExecution(context.Context, *connect.Request[v2.ContinueExecutionRequest]) (*connect.Response[v2.ContinueExecutionResponse], error)
+	UpdateIntentViaChat(context.Context, *connect.Request[v2.ChatUpdateRequest]) (*connect.Response[v2.ChatUpdateResponse], error)
 }
 
 // NewTravelServiceV2Handler builds an HTTP handler from the service implementation. It returns the
@@ -412,6 +499,36 @@ func NewTravelServiceV2Handler(svc TravelServiceV2Handler, opts ...connect.Handl
 		connect.WithSchema(travelServiceV2Methods.ByName("ResumeWithScenario")),
 		connect.WithHandlerOptions(opts...),
 	)
+	travelServiceV2GenerateIntentHandler := connect.NewUnaryHandler(
+		TravelServiceV2GenerateIntentProcedure,
+		svc.GenerateIntent,
+		connect.WithSchema(travelServiceV2Methods.ByName("GenerateIntent")),
+		connect.WithHandlerOptions(opts...),
+	)
+	travelServiceV2PreviewPlanHandler := connect.NewUnaryHandler(
+		TravelServiceV2PreviewPlanProcedure,
+		svc.PreviewPlan,
+		connect.WithSchema(travelServiceV2Methods.ByName("PreviewPlan")),
+		connect.WithHandlerOptions(opts...),
+	)
+	travelServiceV2ExecuteIntentHandler := connect.NewUnaryHandler(
+		TravelServiceV2ExecuteIntentProcedure,
+		svc.ExecuteIntent,
+		connect.WithSchema(travelServiceV2Methods.ByName("ExecuteIntent")),
+		connect.WithHandlerOptions(opts...),
+	)
+	travelServiceV2ContinueExecutionHandler := connect.NewUnaryHandler(
+		TravelServiceV2ContinueExecutionProcedure,
+		svc.ContinueExecution,
+		connect.WithSchema(travelServiceV2Methods.ByName("ContinueExecution")),
+		connect.WithHandlerOptions(opts...),
+	)
+	travelServiceV2UpdateIntentViaChatHandler := connect.NewUnaryHandler(
+		TravelServiceV2UpdateIntentViaChatProcedure,
+		svc.UpdateIntentViaChat,
+		connect.WithSchema(travelServiceV2Methods.ByName("UpdateIntentViaChat")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/travelingman.v2.TravelServiceV2/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case TravelServiceV2PlanProcedure:
@@ -444,6 +561,16 @@ func NewTravelServiceV2Handler(svc TravelServiceV2Handler, opts ...connect.Handl
 			travelServiceV2CompareScenariosHandler.ServeHTTP(w, r)
 		case TravelServiceV2ResumeWithScenarioProcedure:
 			travelServiceV2ResumeWithScenarioHandler.ServeHTTP(w, r)
+		case TravelServiceV2GenerateIntentProcedure:
+			travelServiceV2GenerateIntentHandler.ServeHTTP(w, r)
+		case TravelServiceV2PreviewPlanProcedure:
+			travelServiceV2PreviewPlanHandler.ServeHTTP(w, r)
+		case TravelServiceV2ExecuteIntentProcedure:
+			travelServiceV2ExecuteIntentHandler.ServeHTTP(w, r)
+		case TravelServiceV2ContinueExecutionProcedure:
+			travelServiceV2ContinueExecutionHandler.ServeHTTP(w, r)
+		case TravelServiceV2UpdateIntentViaChatProcedure:
+			travelServiceV2UpdateIntentViaChatHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -511,4 +638,24 @@ func (UnimplementedTravelServiceV2Handler) CompareScenarios(context.Context, *co
 
 func (UnimplementedTravelServiceV2Handler) ResumeWithScenario(context.Context, *connect.Request[v2.ResumeWithScenarioRequest]) (*connect.Response[v2.ResumeWithScenarioResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.ResumeWithScenario is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) GenerateIntent(context.Context, *connect.Request[v2.GenerateIntentRequest]) (*connect.Response[v2.GenerateIntentResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.GenerateIntent is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) PreviewPlan(context.Context, *connect.Request[v2.PreviewPlanRequest]) (*connect.Response[v2.PreviewPlanResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.PreviewPlan is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) ExecuteIntent(context.Context, *connect.Request[v2.ExecuteIntentRequest]) (*connect.Response[v2.ExecuteIntentResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.ExecuteIntent is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) ContinueExecution(context.Context, *connect.Request[v2.ContinueExecutionRequest]) (*connect.Response[v2.ContinueExecutionResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.ContinueExecution is not implemented"))
+}
+
+func (UnimplementedTravelServiceV2Handler) UpdateIntentViaChat(context.Context, *connect.Request[v2.ChatUpdateRequest]) (*connect.Response[v2.ChatUpdateResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("travelingman.v2.TravelServiceV2.UpdateIntentViaChat is not implemented"))
 }
